@@ -22,6 +22,9 @@ export default function CarteCorps({
       className="relative mx-auto h-[480px] sm:h-[600px]"
       style={{ aspectRatio: `${FIGURE.ratio}` }}
     >
+      {/* L'image et les repères flottent ensemble : un repère reste sous la
+          souris, et sur la région qu'il désigne. */}
+      <div className="academie-flotte absolute inset-0">
       {FIGURE.image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -46,11 +49,16 @@ export default function CarteCorps({
             onClick={() => onChoisir(zone.id)}
             aria-label={`${zone.nom} : ${p ? `${pourcent} % terminé` : 'bientôt disponible'}`}
             aria-pressed={active}
-            className="group absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none"
+            // Le bouton déborde le repère de 12 px de chaque côté : une cible
+            // de 64 px, plus facile à viser que le repère seul.
+            className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-full p-3 focus:outline-none"
             style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
           >
+            <span className="relative block">
             {p && !fini && pourcent === 0 && (
-              <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-violet-400/50" />
+              // Le halo s'agrandit en boucle : il ne doit pas compter comme
+              // surface cliquable, sinon le curseur clignote à son passage.
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-violet-400/50" />
             )}
             <Anneau pourcent={pourcent} disponible={Boolean(p)} active={active} fini={Boolean(fini)} />
             <span
@@ -62,9 +70,11 @@ export default function CarteCorps({
             >
               {zone.nom}
             </span>
+            </span>
           </button>
         )
       })}
+      </div>
     </div>
   )
 }

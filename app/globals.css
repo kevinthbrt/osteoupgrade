@@ -364,13 +364,17 @@
   to { opacity: 1; transform: translateY(0); }
 }
 .academie-figure {
-  animation: academie-entre 0.6s ease-out both, academie-flotte 6s ease-in-out 0.6s infinite;
+  animation: academie-entre 0.6s ease-out both;
+}
+.academie-flotte {
+  animation: academie-flotte 6s ease-in-out 0.6s infinite;
 }
 .academie-panneau {
   animation: academie-entre 0.35s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
   .academie-figure,
+  .academie-flotte,
   .academie-panneau {
     animation: none;
   }
