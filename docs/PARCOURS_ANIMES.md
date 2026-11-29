@@ -85,7 +85,8 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   « Que dites-vous au patient ? », « Trouvez le niveau », sons, progression
   (points, série, badges), patient du jour. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
-- **Livré** : décors `cabinet` et `salle-attente`, plan `ch1-ouverture`,
+- **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture` et
+  `ch2-ouverture`,
   personnage `scientifique` (`presente`), attitudes `osteo/attention` et
   `dupont/inquiet`.
 - **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
@@ -94,10 +95,6 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   scène « Trois bacs », que_dire « On ne trouve rien ? », tri « Dans quel
   bac ? », QCM « Où en est-il ? » sur la grille HAS), appliquées le
   29 novembre 2026.
-- **En attente d’image** : plan `ch2-ouverture` (prompt dans `2-a-generer`).
-  À son arrivée, remplacer dans la scène « Trois bacs » le décor `cabinet`
-  par `"plan": "ch2-ouverture"` et ajouter `cote` à chaque réplique (Dupont à
-  gauche, la guide à droite) ; `bulles: 'dessous'` si les visages sont hauts.
 - **Ensuite** : chapitre 3, puis la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
