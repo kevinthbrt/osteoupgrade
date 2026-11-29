@@ -172,7 +172,7 @@ export function Bulle({
   qui?: string | null
   children: ReactNode
   /** Côté où se trouve le personnage qui parle. */
-  pointe?: 'bas-gauche' | 'bas-centre' | 'bas-droite' | 'aucune'
+  pointe?: 'bas-gauche' | 'bas-centre' | 'bas-droite' | 'haut-gauche' | 'haut-droite' | 'aucune'
   declencheur?: string | number
   className?: string
 }) {
@@ -211,8 +211,8 @@ export function Bulle({
       {pointe !== 'aucune' && (
         <span
           aria-hidden="true"
-          className={`absolute -bottom-2 h-4 w-4 rotate-45 bg-white ${
-            pointe === 'bas-droite' ? 'right-8' : pointe === 'bas-centre' ? 'left-1/2 -translate-x-1/2' : 'left-8'
+          className={`absolute h-4 w-4 rotate-45 bg-white ${pointe.startsWith('haut') ? '-top-2' : '-bottom-2'} ${
+            pointe.endsWith('droite') ? 'right-8' : pointe === 'bas-centre' ? 'left-1/2 -translate-x-1/2' : 'left-8'
           }`}
         />
       )}

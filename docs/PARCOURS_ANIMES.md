@@ -388,7 +388,10 @@ l’image à la place des personnages, jusqu’au plan suivant (`null` revient a
 personnages découpés). `"cote"` sur la réplique (`gauche` ou `droite`) dit où
 se trouve celui qui parle : la bulle se pose de son côté. L’image zoome
 lentement ; sur mobile, la bulle passe sous l’image. Un plan est en paysage
-(16:9), avec le tiers haut dégagé pour les bulles.
+(16:9), de préférence avec le tiers haut dégagé pour les bulles. Quand les
+visages occupent le haut du plan, `"bulles": "dessous"` sur le payload
+place les bulles sous l’image sur tous les écrans, la pointe tournée vers
+celui qui parle.
 
 Si un personnage découpé posé sur un décor ne rend pas bien dans une scène, on
 la remplace par un plan par réplique.
@@ -396,7 +399,7 @@ la remplace par un plan par réplique.
 ### Premier chapitre en cours
 
 `20261129_lombaire_22_chapitre1_anime.sql` met en scène « La lombalgie en
-chiffres ». L’ouverture est le plan `ch1-ouverture`. Elle attend ce plan et
-les images `dupont-inquiet`, `scientifique-presente` et `osteo-attention`. Le
+chiffres ». L’ouverture est le plan `ch1-ouverture`, livré. Elle attend les
+images `dupont-inquiet`, `scientifique-presente` et `osteo-attention`. Le
 décor `cabinet` est livré.
 

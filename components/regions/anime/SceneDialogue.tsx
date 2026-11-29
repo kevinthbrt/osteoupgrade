@@ -40,6 +40,12 @@ export type Noeud = {
 }
 
 /**
+ * Où se placent les bulles d'un plan : sur l'image (en haut, du côté de celui
+ * qui parle), ou sous l'image quand les visages occupent le haut du plan.
+ */
+export type PlacementBulles = 'image' | 'dessous'
+
+/**
  * Une scène est soit une suite de répliques, soit une histoire à choix :
  * `debut` et `noeuds`, chaque nœud menant à d'autres par ses choix, jusqu'à
  * une fin.
@@ -49,6 +55,8 @@ export type ScenePayload = {
   decor?: string
   /** Plan de départ de la scène (voir lib/plans.ts). */
   plan?: string | null
+  /** Placement des bulles sur les plans ; « image » par défaut. */
+  bulles?: PlacementBulles
   repliques?: Replique[]
   debut?: string
   noeuds?: Record<string, Noeud>
@@ -227,6 +235,7 @@ export default function SceneDialogue({ payload, onSuite }: { payload: ScenePayl
 
   if (imageDuPlan) {
     const aDroite = courante.cote === 'droite'
+    const dessous = payload?.bulles === 'dessous'
     return (
       <div className="space-y-3">
         <div className="relative isolate aspect-video w-full overflow-hidden rounded-2xl bg-violet-100">
@@ -240,7 +249,7 @@ export default function SceneDialogue({ payload, onSuite }: { payload: ScenePayl
           />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-black/15 via-transparent to-transparent" />
           {/* Sur grand écran, la bulle se pose sur l'image, du côté de celui qui parle. */}
-          <div className={`hidden p-5 sm:flex ${aDroite ? 'justify-end' : 'justify-start'}`}>
+          <div className={`hidden p-5 ${dessous ? '' : 'sm:flex'} ${aDroite ? 'justify-end' : 'justify-start'}`}>
             <Bulle
               qui={courante.personnage}
               declencheur={`${chemin.length}-${i}`}
@@ -251,9 +260,15 @@ export default function SceneDialogue({ payload, onSuite }: { payload: ScenePayl
             </Bulle>
           </div>
         </div>
-        {/* Sur mobile, l'image est trop petite pour la porter : la bulle passe dessous. */}
-        <div className="sm:hidden">
-          <Bulle qui={courante.personnage} declencheur={`m-${chemin.length}-${i}`} pointe="aucune" className="text-sm">
+        {/* Sur mobile, ou quand les visages occupent le haut du plan, la bulle
+            passe sous l'image, la pointe tournée vers celui qui parle. */}
+        <div className={`${dessous ? 'flex' : 'flex sm:hidden'} ${aDroite ? 'justify-end' : 'justify-start'}`}>
+          <Bulle
+            qui={courante.personnage}
+            declencheur={`m-${chemin.length}-${i}`}
+            pointe={aDroite ? 'haut-droite' : 'haut-gauche'}
+            className="mt-1 w-full text-sm sm:w-auto sm:max-w-xl sm:text-[15px]"
+          >
             {courante.texte}
           </Bulle>
         </div>
