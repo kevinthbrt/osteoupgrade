@@ -85,8 +85,8 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   « Que dites-vous au patient ? », « Trouvez le niveau », sons, progression
   (points, série, badges), patient du jour. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
-- **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture` et
-  `ch2-ouverture`,
+- **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture`,
+  `ch2-ouverture` et `ch3-ouverture`,
   personnage `scientifique` (`presente`), attitudes `osteo/attention` et
   `dupont/inquiet`.
 - **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
@@ -98,10 +98,6 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   positif » avec la scientifique, que_dire « Donc j’ai une hernie ? », tri
   « Exclure ou confirmer ? » par rapports de vraisemblance ; calculateur et QCM
   replacés dans le fil), appliquées le 29 novembre 2026.
-- **En attente d’image** : plan `ch3-ouverture` (prompt dans `2-a-generer`).
-  À son arrivée, remplacer dans la scène « Lasègue positif » le décor
-  `cabinet` par `"plan": "ch3-ouverture"`, avec `cote` à chaque réplique (la
-  guide à gauche, la scientifique à droite).
 - **Orthographe** : les traits d’union manquants (au-delà, c’est-à-dire,
   lui-même…) sont corrigés dans tout le parcours
   (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau
