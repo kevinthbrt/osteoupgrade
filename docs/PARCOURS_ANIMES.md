@@ -44,6 +44,22 @@ après un compactage. Mis à jour le 29 novembre 2026.
 - **L’équipe génère les images elle-même** avec ChatGPT ; Claude écrit les
   prompts, puis intègre et range les images.
 
+### La mise en évidence du texte
+
+Les sections longues gagnent à être balisées, sans changer un mot du texte.
+Quatre procédés, définis dans `app/globals.css` (`.region-html`) :
+
+| Balise | Usage | Rendu |
+|---|---|---|
+| `<mark>` | L’idée essentielle d’un paragraphe, une ou deux au plus | Surligneur jaune, qui se dessine à l’apparition |
+| `<span class="chiffre">` | Un chiffre clé | Violet, gras |
+| `<strong>` | Un terme ou un intitulé (« Premier fait ») | Gras, plus foncé |
+| `<span class="alerte">` | Un signe grave, dans les chapitres de tri | Rouge, gras |
+
+À poser à chaque chapitre mis en scène, par une migration qui vérifie que le
+texte lu, une fois les balises retirées, n’a pas changé (modèle :
+`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour le chapitre 1.
+
 ### Le circuit d’une image
 
 1. Claude écrit le prompt dans `Osteoupgrade PUB/Parcours animés/2-a-generer/`

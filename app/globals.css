@@ -247,6 +247,46 @@
   text-decoration: underline;
 }
 
+/* Mise en évidence dans les sections, volontairement limitée à quatre
+   procédés pour rester lisible :
+   - mark : l'idée essentielle d'un paragraphe (une ou deux au plus),
+     surlignée au stabilo, le trait se dessine à l'apparition ;
+   - .chiffre : un chiffre clé, en violet ;
+   - strong : un terme ou un intitulé (« Premier fait ») ;
+   - .alerte : un signe grave, en rouge, réservé aux chapitres de tri. */
+.region-html mark {
+  color: #0f172a;
+  background-color: transparent;
+  background-image: linear-gradient(transparent 38%, #fde68a 38%, #fde68a 94%, transparent 94%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  padding: 0 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: surligne 0.9s 0.35s ease-out both;
+}
+
+@keyframes surligne {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+
+.region-html .chiffre {
+  font-weight: 800;
+  color: #6d28d9;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.region-html .alerte {
+  font-weight: 700;
+  color: #be123c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .region-html mark { animation: none; }
+}
+
 /* Champ de rédaction de la newsletter (components/newsletter/RichText.tsx).
    Tailwind remet les listes et le gras à zéro : sans ces règles, une liste
    écrite dans l'éditeur n'aurait pas de puces alors qu'elle en aura dans
