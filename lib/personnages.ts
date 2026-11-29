@@ -21,7 +21,7 @@ type Fiche = {
 }
 
 export const PERSONNAGES: Record<PersonnageId, Fiche> = {
-  osteo: { nom: 'Votre guide', role: 'Votre guide', defaut: 'sourire', expressions: ['sourire', 'debout'] },
+  osteo: { nom: 'Votre guide', role: 'Votre guide', defaut: 'sourire', expressions: ['sourire', 'debout', 'attention'] },
   dupont: {
     nom: 'M. Dupont',
     role: 'M. Dupont',
