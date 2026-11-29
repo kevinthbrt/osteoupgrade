@@ -58,7 +58,8 @@ Quatre procédés, définis dans `app/globals.css` (`.region-html`) :
 
 À poser à chaque chapitre mis en scène, par une migration qui vérifie que le
 texte lu, une fois les balises retirées, n’a pas changé (modèle :
-`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour le chapitre 1.
+`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 et 2
+(pour le 2, dans `20261129_lombaire_24_chapitre2_anime.sql`).
 
 ### Le circuit d’une image
 
@@ -87,11 +88,17 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
 - **Livré** : décors `cabinet` et `salle-attente`, plan `ch1-ouverture`,
   personnage `scientifique` (`presente`), attitudes `osteo/attention` et
   `dupont/inquiet`.
-- **Chapitres animés** : « Les fausses croyances » (pilote) et « La lombalgie
-  en chiffres » (`20261129_lombaire_22_chapitre1_anime.sql`, appliquée le
-  29 novembre 2026).
-- **Ensuite** : chapitre 2 « Trois catégories, pas cinquante », puis la suite
-  du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
+- **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
+  en chiffres » (`20261129_lombaire_22_chapitre1_anime.sql`) et « Trois
+  catégories, pas cinquante » (`20261129_lombaire_24_chapitre2_anime.sql` :
+  scène « Trois bacs », que_dire « On ne trouve rien ? », tri « Dans quel
+  bac ? », QCM « Où en est-il ? » sur la grille HAS), appliquées le
+  29 novembre 2026.
+- **En attente d’image** : plan `ch2-ouverture` (prompt dans `2-a-generer`).
+  À son arrivée, remplacer dans la scène « Trois bacs » le décor `cabinet`
+  par `"plan": "ch2-ouverture"` et ajouter `cote` à chaque réplique (Dupont à
+  gauche, la guide à droite) ; `bulles: 'dessous'` si les visages sont hauts.
+- **Ensuite** : chapitre 3, puis la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
   maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées
@@ -361,7 +368,12 @@ restent affichées sous le lecteur, comme avant.
 Le sommaire devient une carte de progression : chaque partie a son
 personnage (`VISAGES_PARTIES` dans `app/regions/[slug]/page.tsx`), son
 avancement, et la partie en cours est mise en avant. Les chapitres animés
-portent un badge « Animé ».
+portent un badge « Animé ». Le simulateur de consultation ferme le sommaire
+comme épreuve finale : verrouillé, avec l’avancement, tant que tous les
+chapitres ne sont pas terminés. L’API (`demarrer()` dans
+`app/api/regions/simulateur/route.ts`) refuse aussi la consultation dans ce
+cas ; les administrateurs en sont exemptés pour tester. La publication d’un
+parcours se fait depuis `/admin/regions`.
 
 ## Ce qui rend le lecteur vivant
 
@@ -411,7 +423,8 @@ deux ne sont pas encore reliés.
 Une carte sur le tableau de bord ouvre le simulateur avec `?jour=1`. Le serveur
 tire alors un cas qui dépend de la date (heure de Paris) et du parcours, pas de
 l’utilisateur : le même patient pour tous dans la journée, un autre le
-lendemain. Le patient suivant redevient aléatoire.
+lendemain. Le patient suivant redevient aléatoire. La carte ne propose qu’un
+parcours que l’utilisateur a entièrement terminé.
 
 ## Cas final de partie
 
