@@ -39,20 +39,20 @@ export type Zone = {
  * remesurer les positions des zones sur l'image.
  */
 export const FIGURE: { image: string | null; ratio: number } = {
-  image: null,
-  ratio: 200 / 520,
+  image: '/academie/patient.webp',
+  ratio: 492 / 1200,
 }
 
 export const ZONES: Zone[] = [
-  { id: 'cervicales', nom: 'Cervicales', slugs: ['cervical', 'cervicale', 'cervicales'], x: 50, y: 16.5 },
-  { id: 'epaule', nom: 'Épaule', slugs: ['epaule'], x: 76, y: 21 },
-  { id: 'dorsales', nom: 'Dorsales', slugs: ['thoracique', 'dorsale', 'dorsales'], x: 50, y: 31 },
-  { id: 'coude', nom: 'Coude', slugs: ['coude'], x: 84, y: 37.5 },
-  { id: 'poignet-main', nom: 'Poignet et main', slugs: ['poignet-main', 'poignet', 'main'], x: 88, y: 56 },
-  { id: 'lombaires', nom: 'Lombaires', slugs: ['lombaire', 'lombaires'], x: 50, y: 44.5 },
-  { id: 'hanche', nom: 'Hanche', slugs: ['hanche', 'bassin'], x: 31, y: 58.5 },
-  { id: 'genou', nom: 'Genou', slugs: ['genou'], x: 61, y: 80.5 },
-  { id: 'cheville-pied', nom: 'Cheville et pied', slugs: ['cheville-pied', 'cheville', 'pied'], x: 38, y: 94 },
+  { id: 'cervicales', nom: 'Cervicales', slugs: ['cervical', 'cervicale', 'cervicales'], x: 49, y: 17.5 },
+  { id: 'epaule', nom: 'Épaule', slugs: ['epaule'], x: 78, y: 24 },
+  { id: 'dorsales', nom: 'Dorsales', slugs: ['thoracique', 'dorsale', 'dorsales'], x: 50, y: 30.5 },
+  { id: 'coude', nom: 'Coude', slugs: ['coude'], x: 84, y: 41 },
+  { id: 'poignet-main', nom: 'Poignet et main', slugs: ['poignet-main', 'poignet', 'main'], x: 91, y: 56 },
+  { id: 'lombaires', nom: 'Lombaires', slugs: ['lombaire', 'lombaires'], x: 50, y: 44 },
+  { id: 'hanche', nom: 'Hanche', slugs: ['hanche', 'bassin'], x: 32, y: 53.5 },
+  { id: 'genou', nom: 'Genou', slugs: ['genou'], x: 66, y: 75 },
+  { id: 'cheville-pied', nom: 'Cheville et pied', slugs: ['cheville-pied', 'cheville', 'pied'], x: 30, y: 93 },
 ]
 
 export type ParcoursAcademie = RegionModule & {

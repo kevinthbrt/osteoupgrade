@@ -380,11 +380,10 @@ les trophées : premiers pas, séries de 3, 7 et 30 jours (sur le record, pas
 seulement la série en cours), un trophée par partie de chaque parcours et un
 trophée « région maîtrisée ».
 
-Tant que l’illustration du patient n’est pas livrée, une silhouette dessinée
-en SVG la remplace (`CarteCorps.tsx`). À son arrivée : la placer dans
-`public/academie/patient.webp` (fond transparent), renseigner `FIGURE.image`
-et `FIGURE.ratio`, puis remesurer les positions `x` et `y` des zones sur
-l’image.
+L’illustration (M. Dupont de dos, fond transparent) est dans
+`public/academie/patient.webp`, déclarée dans `FIGURE` ; les positions des
+zones ont été mesurées sur elle. Si l’image change, remesurer `x` et `y`. La
+silhouette SVG de `CarteCorps.tsx` ne sert plus que si `FIGURE.image` est vide.
 
 ### La page du parcours
 

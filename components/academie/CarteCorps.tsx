@@ -19,7 +19,7 @@ export default function CarteCorps({
 }) {
   return (
     <div
-      className="relative mx-auto h-[440px] sm:h-[540px]"
+      className="relative mx-auto h-[480px] sm:h-[600px]"
       style={{ aspectRatio: `${FIGURE.ratio}` }}
     >
       {FIGURE.image ? (
@@ -28,7 +28,7 @@ export default function CarteCorps({
           src={FIGURE.image}
           alt=""
           draggable={false}
-          className="academie-figure absolute inset-0 h-full w-full select-none object-contain"
+          className="academie-figure absolute inset-0 h-full w-full select-none object-contain drop-shadow-[0_18px_30px_rgba(91,33,182,0.25)]"
         />
       ) : (
         <Silhouette />
