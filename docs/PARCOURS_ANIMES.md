@@ -86,7 +86,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (points, série, badges), patient du jour. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
 - **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture`,
-  `ch2-ouverture` et `ch3-ouverture`,
+  `ch2-ouverture`, `ch3-ouverture` et `ch4-ouverture`,
   personnage `scientifique` (`presente`), attitudes `osteo/attention` et
   `dupont/inquiet`.
 - **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
@@ -103,10 +103,6 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   depuis quatre ans » avec trois fins, vrai-faux « Drapeau ou pas ? »,
   que_dire « Ce qui doit vous faire revenir », tri existant en clôture),
   appliquées le 29 novembre 2026.
-- **En attente d’image** : plan `ch4-ouverture` (prompt dans `2-a-generer`).
-  À son arrivée, remplacer dans la scène « Trente cases » le décor
-  `salle-attente` par `"plan": "ch4-ouverture"`, avec `cote` à chaque réplique
-  (la guide à gauche, la scientifique à droite).
 - **Orthographe** : les traits d’union manquants (au-delà, c’est-à-dire,
   lui-même…) sont corrigés dans tout le parcours
   (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau
