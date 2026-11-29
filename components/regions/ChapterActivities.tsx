@@ -126,9 +126,12 @@ export function estNotee(activity: RegionActivity) {
 export function ActiviteContenu({
   activity,
   onResolved,
+  onSuite,
 }: {
   activity: RegionActivity
   onResolved: (ok: boolean) => void
+  /** Pour une scène : ce que font les flèches après la dernière réplique. */
+  onSuite?: () => void
 }) {
   switch (activity.kind) {
     case 'qcm':
@@ -144,7 +147,7 @@ export function ActiviteContenu({
     case 'arbre_decision':
       return <Arbre activity={activity} />
     case 'scene':
-      return <SceneDialogue payload={activity.payload} />
+      return <SceneDialogue payload={activity.payload} onSuite={onSuite} />
     case 'que_dire':
       return <QueDire payload={activity.payload} onResolved={onResolved} />
     case 'trouver_niveau':

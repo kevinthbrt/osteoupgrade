@@ -59,13 +59,14 @@ export default function Personnage({ id, expression, animation = 'apparait', dec
 export function Bulle({
   qui,
   children,
-  pointe = 'bas',
+  pointe = 'bas-gauche',
   declencheur,
   className = '',
 }: {
   qui?: string | null
   children: ReactNode
-  pointe?: 'bas' | 'gauche' | 'aucune'
+  /** Côté où se trouve le personnage qui parle. */
+  pointe?: 'bas-gauche' | 'bas-centre' | 'bas-droite' | 'aucune'
   declencheur?: string | number
   className?: string
 }) {
@@ -79,11 +80,13 @@ export function Bulle({
         <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-violet-600">{libelle}</span>
       )}
       {children}
-      {pointe === 'bas' && (
-        <span className="absolute -bottom-2 left-8 h-4 w-4 rotate-45 bg-white" aria-hidden="true" />
-      )}
-      {pointe === 'gauche' && (
-        <span className="absolute -left-2 bottom-5 h-4 w-4 rotate-45 bg-white" aria-hidden="true" />
+      {pointe !== 'aucune' && (
+        <span
+          aria-hidden="true"
+          className={`absolute -bottom-2 h-4 w-4 rotate-45 bg-white ${
+            pointe === 'bas-droite' ? 'right-8' : pointe === 'bas-centre' ? 'left-1/2 -translate-x-1/2' : 'left-8'
+          }`}
+        />
       )}
     </div>
   )

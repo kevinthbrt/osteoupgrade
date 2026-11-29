@@ -128,7 +128,13 @@ export default function LecteurAnime({
 
   const aller = useCallback((n: number) => setI(Math.max(0, Math.min(n, etapes.length - 1))), [etapes.length])
 
+  // Pendant un exercice, les flèches ne changent pas d'étape : on les utilise
+  // naturellement pour répondre, et un exercice sauté par erreur est perdu.
+  // Une scène gère elle-même les flèches pour faire avancer le dialogue.
+  const flechesLibres = etape?.type !== 'activite'
+
   useEffect(() => {
+    if (!flechesLibres) return
     const touche = (e: KeyboardEvent) => {
       const cible = e.target as HTMLElement | null
       if (cible && ['INPUT', 'TEXTAREA', 'SELECT'].includes(cible.tagName)) return
@@ -137,7 +143,7 @@ export default function LecteurAnime({
     }
     window.addEventListener('keydown', touche)
     return () => window.removeEventListener('keydown', touche)
-  }, [i, aller])
+  }, [i, aller, flechesLibres])
 
   const resoudre = (activity: RegionActivity, ok: boolean) => {
     setResultats((r) => ({ ...r, [activity.id]: ok }))
@@ -155,7 +161,11 @@ export default function LecteurAnime({
         {etape.type === 'intro' && <Intro chapter={chapter} />}
         {etape.type === 'section' && <EtapeSection section={etape.section} />}
         {etape.type === 'activite' && (
-          <EtapeActivite activity={etape.activity} onResolved={(ok) => resoudre(etape.activity, ok)} />
+          <EtapeActivite
+            activity={etape.activity}
+            onResolved={(ok) => resoudre(etape.activity, ok)}
+            onSuite={() => aller(i + 1)}
+          />
         )}
         {etape.type === 'retenir' && <Retenir points={chapter.key_points} />}
         {etape.type === 'fin' && (
@@ -183,7 +193,13 @@ export default function LecteurAnime({
             <ArrowLeft className="h-4 w-4" />
             Précédent
           </button>
-          <span className="hidden text-xs text-slate-400 sm:block">Flèches du clavier pour avancer</span>
+          <span className="hidden text-xs text-slate-400 sm:block">
+            {etape.type !== 'activite'
+              ? 'Flèches du clavier pour avancer'
+              : etape.activity.kind === 'scene'
+                ? 'Flèches du clavier pour faire avancer la scène'
+                : 'Répondez, puis cliquez sur Continuer'}
+          </span>
           <button
             type="button"
             onClick={() => aller(i + 1)}
@@ -269,7 +285,7 @@ function Intro({ chapter }: { chapter: RegionChapter }) {
           )}
         </div>
         <Scene className="flex min-h-[280px] flex-col justify-end gap-3 rounded-none px-5 pt-6">
-          <Bulle qui="osteo" className="mr-10 self-start">
+          <Bulle qui="osteo" pointe="bas-droite" className="mr-10 self-start">
             {chapter.subtitle ? `On y va : ${chapter.subtitle.charAt(0).toLowerCase()}${chapter.subtitle.slice(1)}.` : 'On y va, une étape à la fois.'}
           </Bulle>
           <div className="w-60 self-end sm:w-72">
@@ -304,7 +320,7 @@ function EtapeSection({ section }: { section: RegionSection }) {
       <div className="min-w-0 lg:order-1">{texte}</div>
       <Scene className="flex items-end gap-3 px-4 pb-4 pt-4 lg:sticky lg:top-24 lg:order-2 lg:flex-col lg:items-stretch lg:self-start">
         {section.replique && (
-          <Bulle qui={section.personnage} declencheur={section.id} className="flex-1 text-sm lg:flex-none">
+          <Bulle qui={section.personnage} declencheur={section.id} pointe="bas-droite" className="flex-1 text-sm lg:flex-none">
             {section.replique}
           </Bulle>
         )}
@@ -316,7 +332,15 @@ function EtapeSection({ section }: { section: RegionSection }) {
   )
 }
 
-function EtapeActivite({ activity, onResolved }: { activity: RegionActivity; onResolved: (ok: boolean) => void }) {
+function EtapeActivite({
+  activity,
+  onResolved,
+  onSuite,
+}: {
+  activity: RegionActivity
+  onResolved: (ok: boolean) => void
+  onSuite: () => void
+}) {
   const estScene = activity.kind === 'scene'
   return (
     <article
@@ -331,7 +355,7 @@ function EtapeActivite({ activity, onResolved }: { activity: RegionActivity; onR
       {activity.title && <h2 className="text-lg font-semibold text-slate-900">{activity.title}</h2>}
       {activity.prompt && <p className="mt-1.5 text-sm text-slate-700">{activity.prompt}</p>}
       <div className="mt-4">
-        <ActiviteContenu activity={activity} onResolved={onResolved} />
+        <ActiviteContenu activity={activity} onResolved={onResolved} onSuite={onSuite} />
       </div>
       {activity.explanation && estScene && (
         <p className="mt-4 rounded-xl bg-violet-50 p-4 text-sm text-violet-900">{activity.explanation}</p>

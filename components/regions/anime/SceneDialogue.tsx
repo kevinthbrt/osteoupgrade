@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import Personnage, { Bulle, Scene } from './Personnage'
 
@@ -19,7 +19,7 @@ export type ScenePayload = {
  * premiers personnages qui parlent occupent la scène, à gauche et à droite ;
  * chacun garde sa dernière expression quand l'autre parle.
  */
-export default function SceneDialogue({ payload }: { payload: ScenePayload }) {
+export default function SceneDialogue({ payload, onSuite }: { payload: ScenePayload; onSuite?: () => void }) {
   const repliques = payload?.repliques || []
   const [i, setI] = useState(0)
 
@@ -31,6 +31,22 @@ export default function SceneDialogue({ payload }: { payload: ScenePayload }) {
     }
     return ids
   }, [repliques])
+
+  // Les flèches font avancer le dialogue ; après la dernière réplique, elles
+  // passent à l'étape suivante du chapitre.
+  useEffect(() => {
+    const touche = (e: KeyboardEvent) => {
+      const cible = e.target as HTMLElement | null
+      if (cible && ['INPUT', 'TEXTAREA', 'SELECT'].includes(cible.tagName)) return
+      if (e.key === 'ArrowRight') {
+        if (i < repliques.length - 1) setI(i + 1)
+        else onSuite?.()
+      }
+      if (e.key === 'ArrowLeft' && i > 0) setI(i - 1)
+    }
+    window.addEventListener('keydown', touche)
+    return () => window.removeEventListener('keydown', touche)
+  }, [i, repliques.length, onSuite])
 
   if (repliques.length === 0) return null
 
@@ -48,7 +64,12 @@ export default function SceneDialogue({ payload }: { payload: ScenePayload }) {
   return (
     <div className="space-y-3">
       <Scene className="px-4 pb-5 pt-4 sm:px-6">
-        <Bulle qui={courante.personnage} declencheur={i} className="mb-4 max-w-xl">
+        <Bulle
+          qui={courante.personnage}
+          declencheur={i}
+          pointe={acteurs.indexOf(courante.personnage) === 1 ? 'bas-droite' : 'bas-gauche'}
+          className={`mb-4 max-w-xl ${acteurs.indexOf(courante.personnage) === 1 ? 'ml-auto' : ''}`}
+        >
           {courante.texte}
         </Bulle>
         <div className="flex items-end justify-around gap-4">

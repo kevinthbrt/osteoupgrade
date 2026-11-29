@@ -56,7 +56,7 @@ export default function QueDire({
     <div className="space-y-4">
       <Scene className="px-4 pb-4 pt-4 sm:px-6">
         <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-          <Bulle qui={patient} declencheur={choix ?? 'q'} className="max-w-xl">
+          <Bulle qui={patient} declencheur={choix ?? 'q'} pointe="bas-droite" className="max-w-xl">
             {option?.reaction || payload.question}
           </Bulle>
           <div className="mx-auto flex h-52 w-40 items-end justify-center sm:h-64 sm:w-48">

@@ -100,7 +100,7 @@ export default function TrouverNiveau({
             })}
           </div>
           <div className="flex w-36 flex-col items-center gap-3 sm:w-48">
-            <Bulle qui="vertebre" declencheur={essais.length} className="text-sm">
+            <Bulle qui="vertebre" declencheur={essais.length} pointe="bas-centre" className="text-sm">
               {replique}
             </Bulle>
             <Personnage
