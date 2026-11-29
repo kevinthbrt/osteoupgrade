@@ -468,7 +468,7 @@ la remplace par un plan par réplique.
 ### Premier chapitre
 
 `20261129_lombaire_22_chapitre1_anime.sql` met en scène « La lombalgie en
-chiffres ». Appliquée. L’ouverture est le plan `ch1-ouverture`, livré. Elle attend les
-images `dupont-inquiet`, `scientifique-presente` et `osteo-attention`. Le
-décor `cabinet` est livré.
+chiffres » : plan d’ouverture `ch1-ouverture` (bulles sous l’image), le
+scientifique pour les chiffres, « Combien de temps ? » sur le décor du
+cabinet, vrai-faux sur les trois faits. Appliquée le 29 novembre 2026.
 
