@@ -149,7 +149,7 @@ export default function SceneDialogue({ payload, onSuite }: { payload: ScenePayl
 
   return (
     <div className="space-y-3">
-      <Scene className="px-4 pb-5 pt-4 sm:px-6" decor={noeud.decor ?? payload?.decor}>
+      <Scene className="px-4 pb-0 pt-4 sm:px-6" decor={noeud.decor ?? payload?.decor}>
         <Bulle
           qui={courante.personnage}
           declencheur={`${chemin.length}-${i}`}

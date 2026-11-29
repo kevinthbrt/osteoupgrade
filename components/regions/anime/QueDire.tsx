@@ -61,8 +61,9 @@ export default function QueDire({
 
   return (
     <div className="space-y-4">
-      <Scene className="px-4 pb-4 pt-4 sm:px-6" decor={payload?.decor}>
-        <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <Scene className="px-4 pb-0 pt-4 sm:px-6" decor={payload?.decor}>
+        {/* Les personnages touchent le bord bas : un buste coupé à la taille ne flotte pas. La bulle garde sa marge. */}
+        <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto] [&>*:first-child]:mb-4">
           <Bulle qui={patient} declencheur={choix ?? 'q'} pointe="bas-droite" className="max-w-xl">
             {option?.reaction || payload.question}
           </Bulle>
