@@ -91,6 +91,11 @@ export default function SimulateurPage() {
       body: JSON.stringify(corps),
     })
     const data = await res.json()
+    if (data?.code === 'parcours_incomplet') {
+      throw new Error(
+        `Le simulateur est l’épreuve finale du parcours : terminez d’abord les ${data.restants} chapitre${data.restants > 1 ? 's' : ''} restant${data.restants > 1 ? 's' : ''}.`
+      )
+    }
     if (!res.ok) throw new Error(data?.error || 'Erreur du simulateur')
     return data
   }

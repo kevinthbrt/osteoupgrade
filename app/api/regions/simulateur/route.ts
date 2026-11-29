@@ -211,6 +211,22 @@ function patientDuJour<T extends { slug: string }>(cas: T[], module: string): T 
   return tries[h % tries.length]
 }
 
+/** Nombre de chapitres du parcours que l'utilisateur n'a pas encore terminés. */
+async function chapitresRestants(userId: string, moduleId: string) {
+  const { data: chapitres } = await supabaseAdmin
+    .from('region_chapters')
+    .select('id')
+    .eq('module_id', moduleId)
+  const ids = (chapitres || []).map((c: any) => c.id)
+  if (!ids.length) return 0
+  const { data: faits } = await supabaseAdmin
+    .from('region_chapter_progress')
+    .select('chapter_id')
+    .eq('user_id', userId)
+    .in('chapter_id', ids)
+  return ids.length - new Set((faits || []).map((f: any) => f.chapter_id)).size
+}
+
 async function demarrer(userId: string, corps: any) {
   const slug = String(corps?.module || '')
 
@@ -236,6 +252,18 @@ async function demarrer(userId: string, corps: any) {
   }
   if (!moduleRow.is_free_access && !hasOsteoupgrade(profile) && !estAdmin) {
     return NextResponse.json({ error: 'Abonnement requis' }, { status: 403 })
+  }
+
+  // Le simulateur est l'épreuve finale du parcours : il faut en avoir terminé
+  // tous les chapitres. Les administrateurs en sont exemptés pour tester.
+  if (!estAdmin) {
+    const restants = await chapitresRestants(userId, moduleRow.id)
+    if (restants > 0) {
+      return NextResponse.json(
+        { error: 'Parcours à terminer', code: 'parcours_incomplet', restants },
+        { status: 403 }
+      )
+    }
   }
 
   const { data: cas } = await supabaseAdmin

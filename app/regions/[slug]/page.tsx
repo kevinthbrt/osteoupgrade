@@ -26,9 +26,6 @@ import {
   Circle,
   ClipboardList,
   Clock,
-  Clapperboard,
-  Eye,
-  EyeOff,
   Loader2,
   Sparkles,
   Star,
@@ -63,12 +60,10 @@ export default function RegionModulePage() {
   const [module, setModule] = useState<RegionModule | null>(null)
   const [chapters, setChapters] = useState<RegionChapter[]>([])
   const [completed, setCompleted] = useState<Set<string>>(new Set())
-  const [toFilm, setToFilm] = useState(0)
   // Sans repère dans le sommaire, un questionnaire posé au milieu de trente-quatre
   // chapitres est introuvable : il faut ouvrir les chapitres un par un pour le
   // trouver, ce qui revient à ne pas l'avoir mis.
   const [avecQuestionnaire, setAvecQuestionnaire] = useState<Set<string>>(new Set())
-  const [publishing, setPublishing] = useState(false)
   const [progression, setProgression] = useState<Progression | null>(null)
 
   useEffect(() => {
@@ -121,43 +116,11 @@ export default function RegionModulePage() {
       setCompleted(new Set((progressRows || []).map((p: any) => p.chapter_id)))
       setProgression(await chargerProgression(payload.user.id, list).catch(() => null))
 
-      if (payload.profile?.role === 'admin' && list.length) {
-        const { count } = await supabase
-          .from('region_chapter_techniques')
-          .select('id', { count: 'exact', head: true })
-          .eq('to_film', true)
-          .in('chapter_id', list.map((c) => c.id))
-        setToFilm(count || 0)
-      }
     } catch (error) {
       console.error('Erreur de chargement du parcours:', error)
     } finally {
       setLoading(false)
     }
-  }
-
-  const togglePublication = async () => {
-    if (!module) return
-    const next = module.status === 'published' ? 'draft' : 'published'
-    if (
-      next === 'published' &&
-      !confirm('Publier ce parcours le rendra visible de tous les abonnés. Continuer ?')
-    ) {
-      return
-    }
-
-    setPublishing(true)
-    const { error } = await supabase
-      .from('region_modules')
-      .update({ status: next })
-      .eq('id', module.id)
-    setPublishing(false)
-
-    if (error) {
-      alert('Échec de la mise à jour : ' + error.message)
-      return
-    }
-    setModule({ ...module, status: next })
   }
 
   const grouped = useMemo(() => {
@@ -178,6 +141,9 @@ export default function RegionModulePage() {
   const nextChapter = chapters.find((c) => !completed.has(c.id)) || chapters[0]
   const totalMinutes = chapters.reduce((sum, c) => sum + (c.estimated_minutes || 0), 0)
   const percent = chapters.length ? Math.round((completed.size / chapters.length) * 100) : 0
+  // Le simulateur est l'épreuve finale : il s'ouvre une fois tous les chapitres terminés.
+  const restants = chapters.filter((c) => !completed.has(c.id)).length
+  const simulateurOuvert = chapters.length > 0 && restants === 0
 
   if (loading) {
     return (
@@ -300,66 +266,6 @@ export default function RegionModulePage() {
               </div>
             </div>
           </section>
-        )}
-
-        {!locked && (
-          <Link
-            href={`/regions/${module.slug}/simulateur`}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5 transition-colors hover:border-violet-300"
-          >
-            <div className="flex gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white">
-                <Stethoscope className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="font-semibold text-slate-900">Simulateur de consultation</p>
-                <p className="mt-0.5 text-sm text-slate-600">
-                  Un patient tiré au sort, votre anamnèse, vos examens, votre conclusion. Corrigée
-                  sur l’arbre de décision du parcours.
-                </p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-700">
-              Recevoir un patient
-              <ArrowRight className="h-4 w-4" />
-            </span>
-          </Link>
-        )}
-
-        {isAdmin && (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-            <div className="text-sm text-slate-600">
-              <p className="font-semibold text-slate-900">Administration du parcours</p>
-              <p className="mt-0.5">
-                {toFilm > 0
-                  ? `${toFilm} technique${toFilm > 1 ? 's' : ''} recommandée${toFilm > 1 ? 's' : ''} attend${toFilm > 1 ? 'ent' : ''} sa démonstration vidéo.`
-                  : 'Toutes les techniques recommandées ont leur démonstration.'}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/admin/regions"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                <Clapperboard className="h-4 w-4" />
-                Liste de tournage
-              </Link>
-              <button
-                onClick={togglePublication}
-                disabled={publishing}
-                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
-              >
-                {publishing ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : module.status === 'published' ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-                {module.status === 'published' ? 'Repasser en brouillon' : 'Publier'}
-              </button>
-            </div>
-          </div>
         )}
 
         <FreeContentGate isLocked={locked}>
@@ -497,6 +403,61 @@ export default function RegionModulePage() {
               </section>
               )
             })}
+            {chapters.length > 0 && (
+              <section className="relative sm:pl-20">
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 top-0 hidden h-14 w-14 items-center justify-center rounded-full border-[3px] sm:flex ${
+                    simulateurOuvert ? 'border-violet-500 bg-violet-600 text-white' : 'border-slate-200 bg-slate-100 text-slate-400'
+                  }`}
+                >
+                  {simulateurOuvert ? <Stethoscope className="h-6 w-6" /> : <Lock className="h-5 w-5" />}
+                </span>
+                <div className="mb-3 flex flex-wrap items-center gap-3 sm:min-h-14">
+                  <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-700">Épreuve finale</h2>
+                </div>
+                {simulateurOuvert ? (
+                  <Link
+                    href={`/regions/${module.slug}/simulateur`}
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5 transition-colors hover:border-violet-300"
+                  >
+                    <div>
+                      <p className="font-semibold text-slate-900">Simulateur de consultation</p>
+                      <p className="mt-0.5 text-sm text-slate-600">
+                        Un patient tiré au sort, votre anamnèse, vos examens, votre conclusion. Corrigée
+                        sur l’arbre de décision du parcours.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-700">
+                      Recevoir un patient
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </Link>
+                ) : (
+                  <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5">
+                    <p className="flex items-center gap-2 font-semibold text-slate-700">
+                      <Lock className="h-4 w-4" />
+                      Simulateur de consultation
+                    </p>
+                    <p className="mt-1 text-sm text-slate-600">
+                      Vos premiers patients vous attendent à la fin du parcours. Encore {restants} chapitre
+                      {restants > 1 ? 's' : ''} à terminer.
+                    </p>
+                    <div className="mt-3 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-slate-200">
+                      <div className="h-full rounded-full bg-violet-500" style={{ width: `${percent}%` }} />
+                    </div>
+                    {isAdmin && (
+                      <Link
+                        href={`/regions/${module.slug}/simulateur`}
+                        className="mt-3 inline-block text-xs font-medium text-slate-500 underline hover:text-slate-700"
+                      >
+                        Ouvrir quand même (administrateur)
+                      </Link>
+                    )}
+                  </div>
+                )}
+              </section>
+            )}
             </div>
           </div>
         </FreeContentGate>

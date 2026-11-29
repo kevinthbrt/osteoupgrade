@@ -89,15 +89,32 @@ export default function Dashboard() {
       setParcoursPublies(parcours || 0)
 
       // La RLS ne laisse voir les brouillons qu'aux administrateurs : un
-      // abonné ne reçoit ici qu'un parcours publié.
-      const { data: premierParcours } = await supabase
+      // abonné ne reçoit ici que des parcours publiés. Le simulateur étant
+      // l'épreuve finale d'un parcours, le patient du jour vient du premier
+      // parcours entièrement terminé (n'importe lequel pour un administrateur).
+      const { data: parcoursVisibles } = await supabase
         .from('region_modules')
-        .select('slug, title, is_free_access')
+        .select('id, slug, title, is_free_access')
         .neq('status', 'archived')
         .order('order_index', { ascending: true })
-        .limit(1)
-        .maybeSingle()
-      setParcoursDuJour(premierParcours || null)
+      const modules = parcoursVisibles || []
+      let retenu = profileData?.role === 'admin' ? modules[0] : undefined
+      if (!retenu && modules.length) {
+        const { data: chapitres } = await supabase
+          .from('region_chapters')
+          .select('id, module_id')
+          .in('module_id', modules.map((m: any) => m.id))
+        const { data: faits } = await supabase
+          .from('region_chapter_progress')
+          .select('chapter_id')
+          .eq('user_id', user.id)
+        const termines = new Set((faits || []).map((f: any) => f.chapter_id))
+        retenu = modules.find((m: any) => {
+          const siens = (chapitres || []).filter((c: any) => c.module_id === m.id)
+          return siens.length > 0 && siens.every((c: any) => termines.has(c.id))
+        })
+      }
+      setParcoursDuJour(retenu ? { slug: retenu.slug, title: retenu.title, is_free_access: retenu.is_free_access } : null)
 
       const { data: gs } = await supabase.from('user_gamification_stats').select('*').eq('user_id', user.id).single()
       if (gs) {
