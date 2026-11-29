@@ -13,6 +13,76 @@ Maquette de référence : page privée « Parcours lombaire animé »
 parcours, l’exercice sur la colonne, le simulateur, une scène d’ouverture et
 la fin de chapitre.
 
+## Reprise du travail : où on en est
+
+À lire en premier pour reprendre le chantier, dans une nouvelle session comme
+après un compactage. Mis à jour le 29 novembre 2026.
+
+### La ligne directrice
+
+1. **Le cours d’abord, l’animation ensuite.** Le parcours lombaire a été
+   audité et corrigé (`docs/AUDIT_PARCOURS_LOMBAIRE.md`) : 42 chapitres, à
+   jour de la littérature. Le texte est la valeur de la formation : on le met
+   en scène, on ne le dilue pas.
+2. **Objectif pédagogique** : un thérapeute manuel doit tout savoir de la
+   région, reconnaître chaque tableau et adapter son traitement.
+3. **On met en scène chapitre par chapitre**, dans l’ordre du parcours,
+   avec des images créées au fil de l’eau pour chaque chapitre.
+4. **Deux façons de montrer** : les personnages découpés pour tout ce qui
+   réagit (exercices, scènes à choix), les plans (scènes entières illustrées)
+   pour les moments forts. Si un personnage découpé rend mal sur un décor, on
+   passe à un plan par réplique.
+
+### Les préférences de l’équipe
+
+- Rédaction : règles de `CLAUDE.md` (pas de tiret cadratin ni demi-cadratin,
+  apostrophes et guillemets français).
+- Le parcours est en brouillon : les migrations de contenu s’appliquent
+  directement en base ; l’équipe relit sur le site (aperçu Vercel de la PR).
+- Toute affirmation scientifique ajoutée est vérifiée à la source avant
+  d’entrer en base.
+- **L’équipe génère les images elle-même** avec ChatGPT ; Claude écrit les
+  prompts, puis intègre et range les images.
+
+### Le circuit d’une image
+
+1. Claude écrit le prompt dans `Osteoupgrade PUB/Parcours animés/2-a-generer/`
+   sur le Mac de l’équipe (machine `air-de-kevin`, accessible quand le dossier
+   est partagé avec la session), avec la planche à joindre et le regard.
+2. L’équipe génère l’image et l’envoie dans la conversation.
+3. Claude la convertit en WebP (1600 px de large au plus pour un décor ou un
+   plan, rognée à son contenu pour un personnage) et la place dans
+   `public/decors/`, `public/plans/` ou `public/personnages/<personnage>/`.
+   Pour un personnage : ajouter l’expression dans `lib/personnages.ts`, et son
+   regard dans `REGARDS` s’il n’est pas de face.
+4. Commit et push sur la branche de la PR.
+5. Copie sur le Mac dans `4-livrees/<decors|plans|personnages>/`, en PNG,
+   récupérée depuis GitHub avec le compte de l’équipe
+   (`gh api -H "Accept: application/vnd.github.raw" repos/kevinthbrt/osteoupgrade/contents/<chemin>?ref=<branche>`).
+6. Suppression du prompt dans `2-a-generer`, qui ne garde que ce qui reste à
+   faire.
+
+### État d’avancement
+
+- **Fait** : lecteur pas à pas, personnages, décors, plans, scènes à choix,
+  « Que dites-vous au patient ? », « Trouvez le niveau », sons, progression
+  (points, série, badges), patient du jour. Chapitre pilote animé : « Les
+  fausses croyances ». Patient renommé M. Dupont (`dupont`).
+- **Livré** : décors `cabinet` et `salle-attente`, plan `ch1-ouverture`.
+- **En cours, chapitre 1 « La lombalgie en chiffres »** : la migration
+  `20261129_lombaire_22_chapitre1_anime.sql` est écrite mais pas appliquée.
+  Elle attend `scientifique-presente`, `osteo-attention` et `dupont-inquiet`.
+  À leur arrivée : ajouter `scientifique` au registre (`lib/personnages.ts`),
+  les expressions `osteo/attention` et `dupont/inquiet`, puis appliquer la
+  migration.
+- **Ensuite** : chapitre 2 « Trois catégories, pas cinquante », puis la suite
+  du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
+  écrire les prompts des images manquantes, intégrer, activer.
+- **À ne pas oublier** : les DOI des anciennes références (audit, point A10) ;
+  les activités des chapitres qui n’en ont pas ; le cas final de chaque
+  partie ; relier les points des parcours à l’expérience du tableau de bord
+  (question posée à l’équipe, sans réponse pour l’instant).
+
 ## L’objectif pédagogique
 
 Un thérapeute manuel qui termine un parcours doit **tout savoir** de la région :

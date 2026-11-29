@@ -57,3 +57,10 @@ Voir `docs/FUNNELS.md`. Points à ne pas oublier :
   clé service-role qui filtre sur `status = 'published'` ;
 - les tarifs Fondateur sont réservés aux comptes `is_founding_member` : ne
   jamais les pousser depuis un funnel destiné à des prospects.
+
+## Parcours animés
+
+Chantier en cours : la mise en scène des parcours régionaux avec les
+personnages des vidéos OsteoUpgrade. Avant d'y toucher, lire
+`docs/PARCOURS_ANIMES.md`, section « Reprise du travail » : ligne directrice,
+circuit des images, état d'avancement et prochaines étapes.
