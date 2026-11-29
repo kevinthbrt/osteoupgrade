@@ -77,6 +77,15 @@ après un compactage. Mis à jour le 29 novembre 2026.
 - **Ensuite** : chapitre 2 « Trois catégories, pas cinquante », puis la suite
   du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
+- **Remplacement des premières découpes** : les 20 images de la première
+  maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées
+  et portent des signes dessinés. Leurs prompts sont dans
+  `2-a-generer/refaire/`, par priorité. À chaque arrivée : écraser le fichier
+  dans `public/personnages/`, noter le regard dans `REGARDS` s’il n’est pas de
+  face, et, l’image n’ayant plus de signe dessiné, lui donner une émotion par
+  défaut dans `EMOTIONS_PAR_DEFAUT` si elle en appelle une. Pour la colonne,
+  remesurer les positions des disques (`DISQUES_COLONNE` dans
+  `TrouverNiveau.tsx`). La guide (`sourire`, `debout`) est déjà remplacée.
 - **À ne pas oublier** : les DOI des anciennes références (audit, point A10) ;
   les activités des chapitres qui n’en ont pas ; le cas final de chaque
   partie ; relier les points des parcours à l’expérience du tableau de bord
