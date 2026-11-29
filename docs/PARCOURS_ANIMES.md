@@ -58,8 +58,8 @@ Quatre procédés, définis dans `app/globals.css` (`.region-html`) :
 
 À poser à chaque chapitre mis en scène, par une migration qui vérifie que le
 texte lu, une fois les balises retirées, n’a pas changé (modèle :
-`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 et 2
-(pour le 2, dans `20261129_lombaire_24_chapitre2_anime.sql`).
+`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 3
+(pour les 2 et 3, dans la migration qui anime le chapitre).
 
 ### Le circuit d’une image
 
@@ -93,9 +93,21 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   en chiffres » (`20261129_lombaire_22_chapitre1_anime.sql`) et « Trois
   catégories, pas cinquante » (`20261129_lombaire_24_chapitre2_anime.sql` :
   scène « Trois bacs », que_dire « On ne trouve rien ? », tri « Dans quel
-  bac ? », QCM « Où en est-il ? » sur la grille HAS), appliquées le
-  29 novembre 2026.
-- **Ensuite** : chapitre 3, puis la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
+  bac ? », QCM « Où en est-il ? » sur la grille HAS) et « Décider avec des
+  probabilités » (`20261129_lombaire_26_chapitre3_anime.sql` : scène « Lasègue
+  positif » avec la scientifique, que_dire « Donc j’ai une hernie ? », tri
+  « Exclure ou confirmer ? » par rapports de vraisemblance ; calculateur et QCM
+  replacés dans le fil), appliquées le 29 novembre 2026.
+- **En attente d’image** : plan `ch3-ouverture` (prompt dans `2-a-generer`).
+  À son arrivée, remplacer dans la scène « Lasègue positif » le décor
+  `cabinet` par `"plan": "ch3-ouverture"`, avec `cote` à chaque réplique (la
+  guide à gauche, la scientifique à droite).
+- **Orthographe** : les traits d’union manquants (au-delà, c’est-à-dire,
+  lui-même…) sont corrigés dans tout le parcours
+  (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau
+  texte.
+- **Ensuite** : chapitre 4 « Drapeaux rouges : ce qu’ils valent vraiment »,
+  puis la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
   maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées

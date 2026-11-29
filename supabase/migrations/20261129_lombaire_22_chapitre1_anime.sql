@@ -81,7 +81,7 @@ BEGIN
       "feedback": "Faux : les facteurs qui prédisent l’incapacité à un an sont surtout psychosociaux, comme la peur du mouvement, le catastrophisme ou une faible attente de guérison."},
      {"label": "La manipulation fait nettement mieux que l’exercice dans la lombalgie commune.", "correct": false,
       "feedback": "Faux : les traitements efficaces ont des effets modestes et comparables entre eux. Le choix du patient à qui on les propose compte davantage."},
-     {"label": "Au delà de trois mois, l’amélioration spontanée devient lente.", "correct": true,
+     {"label": "Au-delà de trois mois, l’amélioration spontanée devient lente.", "correct": true,
       "feedback": "Vrai : l’essentiel de l’amélioration se fait le premier mois, puis la courbe s’aplatit."}
    ]}$j$::jsonb,
    NULL, 2, 2);

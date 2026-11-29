@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitre 3 animé** (« Décider avec des probabilités ») : scène d'ouverture « Lasègue positif » avec la scientifique, « Que dites-vous ? » sur un test positif, tri de cinq tests selon leurs rapports de vraisemblance, calculateur et QCM replacés dans le fil du chapitre, texte mis en évidence.
 - **Chapitre 2 animé** (« Trois catégories, pas cinquante ») : scène d'ouverture « Trois bacs », « Que dites-vous ? » sur la lombalgie non spécifique, tri de six patients dans les trois catégories, QCM sur la grille HAS, texte mis en évidence.
 - **Simulateur en épreuve finale** : sur la page d'un parcours, le simulateur de consultation apparaît en fin de sommaire et reste verrouillé tant que tous les chapitres ne sont pas terminés (vérifié aussi côté serveur ; les administrateurs gardent un accès de test). Le patient du jour du tableau de bord suit la même règle. L'encart « Administration du parcours » disparaît de la page : la publication se fait depuis `/admin/regions`.
 - **Parcours plus vivants** : texte qui s'écrit dans les bulles, icônes d'émotion animées, personnages qui entrent en scène et se font face, sons (avec bouton pour les couper), scènes à choix où l'histoire dépend de la réponse. Points, série de jours d'étude et un badge par partie sur la page du parcours. « Patient du jour » sur le tableau de bord, le même pour tous dans la journée. Voir `docs/PARCOURS_ANIMES.md`.
@@ -22,6 +23,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- Parcours lombaire : traits d'union manquants (au-delà, c'est-à-dire, au-dessus, lui-même…) dans les sections et les exercices.
 - **Parcours lombaire, relecture complète** : le parcours a été relu chapitre par chapitre (`docs/AUDIT_PARCOURS_LOMBAIRE.md`) et onze points corrigés (`20261128_lombaire_16_corrections_audit.sql`). Trois contredisaient l'axe du parcours lui-même : « Trois catégories » annonçait encore l'ancienne organisation par tissu, le cas 1 concluait « probablement discogénique », et le syndrome de la charnière thoraco-lombaire était présenté comme établi alors que le même chapitre exige du psoas qu'il soit démontré. Il devient une hypothèse à tester par un traitement d'épreuve. Les six cas cliniques concluent désormais par la grille en quatre lignes qu'ils étaient censés intégrer. L'histoire naturelle annonçait un tiers de douleurs résiduelles à un an, quand la revue citée en rapporte 65 %. Une référence non identifiable du chapitre discogénique est remplacée par l'essai d'O'Keeffe (2022), et la phrase proposée au patient ne nomme plus le disque.
 
 ### Documentation
