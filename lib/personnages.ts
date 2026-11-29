@@ -89,7 +89,8 @@ export type AnimationPersonnage = 'apparait' | 'saute' | 'tremble'
  * se fassent face. À renseigner pour chaque nouvelle image orientée.
  */
 export const REGARDS: Record<string, 'gauche' | 'droite'> = {
-  'osteo/sourire': 'gauche',
+  'osteo/sourire': 'droite',
+  'osteo/debout': 'gauche',
   'dupont/douleur': 'droite',
   'dupont/inquiet': 'droite',
   'scientifique/presente': 'gauche',

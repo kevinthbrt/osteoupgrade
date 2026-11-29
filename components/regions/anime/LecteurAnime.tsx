@@ -318,7 +318,7 @@ function Intro({ chapter }: { chapter: RegionChapter }) {
             {chapter.subtitle ? `On y va : ${chapter.subtitle.charAt(0).toLowerCase()}${chapter.subtitle.slice(1)}.` : 'On y va, une étape à la fois.'}
           </Bulle>
           <div className="w-60 self-end sm:w-72">
-            <Personnage id="osteo" expression="sourire" />
+            <Personnage id="osteo" expression="sourire" vers="gauche" />
           </div>
         </Scene>
       </div>
@@ -354,7 +354,7 @@ function EtapeSection({ section }: { section: RegionSection }) {
           </Bulle>
         )}
         <div className="w-28 shrink-0 self-end sm:w-36 lg:w-44">
-          <Personnage id={section.personnage} expression={section.expression} declencheur={section.id} />
+          <Personnage id={section.personnage} expression={section.expression} declencheur={section.id} vers="gauche" />
         </div>
       </Scene>
     </div>
@@ -417,7 +417,7 @@ function Retenir({ points }: { points: string[] }) {
         </ol>
       </section>
       <Scene className="hidden items-end justify-center px-4 pb-4 pt-6 lg:flex">
-        <Personnage id="osteo" expression="debout" className="max-h-80 w-auto" />
+        <Personnage id="osteo" expression="debout" vers="gauche" className="max-h-80 w-auto" />
       </Scene>
     </div>
   )
