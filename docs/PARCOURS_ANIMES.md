@@ -387,15 +387,24 @@ silhouette SVG de `CarteCorps.tsx` ne sert plus que si `FIGURE.image` est vide.
 
 ### La page du parcours
 
-Le sommaire devient une carte de progression : chaque partie a son
-personnage (`VISAGES_PARTIES` dans `app/regions/[slug]/page.tsx`), son
-avancement, et la partie en cours est mise en avant. Les chapitres animés
-portent un badge « Animé ». Le simulateur de consultation ferme le sommaire
-comme épreuve finale : verrouillé, avec l’avancement, tant que tous les
-chapitres ne sont pas terminés. L’API (`demarrer()` dans
-`app/api/regions/simulateur/route.ts`) refuse aussi la consultation dans ce
-cas ; les administrateurs en sont exemptés pour tester. La publication d’un
-parcours se fait depuis `/admin/regions`.
+Commune à toutes les régions (`app/regions/[slug]/page.tsx`) :
+
+- en-tête sombre : une loupe sur la région du corps (`Loupe.tsx`, qui agrandit
+  l’illustration de l’Académie sur la zone du parcours), titre, durée,
+  anneau de progression, bouton « Reprendre » vers le prochain chapitre,
+  points et série ;
+- les badges du parcours, un par partie ;
+- « À propos du parcours » (introduction, objectifs, prérequis), replié dès
+  qu’un chapitre est terminé ;
+- une carte par partie, avec son personnage (`VISAGES_PARTIES`), sa
+  progression et son badge. Seule la partie en cours est dépliée. Les
+  chapitres sont numérotés sur tout le parcours : coche verte s’ils sont
+  faits, bouton violet « À suivre » pour le prochain ;
+- l’épreuve finale : le simulateur, verrouillé tant que tous les chapitres
+  ne sont pas terminés. L’API (`demarrer()` dans
+  `app/api/regions/simulateur/route.ts`) refuse aussi la consultation dans ce
+  cas ; les administrateurs en sont exemptés pour tester. La publication d’un
+  parcours se fait depuis `/admin/regions`.
 
 ## Ce qui rend le lecteur vivant
 

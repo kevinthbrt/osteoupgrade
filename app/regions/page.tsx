@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import AuthLayout from '@/components/AuthLayout'
 import FreeUserBanner from '@/components/FreeUserBanner'
 import CarteCorps from '@/components/academie/CarteCorps'
+import AnneauProgression from '@/components/academie/AnneauProgression'
 import { fetchProfilePayload } from '@/lib/profile-client'
 import { hasOsteoupgrade } from '@/lib/entitlements'
 import {
@@ -264,7 +265,7 @@ function PanneauRegion({
       {parcours.subtitle && <p className="mt-2 text-sm text-slate-600">{parcours.subtitle}</p>}
 
       <div className="mt-5 flex items-center gap-4">
-        <GrandAnneau pourcent={pourcent} fini={fini} />
+        <AnneauProgression pourcent={pourcent} fini={fini} />
         <div className="space-y-1 text-sm text-slate-600">
           <p className="flex items-center gap-1.5">
             <BookOpen className="h-4 w-4 text-violet-500" />
@@ -322,40 +323,6 @@ function PanneauRegion({
         </Link>
       </div>
     </aside>
-  )
-}
-
-function GrandAnneau({ pourcent, fini }: { pourcent: number; fini: boolean }) {
-  const r = 34
-  const tour = 2 * Math.PI * r
-  return (
-    <div className="relative h-24 w-24 shrink-0">
-      <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90" aria-hidden="true">
-        <circle cx="40" cy="40" r={r} fill="none" stroke="#ede9fe" strokeWidth="8" />
-        <circle
-          cx="40"
-          cy="40"
-          r={r}
-          fill="none"
-          stroke={fini ? '#10b981' : 'url(#anneau-violet)'}
-          strokeWidth="8"
-          strokeLinecap="round"
-          strokeDasharray={tour}
-          strokeDashoffset={tour * (1 - pourcent / 100)}
-          className="transition-[stroke-dashoffset] duration-1000"
-        />
-        <defs>
-          <linearGradient id="anneau-violet" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#7c3aed" />
-            <stop offset="100%" stopColor="#d946ef" />
-          </linearGradient>
-        </defs>
-      </svg>
-      <span className="absolute inset-0 flex flex-col items-center justify-center">
-        <b className="text-xl tabular-nums text-slate-900">{pourcent} %</b>
-        <span className="text-[10px] uppercase tracking-wide text-slate-500">exploré</span>
-      </span>
-    </div>
   )
 }
 
