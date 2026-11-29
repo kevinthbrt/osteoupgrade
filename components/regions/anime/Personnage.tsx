@@ -3,13 +3,14 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   PERSONNAGES,
+  canonique,
   emotionPar,
-  estPersonnage,
   imagePersonnage,
   regardPersonnage,
   type AnimationPersonnage,
   type Emotion,
 } from '@/lib/personnages'
+import { imageDecor } from '@/lib/decors'
 
 type Props = {
   id: string
@@ -55,8 +56,9 @@ export default function Personnage({
     setClasse(CLASSES[animation])
   }, [animation, expression, declencheur])
 
-  if (!estPersonnage(id)) return null
-  const fiche = PERSONNAGES[id]
+  const cle = canonique(id)
+  if (!cle) return null
+  const fiche = PERSONNAGES[cle]
 
   const regard = regardPersonnage(id, expression)
   const retourne = Boolean(vers && regard !== 'face' && regard !== vers)
@@ -174,7 +176,8 @@ export function Bulle({
   declencheur?: string | number
   className?: string
 }) {
-  const libelle = qui && estPersonnage(qui) ? PERSONNAGES[qui].role : qui
+  const cleQui = canonique(qui)
+  const libelle = cleQui ? PERSONNAGES[cleQui].role : qui
   const texte = typeof children === 'string' ? children : null
   const { visible, fini, finir } = useEcriture(texte)
 
@@ -217,12 +220,38 @@ export function Bulle({
   )
 }
 
-/** Le fond de scène sur lequel posent les personnages. */
-export function Scene({ children, className = '' }: { children: ReactNode; className?: string }) {
+/**
+ * Le fond de scène sur lequel posent les personnages : un décor s'il est
+ * désigné, sinon le dégradé violet. Le dégradé reste dessous : un décor pas
+ * encore livré laisse simplement le fond par défaut.
+ */
+export function Scene({
+  children,
+  className = '',
+  decor,
+}: {
+  children: ReactNode
+  className?: string
+  decor?: string | null
+}) {
+  const image = imageDecor(decor)
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl bg-gradient-to-b from-violet-50 to-violet-100 ${className}`}
+      className={`relative isolate overflow-hidden rounded-2xl bg-gradient-to-b from-violet-50 to-violet-100 ${className}`}
     >
+      {/* Le décor passe sous le contenu (-z-10 dans un contexte isolé) sans
+          changer la mise en page de la scène. */}
+      {image && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-cover bg-center"
+            style={{ backgroundImage: `url(${image})` }}
+          />
+          {/* Un voile léger garde les bulles et les personnages lisibles. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/30 via-white/10 to-violet-950/10" />
+        </>
+      )}
       {children}
       <div
         aria-hidden="true"

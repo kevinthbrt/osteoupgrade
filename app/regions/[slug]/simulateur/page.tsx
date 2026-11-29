@@ -443,7 +443,7 @@ function Accueil({ onStart, loading, duJour }: { onStart: () => void; loading: b
       {duJour && (
         <div className="mb-6 flex items-center gap-4 rounded-2xl bg-gradient-to-r from-violet-50 to-violet-100 p-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imagePersonnage('patient', 'raconte')} alt="" className="h-24 w-auto" />
+          <img src={imagePersonnage('dupont', 'raconte')} alt="" className="h-24 w-auto" />
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Le patient du jour</p>
             <p className="mt-1 text-sm text-slate-700">

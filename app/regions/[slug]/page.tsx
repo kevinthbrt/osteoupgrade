@@ -43,11 +43,11 @@ import {
 const VISAGES_PARTIES: Record<string, [PersonnageId, string]> = {
   Comprendre: ['colonne', 'neutre'],
   Trier: ['bassin', 'panique'],
-  'Interroger et examiner': ['patient', 'raconte'],
+  'Interroger et examiner': ['dupont', 'raconte'],
   'Classer pour décider': ['vertebre', 'perplexe'],
   'Répertoire des tableaux cliniques': ['disque', 'neutre'],
   Traiter: ['disque', 'etirement'],
-  'Situations particulières': ['patient', 'neutre'],
+  'Situations particulières': ['dupont', 'neutre'],
   'Déjouer les pièges': ['vertebre', 'stresse'],
   Orienter: ['osteo', 'debout'],
   Intégrer: ['bassin', 'fier'],

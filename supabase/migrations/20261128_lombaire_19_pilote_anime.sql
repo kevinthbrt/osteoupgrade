@@ -35,11 +35,11 @@ BEGIN
        'Ce que vous dites en fin de séance, le patient le répétera encore dans dix ans. Autant bien choisir.'),
       ('« Vous avez une vertèbre déplacée, un bassin décalé »', 'vertebre', 'stresse',
        'Déplacée, moi ? Je n’ai pas bougé d’un millimètre !'),
-      ('« C’est votre posture, tenez-vous droit »', 'patient', 'reflechit',
+      ('« C’est votre posture, tenez-vous droit »', 'dupont', 'reflechit',
        'Toute ma vie, on m’a dit de me tenir droit… Et j’ai quand même mal.'),
       ('« Il faut plier les genoux, ne jamais arrondir le dos »', 'disque', 'etirement',
        'Plier, je sais faire. C’est même tout mon travail.'),
-      ('« Il faut muscler la sangle abdominale, gainer le transverse »', 'patient', 'douleur',
+      ('« Il faut muscler la sangle abdominale, gainer le transverse »', 'dupont', 'douleur',
        'Je serre le ventre toute la journée, comme on me l’a appris. Et ça ne passe pas.'),
       ('« Avec l’arthrose et la hernie que vous avez… »', 'disque', 'accuse',
        'On m’accuse sur un compte rendu d’IRM ! Lisez les chiffres avant de me condamner.'),
@@ -62,16 +62,16 @@ BEGIN
   INSERT INTO public.region_chapter_activities (chapter_id, kind, title, prompt, payload, explanation, order_index, after_section) VALUES
   (v_ch, 'scene', 'Huit ans plus tard', NULL,
    $j${"repliques": [
-     {"personnage": "patient", "expression": "raconte", "texte": "Il y a huit ans, un praticien m’a dit que j’avais une vertèbre déplacée. Depuis, je n’ose plus me pencher."},
+     {"personnage": "dupont", "expression": "raconte", "texte": "Il y a huit ans, un praticien m’a dit que j’avais une vertèbre déplacée. Depuis, je n’ose plus me pencher."},
      {"personnage": "osteo", "expression": "sourire", "texte": "Huit ans, et il s’en souvient mot pour mot. C’est exactement ce que décrit l’étude de Darlow."},
-     {"personnage": "patient", "expression": "douleur", "texte": "Alors, elle est toujours déplacée ?"},
+     {"personnage": "dupont", "expression": "douleur", "texte": "Alors, elle est toujours déplacée ?"},
      {"personnage": "osteo", "expression": "sourire", "texte": "Voyons ensemble ce que disent les données, et surtout ce que vous pourriez lui répondre."}
    ]}$j$::jsonb,
    NULL, 0, -1),
 
   (v_ch, 'que_dire', 'Après la séance',
-   'M. Bernard se relève de la table. Que lui répondez-vous ?',
-   $j${"personnage": "patient", "expression": "raconte",
+   'M. Dupont se relève de la table. Que lui répondez-vous ?',
+   $j${"personnage": "dupont", "expression": "raconte",
      "question": "Ça a craqué tout à l’heure… Elle est bien remise en place, ma vertèbre ?",
      "options": [
        {"label": "Oui, c’est remis. Revenez dès que ça se redéplace.", "correct": false, "expression": "soulage",
@@ -87,8 +87,8 @@ BEGIN
    NULL, 1, 1),
 
   (v_ch, 'que_dire', 'Le compte rendu d’IRM',
-   'M. Bernard vous tend le compte rendu de son IRM. Que lui répondez-vous ?',
-   $j${"personnage": "patient", "expression": "raconte",
+   'M. Dupont vous tend le compte rendu de son IRM. Que lui répondez-vous ?',
+   $j${"personnage": "dupont", "expression": "raconte",
      "question": "Regardez : « discopathie dégénérative et protrusion L4-L5 ». J’ai le dos d’un vieux, non ?",
      "options": [
        {"label": "Effectivement, votre dos est usé. Il va falloir le ménager.", "correct": false, "expression": "douleur",
@@ -104,8 +104,8 @@ BEGIN
    NULL, 2, 5),
 
   (v_ch, 'que_dire', 'Pas de craquement',
-   'En fin de séance, M. Bernard a l’air déçu. Que lui répondez-vous ?',
-   $j${"personnage": "patient", "expression": "reflechit",
+   'En fin de séance, M. Dupont a l’air déçu. Que lui répondez-vous ?',
+   $j${"personnage": "dupont", "expression": "reflechit",
      "question": "Aujourd’hui, ça n’a pas craqué. Ça n’a pas marché, alors ?",
      "options": [
        {"label": "Le bruit ne dit rien du résultat. Refaites le mouvement qui vous faisait mal tout à l’heure : comment est-il maintenant ?", "correct": true, "expression": "soulage",

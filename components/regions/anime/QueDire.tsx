@@ -21,6 +21,8 @@ export type QueDireOption = {
 }
 
 export type QueDirePayload = {
+  /** Décor de la scène (voir lib/decors.ts). */
+  decor?: string
   personnage?: string
   expression?: string | null
   /** Ce que dit le patient pour ouvrir la situation. */
@@ -41,7 +43,7 @@ export default function QueDire({
   payload: QueDirePayload
   onResolved: (ok: boolean) => void
 }) {
-  const patient = payload?.personnage || 'patient'
+  const patient = payload?.personnage || 'dupont'
   const options = payload?.options || []
   const [choix, setChoix] = useState<number | null>(null)
   const [essais, setEssais] = useState(0)
@@ -59,7 +61,7 @@ export default function QueDire({
 
   return (
     <div className="space-y-4">
-      <Scene className="px-4 pb-4 pt-4 sm:px-6">
+      <Scene className="px-4 pb-4 pt-4 sm:px-6" decor={payload?.decor}>
         <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
           <Bulle qui={patient} declencheur={choix ?? 'q'} pointe="bas-droite" className="max-w-xl">
             {option?.reaction || payload.question}

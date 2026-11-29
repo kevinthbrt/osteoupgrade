@@ -292,7 +292,7 @@ export default function Dashboard() {
             <div className="relative overflow-hidden rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 via-white to-violet-50 p-5 shadow-sm">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={imagePersonnage('patient', 'douleur')} alt="" className="h-28 w-auto self-center perso-repos" />
+                <img src={imagePersonnage('dupont', 'douleur')} alt="" className="h-28 w-auto self-center perso-repos" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Le patient du jour</p>
                   <p className="mt-1 font-bold text-slate-900">Un patient vous attend en consultation.</p>

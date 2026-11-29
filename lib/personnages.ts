@@ -10,7 +10,7 @@
  * méthode, le patient le vécu, les personnages anatomiques les mécanismes.
  */
 
-export type PersonnageId = 'osteo' | 'patient' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
+export type PersonnageId = 'osteo' | 'dupont' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
 
 type Fiche = {
   nom: string
@@ -22,9 +22,9 @@ type Fiche = {
 
 export const PERSONNAGES: Record<PersonnageId, Fiche> = {
   osteo: { nom: 'Votre guide', role: 'Votre guide', defaut: 'sourire', expressions: ['sourire', 'debout'] },
-  patient: {
-    nom: 'M. Bernard',
-    role: 'Le patient',
+  dupont: {
+    nom: 'M. Dupont',
+    role: 'M. Dupont',
     defaut: 'neutre',
     expressions: ['neutre', 'douleur', 'raconte', 'reflechit', 'soulage'],
   },
@@ -49,14 +49,28 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
   },
 }
 
-export function estPersonnage(id: string | null | undefined): id is PersonnageId {
-  return Boolean(id && id in PERSONNAGES)
+/**
+ * Anciens identifiants, encore acceptés pour ne pas casser un contenu déjà en
+ * base : « patient » désignait M. Dupont avant l'arrivée d'autres patients.
+ */
+const ALIAS: Record<string, PersonnageId> = { patient: 'dupont' }
+
+/** L'identifiant officiel d'un personnage, ou null s'il est inconnu. */
+export function canonique(id: string | null | undefined): PersonnageId | null {
+  if (!id) return null
+  if (id in PERSONNAGES) return id as PersonnageId
+  return ALIAS[id] ?? null
 }
 
-export function imagePersonnage(id: PersonnageId, expression?: string | null): string {
-  const fiche = PERSONNAGES[id]
+export function estPersonnage(id: string | null | undefined): boolean {
+  return canonique(id) !== null
+}
+
+export function imagePersonnage(id: string, expression?: string | null): string {
+  const cle = canonique(id) ?? 'osteo'
+  const fiche = PERSONNAGES[cle]
   const e = expression && fiche.expressions.includes(expression) ? expression : fiche.defaut
-  return `/personnages/${id}/${e}.webp`
+  return `/personnages/${cle}/${e}.webp`
 }
 
 /** Les animations ponctuelles qu'un personnage peut jouer avant de revenir au repos. */
@@ -70,13 +84,15 @@ export type AnimationPersonnage = 'apparait' | 'saute' | 'tremble'
  */
 export const REGARDS: Record<string, 'gauche' | 'droite'> = {
   'osteo/sourire': 'gauche',
-  'patient/douleur': 'droite',
+  'dupont/douleur': 'droite',
 }
 
-export function regardPersonnage(id: PersonnageId, expression?: string | null): 'gauche' | 'droite' | 'face' {
-  const fiche = PERSONNAGES[id]
+export function regardPersonnage(id: string, expression?: string | null): 'gauche' | 'droite' | 'face' {
+  const cle = canonique(id)
+  if (!cle) return 'face'
+  const fiche = PERSONNAGES[cle]
   const e = expression && fiche.expressions.includes(expression) ? expression : fiche.defaut
-  return REGARDS[`${id}/${e}`] || 'face'
+  return REGARDS[`${cle}/${e}`] || 'face'
 }
 
 /** Les petites icônes qui surgissent au-dessus d'un personnage. */
@@ -91,14 +107,15 @@ export type Emotion = 'exclamation' | 'question' | 'sueur' | 'etoiles' | 'eclair
  * retirer avec « aucune ».
  */
 const EMOTIONS_PAR_DEFAUT: Record<string, Emotion> = {
-  'patient/douleur': 'eclair',
-  'patient/reflechit': 'question',
-  'patient/soulage': 'etoiles',
+  'dupont/douleur': 'eclair',
+  'dupont/reflechit': 'question',
+  'dupont/soulage': 'etoiles',
 }
 
 export function emotionPar(id: string, expression?: string | null): Emotion {
-  if (!estPersonnage(id)) return 'aucune'
-  const fiche = PERSONNAGES[id]
+  const cle = canonique(id)
+  if (!cle) return 'aucune'
+  const fiche = PERSONNAGES[cle]
   const e = expression && fiche.expressions.includes(expression) ? expression : fiche.defaut
-  return EMOTIONS_PAR_DEFAUT[`${id}/${e}`] || 'aucune'
+  return EMOTIONS_PAR_DEFAUT[`${cle}/${e}`] || 'aucune'
 }

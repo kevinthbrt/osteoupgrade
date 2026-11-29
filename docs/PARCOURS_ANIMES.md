@@ -56,7 +56,7 @@ mise en scène presque complète.
 | Rôle | Personnage | Ce qu’il porte | À qui il parle |
 |---|---|---|---|
 | Guide | L’ostéopathe (polo OsteoUpgrade) | La méthode, les pièges, les conseils | À l’apprenant |
-| Patient | M. Bernard (gilet beige), puis d’autres patients | Le vécu, les croyances, la réaction aux mots du praticien | Au praticien |
+| Patient | M. Dupont (gilet beige), puis d’autres patients | Le vécu, les croyances, la réaction aux mots du praticien | Au praticien |
 | Anatomie | Le disque, les vertèbres, le bassin | Les mécanismes, à la première personne | À l’apprenant |
 
 **Règle absolue : un personnage ne porte jamais seul une affirmation
@@ -141,7 +141,7 @@ premier chapitre qui en a besoin).
 ### Disponibles (planches existantes)
 
 - **L’ostéopathe guide** : face, trois quarts, profil, buste bras croisés.
-- **M. Bernard**, patient : face, trois quarts, dos ; douleur (main sur les
+- **M. Dupont**, patient : face, trois quarts, dos ; douleur (main sur les
   lombaires), raconte, réfléchit, soulagé.
 - **Le disque** : face, trois quarts, profil ; effrayé, faussement accusé,
   soulagé, heureux en étirement. Porte l’étiquette « L4-L5 ».
@@ -326,4 +326,56 @@ Pas de mécanisme à part : chaque partie se terminera par un chapitre animé
 dites-vous au patient ? », « Trouvez le niveau », cas étape par étape), qui
 reprend ce que la partie a enseigné. Ils s’écrivent partie par partie, avec
 les images produites au fil de l’eau.
+
+## Le casting et le circuit des images
+
+Les planches de référence viennent de la Bible des vidéos OsteoUpgrade (dossier
+« Osteoupgrade PUB » sur le Mac de l’équipe). Les parcours ont leur propre
+dossier, pour ne pas toucher à celui des vidéos :
+`Osteoupgrade PUB/Parcours animés/`.
+
+| Dossier | Contenu |
+|---|---|
+| `1-references` | Copies renommées des planches : ostéopathes femme et homme, M. Dupont, scientifique, gourou, juge, gendarmes, disque, lombaires, bassin, décors cabinet et tribunal. |
+| `2-a-generer` | Un fichier texte par image à créer : planche à joindre, regard, prompt ChatGPT. Les planches de nouveaux patients sont dans `casting/`. |
+| `3-generees` | Les PNG produits, nommés `<personnage>-<expression>.png` ou `decor-<id>.png`. |
+| `CASTING.txt` | Les personnages existants et les patients prévus. |
+
+Une image livrée est rognée à son contenu, convertie en WebP et placée dans
+`public/personnages/<personnage>/<expression>.webp` ou
+`public/decors/<id>.webp`. Son expression est alors ajoutée à
+`lib/personnages.ts`, avec son regard dans `REGARDS`.
+
+### Les rôles du casting
+
+| Personnage | Identifiant | Rôle |
+|---|---|---|
+| Ostéopathe femme | `osteo` | La guide principale |
+| Ostéopathe homme | à créer : `confrere` | Second guide, ou le confrère en scène |
+| M. Dupont, 67 ans | `dupont` (ancien `patient`, encore accepté) | Le patient du simulateur et des chapitres |
+| Le scientifique | à créer : `scientifique` | Les chiffres et les études |
+| Le gourou | à créer : `gourou` | Les fausses croyances, pour les démonter |
+| Le juge, les gendarmes | à créer : `juge`, `gendarmes` | La scène « Le procès » |
+| Disque, vertèbres, colonne, bassin | `disque`, `vertebre`, `colonne`, `bassin` | Les mécanismes, à la première personne |
+
+Patients prévus, créés au fil des chapitres qui en ont besoin : Mme Martin
+(45 ans, secrétaire, drapeaux jaunes), Karim (38 ans, bâtiment, travail),
+Léa (26 ans, coureuse), Sophie (enceinte), Hugo (15 ans, gymnaste),
+Mme Lefèvre (78 ans, ostéoporose), M. Garnier (69 ans, ancien fumeur,
+sténose et anévrisme).
+
+### Les décors
+
+`lib/decors.ts` : `cabinet`, `salle-attente`, `tribunal`, puis `salle-sport`,
+`irm` et `bureau` si besoin. Une scène ou un « Que dites-vous au patient ? »
+désigne le sien par `"decor"` dans son payload ; un nœud de scène à choix peut
+en changer. Un décor est en paysage (16:9), sans personnage, avec un sol
+dégagé au premier plan. Tant que l’image n’est pas livrée, la scène garde son
+fond violet.
+
+### Premier chapitre en cours
+
+`20261129_lombaire_22_chapitre1_anime.sql` met en scène « La lombalgie en
+chiffres ». Elle attend les images `dupont-inquiet`, `scientifique-presente`,
+`osteo-attention` et les décors `salle-attente` et `cabinet`.
 

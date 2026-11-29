@@ -24,6 +24,8 @@ export type Noeud = {
   choix?: Choix[]
   /** Une fin d'histoire : son ton décide de la couleur de la carte. */
   fin?: { ton: 'bien' | 'moyen' | 'mal'; titre: string; texte: string }
+  /** Décor propre à ce nœud, à la place de celui de la scène. */
+  decor?: string
 }
 
 /**
@@ -32,6 +34,8 @@ export type Noeud = {
  * une fin.
  */
 export type ScenePayload = {
+  /** Décor de la scène (voir lib/decors.ts). */
+  decor?: string
   repliques?: Replique[]
   debut?: string
   noeuds?: Record<string, Noeud>
@@ -145,7 +149,7 @@ export default function SceneDialogue({ payload, onSuite }: { payload: ScenePayl
 
   return (
     <div className="space-y-3">
-      <Scene className="px-4 pb-5 pt-4 sm:px-6">
+      <Scene className="px-4 pb-5 pt-4 sm:px-6" decor={noeud.decor ?? payload?.decor}>
         <Bulle
           qui={courante.personnage}
           declencheur={`${chemin.length}-${i}`}

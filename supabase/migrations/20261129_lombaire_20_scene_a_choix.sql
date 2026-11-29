@@ -28,7 +28,7 @@ BEGIN
      "noeuds": {
        "demande": {
          "repliques": [
-           {"personnage": "patient", "expression": "raconte", "texte": "Mon voisin dit que j’ai sûrement une hernie. Je devrais faire une IRM, non ?"},
+           {"personnage": "dupont", "expression": "raconte", "texte": "Mon voisin dit que j’ai sûrement une hernie. Je devrais faire une IRM, non ?"},
            {"personnage": "osteo", "expression": "sourire", "texte": "Votre examen ne montre aucun signe d’alerte et aucun déficit. Que lui répondez-vous ?"}
          ],
          "choix": [
@@ -39,22 +39,22 @@ BEGIN
        },
        "irm": {
          "repliques": [
-           {"personnage": "patient", "expression": "douleur", "texte": "Trois semaines plus tard : « protrusion L4-L5 ». Alors c’est grave, c’est ça ?", "emotion": "exclamation"},
+           {"personnage": "dupont", "expression": "douleur", "texte": "Trois semaines plus tard : « protrusion L4-L5 ». Alors c’est grave, c’est ça ?", "emotion": "exclamation"},
            {"personnage": "osteo", "expression": "debout", "texte": "Ce qu’elle montre se retrouve chez la plupart des gens de son âge qui n’ont pas mal. Mais l’inquiétude, elle, est bien là."}
          ],
          "fin": {"ton": "mal", "titre": "L’IRM n’a rassuré personne.", "texte": "Sans signe d’alerte, l’imagerie ne change pas le traitement et trouve presque toujours quelque chose. Elle est associée à plus d’examens et d’interventions, sans meilleur résultat."}
        },
        "critere": {
          "repliques": [
-           {"personnage": "patient", "expression": "reflechit", "texte": "Et qu’est-ce qui devrait me faire revenir ?"},
+           {"personnage": "dupont", "expression": "reflechit", "texte": "Et qu’est-ce qui devrait me faire revenir ?"},
            {"personnage": "osteo", "expression": "sourire", "texte": "Une faiblesse dans la jambe, des troubles pour uriner, ou une douleur qui ne s’améliore pas d’ici six semaines. Là, on referait le point ensemble, et l’imagerie pourrait devenir utile."},
-           {"personnage": "patient", "expression": "soulage", "texte": "D’accord. Je sais quoi surveiller, ça me rassure plus qu’une IRM."}
+           {"personnage": "dupont", "expression": "soulage", "texte": "D’accord. Je sais quoi surveiller, ça me rassure plus qu’une IRM."}
          ],
          "fin": {"ton": "bien", "titre": "Rassuré, et il sait quoi surveiller.", "texte": "Vous reconnaissez la demande, vous expliquez, et surtout vous donnez le critère qui déclencherait l’imagerie. C’est ce troisième temps qui rassure."}
        },
        "balaye": {
          "repliques": [
-           {"personnage": "patient", "expression": "reflechit", "texte": "Ah… Mon voisin, lui, en a fait une. Je vais quand même en parler à mon médecin."}
+           {"personnage": "dupont", "expression": "reflechit", "texte": "Ah… Mon voisin, lui, en a fait une. Je vais quand même en parler à mon médecin."}
          ],
          "fin": {"ton": "moyen", "titre": "Vrai sur le fond, raté sur la forme.", "texte": "L’IRM n’est pas indiquée, mais un refus sans explication laisse le patient chercher ailleurs. Il faut reconnaître la demande, expliquer, et donner un critère de déclenchement."}
        }
