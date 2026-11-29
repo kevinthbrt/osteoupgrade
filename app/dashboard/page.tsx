@@ -34,8 +34,7 @@ import {
   Laptop,
   Download,
   Star,
-  Brain,
-  Route
+  Brain
 } from 'lucide-react'
 import { planOf, hasOsteoflow, hasOsteoupgrade } from '@/lib/entitlements'
 import { OFFERS, formatAmount, offerOf, BUNDLE_SAVING, billedPriceFor, upgradeSupplementFor } from '@/lib/offers'
@@ -178,13 +177,13 @@ export default function Dashboard() {
   if (parcoursPublies > 0 || profile?.role === 'admin') {
     modules.splice(3, 0, {
       id: 'regions',
-      title: 'Parcours régionaux',
-      description: 'Diagnostiquer et traiter une région, chapitre par chapitre',
-      icon: Route,
+      title: 'Académie',
+      description: 'Explorez le corps région par région : diagnostiquer, traiter, réorienter',
+      icon: GraduationCap,
       href: '/regions',
       count: parcoursPublies > 1 ? `${parcoursPublies} parcours` : 'Nouveau',
       gradient: 'from-sky-500 to-indigo-600',
-      emoji: '🧭',
+      emoji: '🎓',
     })
   }
 

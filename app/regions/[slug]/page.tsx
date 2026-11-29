@@ -181,7 +181,7 @@ export default function RegionModulePage() {
           className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800"
         >
           <ArrowLeft className="h-4 w-4" />
-          Parcours régionaux
+          Académie
         </Link>
 
         <header className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-sky-900 p-8 text-white shadow-lg">

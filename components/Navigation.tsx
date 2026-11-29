@@ -21,7 +21,7 @@ import {
   Gift,
   Map,
   Brain,
-  Route,
+  GraduationCap,
 } from 'lucide-react'
 import { planOf, planLabel } from '@/lib/entitlements'
 import AdminNotificationBell from './AdminNotificationBell'
@@ -103,8 +103,8 @@ export default function Navigation() {
   if (parcoursPublies > 0 || profile?.role === 'admin') {
     menuItems.splice(4, 0, {
       href: '/regions',
-      label: 'Parcours régionaux',
-      icon: Route,
+      label: 'Académie',
+      icon: GraduationCap,
       isNew: parcoursPublies > 0,
     })
   }

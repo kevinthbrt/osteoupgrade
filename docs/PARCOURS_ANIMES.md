@@ -368,6 +368,24 @@ chapitre comme terminé.
 Les ressources du chapitre (questionnaires, tests, techniques, sources)
 restent affichées sous le lecteur, comme avant.
 
+### L’Académie (page /regions)
+
+Les « Parcours régionaux » s’appellent désormais **l’Académie** (navigation,
+tableau de bord, administration ; icône chapeau de diplômé). La page
+`/regions` montre un patient vu de dos et un repère par région du corps
+(`ZONES` dans `lib/academie.ts`) : anneau de progression si la région a un
+parcours, repère verrouillé « Bientôt » sinon. Le panneau de droite détaille
+la région choisie (progression, heures, badges, bouton d’entrée). En dessous,
+les trophées : premiers pas, séries de 3, 7 et 30 jours (sur le record, pas
+seulement la série en cours), un trophée par partie de chaque parcours et un
+trophée « région maîtrisée ».
+
+Tant que l’illustration du patient n’est pas livrée, une silhouette dessinée
+en SVG la remplace (`CarteCorps.tsx`). À son arrivée : la placer dans
+`public/academie/patient.webp` (fond transparent), renseigner `FIGURE.image`
+et `FIGURE.ratio`, puis remesurer les positions `x` et `y` des zones sur
+l’image.
+
 ### La page du parcours
 
 Le sommaire devient une carte de progression : chaque partie a son
