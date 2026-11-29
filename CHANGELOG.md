@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitre 4 animé** (« Drapeaux rouges : ce qu'ils valent vraiment ») : ouverture « Trente cases » dans la salle d'attente, première histoire à choix du parcours (un antécédent de cancer « réglé » : traiter, demander un avis ou envoyer aux urgences, trois fins), vrai-faux « Drapeau ou pas ? », « Que dites-vous ? » sur les signes qui doivent faire revenir le patient, texte mis en évidence.
 - **Page d'un parcours refaite** (toutes les régions) : en-tête avec une loupe sur la région du corps, anneau de progression et bouton « Reprendre », vitrine des badges, une carte par partie (personnage, progression, badge, chapitres numérotés avec le prochain mis en avant ; seule la partie en cours est dépliée), épreuve finale en carte dédiée.
 - **Académie** : les parcours régionaux deviennent l'Académie (nouveau nom et nouvelle icône dans la navigation). La page `/regions` est refaite : un patient vu de dos avec un repère cliquable par région du corps et son anneau de progression, un panneau de détail pour la région choisie, des statistiques (chapitres, points, série) et une vitrine de trophées (séries, parties, régions maîtrisées).
 - **Chapitre 3 animé** (« Décider avec des probabilités ») : scène d'ouverture « Lasègue positif » avec la scientifique, « Que dites-vous ? » sur un test positif, tri de cinq tests selon leurs rapports de vraisemblance, calculateur et QCM replacés dans le fil du chapitre, texte mis en évidence.
