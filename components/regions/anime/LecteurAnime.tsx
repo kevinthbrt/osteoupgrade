@@ -12,10 +12,14 @@ import {
   Lightbulb,
   Send,
   Target,
+  Volume2,
+  VolumeX,
 } from 'lucide-react'
 import { ActiviteContenu, enregistrerTentative, estNotee } from '../ChapterActivities'
 import Personnage, { Bulle, Scene } from './Personnage'
 import FinChapitre from './FinChapitre'
+import { jouer, useSons } from '@/lib/sons'
+import { noterJourEtude, POINTS_CHAPITRE, POINTS_EXERCICE, type Badge } from '@/lib/progression'
 import type { RegionActivity, RegionChapter, RegionSection, SectionCallout } from '@/lib/region-modules'
 
 type Lien = { href: string; titre: string }
@@ -30,6 +34,8 @@ type Props = {
   onTerminer: () => void
   suivant: Lien | null
   retourParcours: string
+  /** Badge gagné en terminant ce chapitre, s'il complète sa partie. */
+  badge?: Badge | null
 }
 
 type Etape =
@@ -91,6 +97,7 @@ export default function LecteurAnime({
   onTerminer,
   suivant,
   retourParcours,
+  badge = null,
 }: Props) {
   const etapes = useMemo(() => construireEtapes(chapter, sections, activities), [chapter, sections, activities])
   const [i, setI] = useState(0)
@@ -122,6 +129,11 @@ export default function LecteurAnime({
 
   const etape = etapes[i]
 
+  // Ouvrir un chapitre animé compte comme un jour d'étude, pour la série.
+  useEffect(() => {
+    void noterJourEtude(userId)
+  }, [userId])
+
   useEffect(() => {
     if (etape?.type === 'fin' && !done) onTerminer()
   }, [etape, done, onTerminer])
@@ -146,6 +158,8 @@ export default function LecteurAnime({
   }, [i, aller, flechesLibres])
 
   const resoudre = (activity: RegionActivity, ok: boolean) => {
+    // Les exercices animés jouent leur son à chaque essai ; les autres, ici.
+    if (activity.kind !== 'que_dire' && activity.kind !== 'trouver_niveau') jouer(ok ? 'juste' : 'faux')
     setResultats((r) => ({ ...r, [activity.id]: ok }))
     void enregistrerTentative(userId, activity.id, ok)
   }
@@ -178,6 +192,8 @@ export default function LecteurAnime({
             suivant={suivant}
             retourParcours={retourParcours}
             onRevoir={() => aller(0)}
+            points={POINTS_CHAPITRE + reussies * POINTS_EXERCICE}
+            badge={badge}
           />
         )}
       </div>
@@ -202,7 +218,10 @@ export default function LecteurAnime({
           </span>
           <button
             type="button"
-            onClick={() => aller(i + 1)}
+            onClick={() => {
+              jouer('clic')
+              aller(i + 1)
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-600/20 hover:bg-violet-700"
           >
             {etapes[i + 1]?.type === 'fin' ? 'Terminer le chapitre' : 'Continuer'}
@@ -215,6 +234,7 @@ export default function LecteurAnime({
 }
 
 function Progression({ etapes, courante, onAller }: { etapes: Etape[]; courante: number; onAller: (n: number) => void }) {
+  const sons = useSons()
   const couleur = (e: Etape, k: number) => {
     if (k > courante) return 'bg-slate-200'
     if (e.type === 'activite') return 'bg-amber-400'
@@ -228,6 +248,15 @@ function Progression({ etapes, courante, onAller }: { etapes: Etape[]; courante:
           Étape {courante + 1} sur {etapes.length}
         </span>
         <span className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={sons.basculer}
+            aria-pressed={sons.actifs}
+            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 hover:bg-slate-100"
+          >
+            {sons.actifs ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            {sons.actifs ? 'Sons activés' : 'Sons coupés'}
+          </button>
           <span className="inline-flex items-center gap-1">
             <span className="h-2 w-2 rounded-full bg-violet-500" /> Cours
           </span>

@@ -7,6 +7,7 @@ import AuthLayout from '@/components/AuthLayout'
 import FreeContentGate from '@/components/FreeContentGate'
 import ChapterActivities from '@/components/regions/ChapterActivities'
 import LecteurAnime from '@/components/regions/anime/LecteurAnime'
+import { BADGES_PARTIES, partiesTerminees, type Badge } from '@/lib/progression'
 import Passation from '@/components/questionnaires/Passation'
 import type { Questionnaire, QuestionnaireItem } from '@/lib/questionnaires'
 import { supabase } from '@/lib/supabase'
@@ -137,6 +138,9 @@ export default function RegionChapterPage() {
   const [done, setDone] = useState(false)
   const [saving, setSaving] = useState(false)
   const [playing, setPlaying] = useState<string | null>(null)
+  // Les chapitres du parcours déjà terminés, pour savoir si celui-ci termine sa partie.
+  const [termines, setTermines] = useState<Set<string>>(new Set())
+  const [badge, setBadge] = useState<Badge | null>(null)
 
   useEffect(() => {
     if (slug && chapterSlug) void load()
@@ -250,6 +254,14 @@ export default function RegionChapterPage() {
       setReferences((referenceRes.data || []) as RegionReference[])
       setDone(Boolean(progressRes.data))
 
+      const { data: tousFaits } = await supabase
+        .from('region_chapter_progress')
+        .select('chapter_id')
+        .eq('user_id', payload.user.id)
+        .in('chapter_id', list.map((c) => c.id))
+      setTermines(new Set((tousFaits || []).map((f: any) => f.chapter_id)))
+      setBadge(null)
+
       // Les items d'un questionnaire ne sont lisibles que par un abonné : la
       // politique de lecture les filtre, et un compte gratuit reçoit la fiche
       // sans les items. Le composant affiche alors un questionnaire vide, ce
@@ -331,13 +343,23 @@ export default function RegionChapterPage() {
       const { error } = await supabase
         .from('region_chapter_progress')
         .insert({ user_id: userId, chapter_id: chapter.id })
-      if (!error) setDone(true)
+      if (!error) {
+        setDone(true)
+        // Le badge de la partie tombe quand ce chapitre en était le dernier.
+        const apres = new Set(termines).add(chapter.id)
+        const partie = chapter.part || 'Chapitres'
+        const avant = partiesTerminees(siblings, termines)
+        if (!avant.has(partie) && partiesTerminees(siblings, apres).has(partie)) {
+          setBadge(BADGES_PARTIES[partie] || null)
+        }
+        setTermines(apres)
+      }
     } catch (error) {
       console.error('Erreur d’enregistrement de la progression:', error)
     } finally {
       enCoursDeMarquage.current = false
     }
-  }, [done, userId, chapter])
+  }, [done, userId, chapter, termines, siblings])
 
   const toggleDone = async () => {
     if (!chapter || !userId) return
@@ -460,6 +482,7 @@ export default function RegionChapterPage() {
                 onTerminer={marquerTermine}
                 suivant={next ? { href: `/regions/${module.slug}/${next.slug}`, titre: next.title } : null}
                 retourParcours={`/regions/${module.slug}`}
+                badge={badge}
               />
             )}
 

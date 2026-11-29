@@ -291,3 +291,14 @@
 @media (prefers-reduced-motion: reduce) {
   .perso-repos, .perso-apparait, .perso-saute, .perso-tremble, .bulle-entre, .etape-entre, .fin-coche { animation: none; }
 }
+
+/* Parcours animés : icônes d'émotion, entrées en scène. */
+.emotion-surgit { animation: emotion-surgit 0.5s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 100%; }
+.emotion-flotte { animation: emotion-flotte 2.4s ease-in-out 0.5s infinite; }
+@keyframes emotion-surgit { 0% { transform: translateY(8px) scale(.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes emotion-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.curseur-ecriture::after { content: "▍"; margin-left: 1px; animation: curseur 0.8s steps(1) infinite; color: #8b5cf6; }
+@keyframes curseur { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .emotion-surgit, .emotion-flotte, .curseur-ecriture::after { animation: none; }
+}

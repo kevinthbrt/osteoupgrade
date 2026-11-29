@@ -1,5 +1,6 @@
 'use client'
 
+import { imagePersonnage } from '@/lib/personnages'
 import { useEffect, useState, type ComponentType } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -52,6 +53,8 @@ export default function Dashboard() {
   const [referralData, setReferralData] = useState<{ code: string | null; referrals_count: number; available_earnings: number } | null>(null)
   const [codeCopied, setCodeCopied] = useState(false)
   const [parcoursPublies, setParcoursPublies] = useState(0)
+  // Le parcours qui propose le patient du jour : le premier accessible.
+  const [parcoursDuJour, setParcoursDuJour] = useState<{ slug: string; title: string; is_free_access: boolean } | null>(null)
   const [stats, setStats] = useState({
     level: 1, totalXp: 0, currentStreak: 0, unlockedAchievements: 0,
     weekLogins: 0, weekElearning: 0, weekPractice: 0, weekTesting: 0,
@@ -84,6 +87,17 @@ export default function Dashboard() {
         .select('id', { count: 'exact', head: true })
         .eq('status', 'published')
       setParcoursPublies(parcours || 0)
+
+      // La RLS ne laisse voir les brouillons qu'aux administrateurs : un
+      // abonné ne reçoit ici qu'un parcours publié.
+      const { data: premierParcours } = await supabase
+        .from('region_modules')
+        .select('slug, title, is_free_access')
+        .neq('status', 'archived')
+        .order('order_index', { ascending: true })
+        .limit(1)
+        .maybeSingle()
+      setParcoursDuJour(premierParcours || null)
 
       const { data: gs } = await supabase.from('user_gamification_stats').select('*').eq('user_id', user.id).single()
       if (gs) {
@@ -272,6 +286,29 @@ export default function Dashboard() {
           <div className="pointer-events-none absolute bottom-0 left-0 w-72 h-72 bg-indigo-400/35 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '7s', animationDelay: '1s' }} />
           <div className="pointer-events-none absolute top-1/2 right-1/3 w-64 h-64 bg-cyan-300/30 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '5s', animationDelay: '3s' }} />
           <div className="pointer-events-none absolute bottom-1/3 left-1/2 w-56 h-56 bg-blue-300/25 rounded-full blur-2xl animate-pulse" style={{ animationDuration: '9s', animationDelay: '0.5s' }} />
+
+          {/* Patient du jour : le même pour tous, un nouveau chaque jour. */}
+          {parcoursDuJour && (hasOsteoupgrade(profile) || profile?.role === 'admin' || parcoursDuJour.is_free_access) && (
+            <div className="relative overflow-hidden rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 via-white to-violet-50 p-5 shadow-sm">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imagePersonnage('patient', 'douleur')} alt="" className="h-28 w-auto self-center perso-repos" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Le patient du jour</p>
+                  <p className="mt-1 font-bold text-slate-900">Un patient vous attend en consultation.</p>
+                  <p className="mt-0.5 text-sm text-slate-600">
+                    Parcours {parcoursDuJour.title.toLowerCase().startsWith('région') ? parcoursDuJour.title.toLowerCase() : `« ${parcoursDuJour.title} »`} : menez l’anamnèse, choisissez vos examens, concluez. Le même patient pour tous aujourd’hui, un autre demain.
+                  </p>
+                </div>
+                <button
+                  onClick={() => router.push(`/regions/${parcoursDuJour.slug}/simulateur?jour=1`)}
+                  className="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-violet-700"
+                >
+                  Le recevoir <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Black Friday : bascule à l'annuel pour un adhérent mensuel, ou
               souscription annuelle remisée pour un compte gratuit. */}

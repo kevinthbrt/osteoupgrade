@@ -197,6 +197,20 @@ async function chargerSession(userId: string, sessionId: string) {
   return { session, cas: cas as Cas }
 }
 
+/**
+ * Le patient du jour : le même pour tous les utilisateurs d'un parcours, toute
+ * la journée (heure de Paris), puis un autre le lendemain. Le tirage dépend de
+ * la date et du parcours, pas de l'utilisateur : on peut en parler entre
+ * collègues.
+ */
+function patientDuJour<T extends { slug: string }>(cas: T[], module: string): T {
+  const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date())
+  const tries = [...cas].sort((a, b) => a.slug.localeCompare(b.slug))
+  let h = 0
+  for (const c of `${jour}:${module}`) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return tries[h % tries.length]
+}
+
 async function demarrer(userId: string, corps: any) {
   const slug = String(corps?.module || '')
 
@@ -247,7 +261,8 @@ async function demarrer(userId: string, corps: any) {
   const vus = new Set((passees || []).map((s: any) => s.case_id))
   const jamaisVus = disponibles.filter((c: any) => !vus.has(c.id))
   const bassin = jamaisVus.length ? jamaisVus : disponibles
-  const tire = bassin[Math.floor(Math.random() * bassin.length)]
+  const duJour = Boolean(corps?.jour)
+  const tire = duJour ? patientDuJour(disponibles, moduleRow.slug) : bassin[Math.floor(Math.random() * bassin.length)]
 
   const { data: session, error } = await supabaseAdmin
     .from('region_simulation_sessions')
@@ -259,6 +274,7 @@ async function demarrer(userId: string, corps: any) {
 
   return NextResponse.json({
     sessionId: session.id,
+    duJour,
     presentation: tire.presentation,
     conclusions: await conclusionsDuParcours(moduleRow.id),
     restantes: MAX_QUESTIONS,

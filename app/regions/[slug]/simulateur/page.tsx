@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import AuthLayout from '@/components/AuthLayout'
 import { fetchProfilePayload } from '@/lib/profile-client'
+import { noterJourEtude } from '@/lib/progression'
+import { imagePersonnage } from '@/lib/personnages'
 import {
   EXAMS,
   EXAM_GROUPS,
@@ -40,6 +42,9 @@ export default function SimulateurPage() {
   const slug = params?.slug
 
   const [chargement, setChargement] = useState(true)
+  const [userId, setUserId] = useState<string | null>(null)
+  // Arrivé depuis la carte « Patient du jour » du tableau de bord.
+  const [duJour, setDuJour] = useState(false)
   const [demarrage, setDemarrage] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -68,6 +73,8 @@ export default function SimulateurPage() {
         router.push('/')
         return
       }
+      setUserId(payload.user.id)
+      setDuJour(new URLSearchParams(window.location.search).get('jour') === '1')
       setChargement(false)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -92,7 +99,10 @@ export default function SimulateurPage() {
     setDemarrage(true)
     setErreur(null)
     try {
-      const data = await appeler({ action: 'start', module: slug })
+      const data = await appeler({ action: 'start', module: slug, jour: duJour })
+      void noterJourEtude(userId)
+      // Le patient suivant est tiré au hasard, comme d'habitude.
+      setDuJour(false)
       setSessionId(data.sessionId)
       setPresentation(data.presentation)
       setConclusions(data.conclusions || [])
@@ -182,7 +192,7 @@ export default function SimulateurPage() {
           </div>
         )}
 
-        {!sessionId && <Accueil onStart={demarrer} loading={demarrage} />}
+        {!sessionId && <Accueil onStart={demarrer} loading={demarrage} duJour={duJour} />}
 
         {sessionId && presentation && (
           <>
@@ -427,9 +437,21 @@ export default function SimulateurPage() {
   )
 }
 
-function Accueil({ onStart, loading }: { onStart: () => void; loading: boolean }) {
+function Accueil({ onStart, loading, duJour }: { onStart: () => void; loading: boolean; duJour: boolean }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8">
+      {duJour && (
+        <div className="mb-6 flex items-center gap-4 rounded-2xl bg-gradient-to-r from-violet-50 to-violet-100 p-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={imagePersonnage('patient', 'raconte')} alt="" className="h-24 w-auto" />
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Le patient du jour</p>
+            <p className="mt-1 text-sm text-slate-700">
+              Le même pour tous aujourd’hui : vous pourrez en parler entre collègues. Un autre vous attend demain.
+            </p>
+          </div>
+        </div>
+      )}
       <h1 className="text-2xl font-bold text-slate-900">Simulateur de consultation</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
         Un patient est tiré au sort parmi les tableaux du parcours. Vous menez l’anamnèse en posant
@@ -459,7 +481,7 @@ function Accueil({ onStart, loading }: { onStart: () => void; loading: boolean }
         className="mt-6 inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-        Recevoir un patient
+        {duJour ? 'Recevoir le patient du jour' : 'Recevoir un patient'}
       </button>
     </div>
   )

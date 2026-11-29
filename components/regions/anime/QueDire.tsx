@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { Check, RotateCcw, X } from 'lucide-react'
+import type { Emotion } from '@/lib/personnages'
+import { jouer } from '@/lib/sons'
 import Personnage, { Bulle, Scene } from './Personnage'
 
 export type QueDireOption = {
@@ -14,6 +16,8 @@ export type QueDireOption = {
   reaction?: string | null
   /** Pourquoi cette phrase aide ou nuit. */
   feedback?: string | null
+  /** Icône d'émotion du patient, à la place de celle de l'expression. */
+  emotion?: Emotion | null
 }
 
 export type QueDirePayload = {
@@ -47,6 +51,7 @@ export default function QueDire({
   const choisir = (k: number) => {
     setChoix(k)
     setEssais((n) => n + 1)
+    jouer(options[k]?.correct ? 'juste' : 'faux')
     // Seule la première réponse compte pour le score : réessayer après avoir
     // vu la réaction du patient ne doit pas transformer un échec en réussite.
     if (essais === 0) onResolved(Boolean(options[k]?.correct))
@@ -63,6 +68,7 @@ export default function QueDire({
             <Personnage
               id={patient}
               expression={option?.expression ?? payload.expression}
+              emotion={option?.emotion ?? null}
               animation={option ? (option.correct ? 'saute' : 'tremble') : 'apparait'}
               declencheur={choix ?? 'q'}
               className="max-h-full w-auto"

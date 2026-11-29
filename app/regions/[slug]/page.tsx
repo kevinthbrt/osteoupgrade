@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase'
 import { fetchProfilePayload } from '@/lib/profile-client'
 import { hasOsteoupgrade } from '@/lib/entitlements'
 import { imagePersonnage, type PersonnageId } from '@/lib/personnages'
+import { BADGES_PARTIES, chargerProgression, type Progression } from '@/lib/progression'
 import {
   formatDuration,
   KIND_LABELS,
@@ -30,6 +31,10 @@ import {
   EyeOff,
   Loader2,
   Sparkles,
+  Star,
+  Flame,
+  Award,
+  Lock,
   Stethoscope,
   Target,
 } from 'lucide-react'
@@ -64,6 +69,7 @@ export default function RegionModulePage() {
   // trouver, ce qui revient à ne pas l'avoir mis.
   const [avecQuestionnaire, setAvecQuestionnaire] = useState<Set<string>>(new Set())
   const [publishing, setPublishing] = useState(false)
+  const [progression, setProgression] = useState<Progression | null>(null)
 
   useEffect(() => {
     if (slug) void load()
@@ -113,6 +119,7 @@ export default function RegionModulePage() {
         .select('chapter_id')
         .eq('user_id', payload.user.id)
       setCompleted(new Set((progressRows || []).map((p: any) => p.chapter_id)))
+      setProgression(await chargerProgression(payload.user.id, list).catch(() => null))
 
       if (payload.profile?.role === 'admin' && list.length) {
         const { count } = await supabase
@@ -247,6 +254,53 @@ export default function RegionModulePage() {
             </Link>
           )}
         </header>
+
+        {!locked && progression && (
+          <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-[auto_minmax(0,1fr)]">
+            <div className="flex gap-3">
+              <div className="rounded-xl bg-amber-50 px-4 py-3">
+                <b className="flex items-center gap-1.5 text-2xl tabular-nums text-amber-700">
+                  <Star className="h-5 w-5" />
+                  {progression.points}
+                </b>
+                <span className="text-xs text-amber-700/80">points</span>
+              </div>
+              <div className="rounded-xl bg-orange-50 px-4 py-3">
+                <b className="flex items-center gap-1.5 text-2xl tabular-nums text-orange-600">
+                  <Flame className="h-5 w-5" />
+                  {progression.serie}
+                </b>
+                <span className="text-xs text-orange-600/80">
+                  jour{progression.serie > 1 ? 's' : ''} d’affilée
+                </span>
+              </div>
+            </div>
+            <div className="min-w-0">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Badges : {grouped.filter(({ part }) => progression.partiesTerminees.has(part)).length} sur {grouped.length}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {grouped.map(({ part }) => {
+                  const badge = BADGES_PARTIES[part]
+                  if (!badge) return null
+                  const gagne = progression.partiesTerminees.has(part)
+                  return (
+                    <span
+                      key={part}
+                      title={gagne ? badge.description : `Terminez la partie « ${part} » pour le débloquer.`}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                        gagne ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-400'
+                      }`}
+                    >
+                      {gagne ? <Award className="h-3.5 w-3.5" /> : <Lock className="h-3 w-3" />}
+                      {badge.nom}
+                    </span>
+                  )
+                })}
+              </div>
+            </div>
+          </section>
+        )}
 
         {!locked && (
           <Link

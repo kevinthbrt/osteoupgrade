@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { ArrowRight, BookOpen, RotateCcw } from 'lucide-react'
+import { ArrowRight, Award, BookOpen, RotateCcw } from 'lucide-react'
+import { jouer } from '@/lib/sons'
+import type { Badge } from '@/lib/progression'
 import Personnage, { Scene } from './Personnage'
 
 type Props = {
@@ -14,6 +16,8 @@ type Props = {
   suivant: { href: string; titre: string } | null
   retourParcours: string
   onRevoir: () => void
+  points: number
+  badge?: Badge | null
 }
 
 const COULEURS = ['#8b5cf6', '#7c3aed', '#c4b5fd', '#facc15', '#34d399', '#f472b6']
@@ -69,9 +73,29 @@ function useConfettis(ref: React.RefObject<HTMLCanvasElement>) {
   }, [ref])
 }
 
-export default function FinChapitre({ titre, partie, reussies, notees, minutes, suivant, retourParcours, onRevoir }: Props) {
+export default function FinChapitre({
+  titre,
+  partie,
+  reussies,
+  notees,
+  minutes,
+  suivant,
+  retourParcours,
+  onRevoir,
+  points,
+  badge = null,
+}: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useConfettis(canvas)
+
+  useEffect(() => {
+    jouer('fin')
+  }, [])
+
+  // Le badge peut arriver après l'écran, le temps d'enregistrer la progression.
+  useEffect(() => {
+    if (badge) jouer('badge')
+  }, [badge])
 
   return (
     <div className="relative grid overflow-hidden rounded-2xl border border-slate-200 bg-white md:grid-cols-2">
@@ -105,6 +129,10 @@ export default function FinChapitre({ titre, partie, reussies, notees, minutes, 
         </div>
 
         <div className="flex flex-wrap gap-3">
+          <div className="rounded-xl bg-amber-50 px-4 py-2.5">
+            <b className="block text-xl tabular-nums text-amber-700">+{points}</b>
+            <span className="text-xs text-amber-700/80">points</span>
+          </div>
           {notees > 0 && (
             <div className="rounded-xl bg-violet-50 px-4 py-2.5">
               <b className="block text-xl tabular-nums text-slate-900">
@@ -120,6 +148,19 @@ export default function FinChapitre({ titre, partie, reussies, notees, minutes, 
             </div>
           ) : null}
         </div>
+
+        {badge && (
+          <div className="etape-entre flex items-center gap-3 rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50 to-amber-50 p-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white shadow-md shadow-violet-600/30">
+              <Award className="h-6 w-6" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Badge débloqué</p>
+              <p className="font-bold text-slate-900">{badge.nom}</p>
+              <p className="text-xs text-slate-600">{badge.description}</p>
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-3">
           {suivant ? (

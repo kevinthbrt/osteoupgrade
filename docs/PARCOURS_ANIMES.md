@@ -158,7 +158,15 @@ premier chapitre qui en a besoin).
 - **aucun texte dans l’image** : ni étiquette de niveau, ni logo. Le site les
   ajoute par-dessus, ce qui permet de réutiliser le disque à tous les étages ;
 - toujours générer à partir de la planche de référence du personnage, pour
-  éviter qu’il dérive d’une image à l’autre.
+  éviter qu’il dérive d’une image à l’autre ;
+- **sans signes dessinés** (gouttes de sueur, points d’interrogation,
+  étincelles, traits de mouvement) : le site les ajoute lui-même, animés. Les
+  images tirées des premières planches en portent déjà, c’est pourquoi elles
+  n’ont pas d’émotion par défaut ;
+- **noter l’orientation du regard** (de face, vers la gauche ou vers la droite
+  de l’écran) et la reporter dans `REGARDS` (`lib/personnages.ts`) : c’est ce
+  qui permet à deux personnages en scène de se faire face ;
+- pour la bouche qui bouge, une deuxième image identique, bouche ouverte.
 
 ### Prompt type
 
@@ -196,11 +204,13 @@ No text, no labels, no logo, no other characters. Soft studio lighting from the 
 | Clips vidéo Kling (ouvertures, mini-histoires, célébrations) | En attente | Une fois les images fixes en place et le style validé sur quelques chapitres. Les planches servent de référence. |
 | 3D interactive (modèle `.glb`, `react-three-fiber`) | Plus tard | Après validation des personnages dans les cours. Le disque et les vertèbres, formes simples, seraient les premiers candidats (Meshy ou Tripo pour la conversion). |
 | Animations vectorielles Rive ou Lottie | Non prévu | Demande de redessiner les personnages en vectoriel, donc un motion designer. |
+| Bouche qui bouge pendant que le personnage parle | Proposée | Demande deux images par expression (bouche ouverte et fermée). |
+| Voix des répliques | Plus tard | Enregistrée ou synthétique, avec sous-titres. |
 | Silhouette cliquable sur l’index des parcours | Proposée | À reprendre quand un deuxième parcours régional existera. |
 | Couleur propre à chaque région | Proposée | Idem. |
 | Couvertures illustrées (`cover_image_url`, déjà en base mais non affiché) | Proposée | Facile, à faire avec l’index. |
-| Série de jours d’étude, badges, certificat de parcours | Proposée | Après la refonte des chapitres. `components/certificates/` existe déjà. |
-| Révisions espacées des points clés sur le tableau de bord | Proposée | Idem. |
+| Certificat de parcours | Proposée | `components/certificates/` existe déjà. |
+| Révisions espacées des points clés sur le tableau de bord | Proposée | Après la refonte des chapitres. |
 
 ## Côté technique
 
@@ -232,7 +242,7 @@ avant.
 
 | `kind` | Forme du `payload` | Noté |
 |---|---|---|
-| `scene` | `{repliques:[{personnage, expression, texte}]}` | Non |
+| `scene` | `{repliques:[{personnage, expression, texte, emotion?, sortie?}]}`, ou une histoire à choix : `{debut, noeuds:{id:{repliques, choix?:[{label, vers}], fin?:{ton, titre, texte}}}}` | Non |
 | `que_dire` | `{personnage, expression, question, options:[{label, correct, expression, reaction, feedback}]}` | Oui, à la première réponse |
 | `trouver_niveau` | `{cibles:[{label, y, correct, feedback}]}`, `y` en % de la hauteur de l’image de la colonne | Oui, à la première réponse |
 
@@ -258,3 +268,62 @@ Le sommaire devient une carte de progression : chaque partie a son
 personnage (`VISAGES_PARTIES` dans `app/regions/[slug]/page.tsx`), son
 avancement, et la partie en cours est mise en avant. Les chapitres animés
 portent un badge « Animé ».
+
+## Ce qui rend le lecteur vivant
+
+Décidé le 29 novembre 2026, tout est en place sauf mention contraire.
+
+- **Texte qui s’écrit** lettre par lettre dans les bulles ; un clic affiche
+  tout. Un lecteur d’écran reçoit la réplique entière.
+- **Icônes d’émotion** animées au-dessus des personnages : exclamation,
+  question, sueur, étoiles, éclair. Par défaut, celle de l’image
+  (`EMOTIONS_PAR_DEFAUT`) ; une réplique ou une option de « Que dites-vous au
+  patient ? » peut la remplacer par son champ `emotion`, ou la retirer avec
+  `"aucune"`.
+- **Entrées et sorties de scène** : un personnage n’apparaît qu’à sa première
+  réplique, en glissant depuis son côté ; `"sortie": true` sur une réplique le
+  fait quitter la scène après elle.
+- **Personnages qui se font face** : celui de gauche regarde à droite, celui de
+  droite à gauche. L’image est retournée en miroir si son regard, noté dans
+  `REGARDS`, part dans l’autre sens.
+- **Sons** synthétisés par le navigateur (`lib/sons.ts`) : clic, bonne et
+  mauvaise réponse, fin de scène à choix, fin de chapitre, badge. Un bouton au
+  dessus de la barre de progression les coupe ; le choix est retenu.
+- **Flèches du clavier** : elles font avancer les étapes et les répliques des
+  scènes, mais ne changent jamais d’étape pendant un exercice.
+- **Scènes à choix** : le format `scene` accepte un graphe de nœuds. Chaque
+  nœud joue ses répliques, puis propose des choix ou se termine par une fin
+  dont le ton (`bien`, `moyen`, `mal`) donne la couleur. Exemple : « Le conseil
+  du voisin » dans `20261129_lombaire_20_scene_a_choix.sql`.
+
+## Progression
+
+`lib/progression.ts`. Rien n’est stocké en double :
+
+- **Points** : 50 par chapitre terminé, 10 par exercice réussi du premier coup.
+- **Série** : jours consécutifs d’étude, à l’heure de Paris. Ouvrir un chapitre
+  animé ou recevoir un patient au simulateur compte comme un jour d’étude
+  (`region_study_days`, `20261129_region_jours_etude.sql`). La série tient
+  jusqu’à la fin d’une journée sans étude.
+- **Badges** : un par partie (`BADGES_PARTIES`), gagné quand tous ses chapitres
+  sont terminés, annoncé sur l’écran de fin du chapitre qui la termine.
+
+La page du parcours affiche points, série et badges. Le tableau de bord a son
+propre système d’expérience et de niveaux (`user_gamification_stats`) : les
+deux ne sont pas encore reliés.
+
+## Patient du jour
+
+Une carte sur le tableau de bord ouvre le simulateur avec `?jour=1`. Le serveur
+tire alors un cas qui dépend de la date (heure de Paris) et du parcours, pas de
+l’utilisateur : le même patient pour tous dans la journée, un autre le
+lendemain. Le patient suivant redevient aléatoire.
+
+## Cas final de partie
+
+Pas de mécanisme à part : chaque partie se terminera par un chapitre animé
+« Cas final », construit avec les formats existants (scène à choix, « Que
+dites-vous au patient ? », « Trouvez le niveau », cas étape par étape), qui
+reprend ce que la partie a enseigné. Ils s’écrivent partie par partie, avec
+les images produites au fil de l’eau.
+

@@ -61,3 +61,44 @@ export function imagePersonnage(id: PersonnageId, expression?: string | null): s
 
 /** Les animations ponctuelles qu'un personnage peut jouer avant de revenir au repos. */
 export type AnimationPersonnage = 'apparait' | 'saute' | 'tremble'
+
+/**
+ * Vers où regarde le personnage sur son image, vu de l'écran. Une image absente
+ * de la liste regarde de face. Le lecteur retourne l'image en miroir quand le
+ * personnage doit regarder de l'autre côté, pour que deux personnages en scène
+ * se fassent face. À renseigner pour chaque nouvelle image orientée.
+ */
+export const REGARDS: Record<string, 'gauche' | 'droite'> = {
+  'osteo/sourire': 'gauche',
+  'patient/douleur': 'droite',
+}
+
+export function regardPersonnage(id: PersonnageId, expression?: string | null): 'gauche' | 'droite' | 'face' {
+  const fiche = PERSONNAGES[id]
+  const e = expression && fiche.expressions.includes(expression) ? expression : fiche.defaut
+  return REGARDS[`${id}/${e}`] || 'face'
+}
+
+/** Les petites icônes qui surgissent au-dessus d'un personnage. */
+export type Emotion = 'exclamation' | 'question' | 'sueur' | 'etoiles' | 'eclair' | 'aucune'
+
+/**
+ * L'émotion jouée par défaut avec une image. Les images tirées des premières
+ * planches portent déjà leurs signes dessinés (gouttes, points
+ * d'interrogation, étincelles) : elles ne figurent pas ici, pour éviter le
+ * doublon. Les nouvelles images sont générées sans ces signes, et le site les
+ * anime lui-même. Le contenu peut remplacer l'émotion (champ `emotion`), ou la
+ * retirer avec « aucune ».
+ */
+const EMOTIONS_PAR_DEFAUT: Record<string, Emotion> = {
+  'patient/douleur': 'eclair',
+  'patient/reflechit': 'question',
+  'patient/soulage': 'etoiles',
+}
+
+export function emotionPar(id: string, expression?: string | null): Emotion {
+  if (!estPersonnage(id)) return 'aucune'
+  const fiche = PERSONNAGES[id]
+  const e = expression && fiche.expressions.includes(expression) ? expression : fiche.defaut
+  return EMOTIONS_PAR_DEFAUT[`${id}/${e}`] || 'aucune'
+}

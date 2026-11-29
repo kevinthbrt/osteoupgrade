@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { RotateCcw } from 'lucide-react'
+import { jouer } from '@/lib/sons'
 import Personnage, { Bulle, Scene } from './Personnage'
 
 export type Cible = {
@@ -49,6 +50,7 @@ export default function TrouverNiveau({
   const viser = (k: number) => {
     if (trouve || essais.includes(k)) return
     if (essais.length === 0) onResolved(Boolean(cibles[k]?.correct))
+    jouer(cibles[k]?.correct ? 'juste' : 'faux')
     setEssais((e) => [...e, k])
     if (cibles[k]?.correct) setTrouve(true)
   }
