@@ -68,13 +68,12 @@ après un compactage. Mis à jour le 29 novembre 2026.
   « Que dites-vous au patient ? », « Trouvez le niveau », sons, progression
   (points, série, badges), patient du jour. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
-- **Livré** : décors `cabinet` et `salle-attente`, plan `ch1-ouverture`.
-- **En cours, chapitre 1 « La lombalgie en chiffres »** : la migration
-  `20261129_lombaire_22_chapitre1_anime.sql` est écrite mais pas appliquée.
-  Elle attend `scientifique-presente`, `osteo-attention` et `dupont-inquiet`.
-  À leur arrivée : ajouter `scientifique` au registre (`lib/personnages.ts`),
-  les expressions `osteo/attention` et `dupont/inquiet`, puis appliquer la
-  migration.
+- **Livré** : décors `cabinet` et `salle-attente`, plan `ch1-ouverture`,
+  personnage `scientifique` (`presente`), attitudes `osteo/attention` et
+  `dupont/inquiet`.
+- **Chapitres animés** : « Les fausses croyances » (pilote) et « La lombalgie
+  en chiffres » (`20261129_lombaire_22_chapitre1_anime.sql`, appliquée le
+  29 novembre 2026).
 - **Ensuite** : chapitre 2 « Trois catégories, pas cinquante », puis la suite
   du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
@@ -466,10 +465,10 @@ celui qui parle.
 Si un personnage découpé posé sur un décor ne rend pas bien dans une scène, on
 la remplace par un plan par réplique.
 
-### Premier chapitre en cours
+### Premier chapitre
 
 `20261129_lombaire_22_chapitre1_anime.sql` met en scène « La lombalgie en
-chiffres ». L’ouverture est le plan `ch1-ouverture`, livré. Elle attend les
+chiffres ». Appliquée. L’ouverture est le plan `ch1-ouverture`, livré. Elle attend les
 images `dupont-inquiet`, `scientifique-presente` et `osteo-attention`. Le
 décor `cabinet` est livré.
 

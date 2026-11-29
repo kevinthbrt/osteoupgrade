@@ -26,7 +26,7 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
     nom: 'M. Dupont',
     role: 'M. Dupont',
     defaut: 'neutre',
-    expressions: ['neutre', 'douleur', 'raconte', 'reflechit', 'soulage'],
+    expressions: ['neutre', 'douleur', 'raconte', 'reflechit', 'soulage', 'inquiet'],
   },
   scientifique: {
     nom: 'Le scientifique',
@@ -91,6 +91,7 @@ export type AnimationPersonnage = 'apparait' | 'saute' | 'tremble'
 export const REGARDS: Record<string, 'gauche' | 'droite'> = {
   'osteo/sourire': 'gauche',
   'dupont/douleur': 'droite',
+  'dupont/inquiet': 'droite',
   'scientifique/presente': 'gauche',
 }
 
@@ -115,6 +116,7 @@ export type Emotion = 'exclamation' | 'question' | 'sueur' | 'etoiles' | 'eclair
  */
 const EMOTIONS_PAR_DEFAUT: Record<string, Emotion> = {
   'dupont/douleur': 'eclair',
+  'dupont/inquiet': 'sueur',
   'dupont/reflechit': 'question',
   'dupont/soulage': 'etoiles',
 }

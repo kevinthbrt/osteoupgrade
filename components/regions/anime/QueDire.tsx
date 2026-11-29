@@ -72,6 +72,7 @@ export default function QueDire({
               id={patient}
               expression={option?.expression ?? payload.expression}
               emotion={option?.emotion ?? null}
+              vers="gauche"
               animation={option ? (option.correct ? 'saute' : 'tremble') : 'apparait'}
               declencheur={choix ?? 'q'}
               className="max-h-full w-auto"
