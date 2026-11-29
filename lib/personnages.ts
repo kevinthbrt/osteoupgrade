@@ -10,7 +10,7 @@
  * méthode, le patient le vécu, les personnages anatomiques les mécanismes.
  */
 
-export type PersonnageId = 'osteo' | 'dupont' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
+export type PersonnageId = 'osteo' | 'dupont' | 'scientifique' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
 
 type Fiche = {
   nom: string
@@ -27,6 +27,12 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
     role: 'M. Dupont',
     defaut: 'neutre',
     expressions: ['neutre', 'douleur', 'raconte', 'reflechit', 'soulage'],
+  },
+  scientifique: {
+    nom: 'Le scientifique',
+    role: 'Le scientifique',
+    defaut: 'presente',
+    expressions: ['presente'],
   },
   disque: {
     nom: 'Le disque',
@@ -85,6 +91,7 @@ export type AnimationPersonnage = 'apparait' | 'saute' | 'tremble'
 export const REGARDS: Record<string, 'gauche' | 'droite'> = {
   'osteo/sourire': 'gauche',
   'dupont/douleur': 'droite',
+  'scientifique/presente': 'gauche',
 }
 
 export function regardPersonnage(id: string, expression?: string | null): 'gauche' | 'droite' | 'face' {
