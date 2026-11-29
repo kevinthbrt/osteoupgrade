@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, RotateCcw } from 'lucide-react'
 import type { Emotion } from '@/lib/personnages'
 import { jouer } from '@/lib/sons'
+import { imagePlan } from '@/lib/plans'
 import Personnage, { Bulle, Scene } from './Personnage'
 
 export type Replique = {
@@ -14,6 +15,14 @@ export type Replique = {
   emotion?: Emotion | null
   /** Le personnage quitte la scène après cette réplique. */
   sortie?: boolean
+  /**
+   * Plan : une scène entière illustrée (décor et personnages dans la même
+   * image) qui remplace les personnages découpés, à partir de cette réplique
+   * et jusqu'au plan suivant. `null` revient aux personnages découpés.
+   */
+  plan?: string | null
+  /** Dans un plan, côté de l'image où se trouve celui qui parle : la bulle pointe vers lui. */
+  cote?: 'gauche' | 'droite'
 }
 
 export type Choix = { label: string; vers: string }
@@ -26,6 +35,8 @@ export type Noeud = {
   fin?: { ton: 'bien' | 'moyen' | 'mal'; titre: string; texte: string }
   /** Décor propre à ce nœud, à la place de celui de la scène. */
   decor?: string
+  /** Plan propre à ce nœud, à la place de celui de la scène. */
+  plan?: string | null
 }
 
 /**
@@ -36,6 +47,8 @@ export type Noeud = {
 export type ScenePayload = {
   /** Décor de la scène (voir lib/decors.ts). */
   decor?: string
+  /** Plan de départ de la scène (voir lib/plans.ts). */
+  plan?: string | null
   repliques?: Replique[]
   debut?: string
   noeuds?: Record<string, Noeud>
@@ -147,45 +160,10 @@ export default function SceneDialogue({ payload, onSuite }: { payload: ScenePayl
   const place = acteurs.indexOf(courante.personnage)
   const totalRepliques = noeud.repliques.length
 
-  return (
-    <div className="space-y-3">
-      <Scene className="px-4 pb-0 pt-4 sm:px-6" decor={noeud.decor ?? payload?.decor}>
-        <Bulle
-          qui={courante.personnage}
-          declencheur={`${chemin.length}-${i}`}
-          pointe={place === 1 ? 'bas-droite' : 'bas-gauche'}
-          className={`mb-4 max-w-xl ${place === 1 ? 'ml-auto' : ''}`}
-        >
-          {courante.texte}
-        </Bulle>
-        <div className="flex items-end justify-around gap-4">
-          {acteurs.map((id, k) => {
-            const { present, expression, emotion } = etat(id)
-            const parle = courante.personnage === id
-            return (
-              <div
-                key={id}
-                className={`flex h-48 w-1/2 max-w-[220px] items-end justify-center transition-all duration-500 ease-out sm:h-60 ${
-                  present
-                    ? `translate-x-0 ${parle ? 'opacity-100' : 'opacity-80'}`
-                    : `pointer-events-none opacity-0 ${k === 0 ? '-translate-x-16' : 'translate-x-16'}`
-                }`}
-              >
-                <Personnage
-                  id={id}
-                  expression={expression}
-                  emotion={parle ? emotion : 'aucune'}
-                  vers={k === 0 ? 'droite' : 'gauche'}
-                  animation="apparait"
-                  declencheur={parle ? `${chemin.length}-${i}` : undefined}
-                  className="max-h-full w-auto"
-                />
-              </div>
-            )
-          })}
-        </div>
-      </Scene>
-
+  // Ce qui suit la scène, identique en plan ou en personnages découpés :
+  // choix, fin d'histoire, avancement et boutons.
+  const renduSuite = (
+    <>
       {enAttenteDeChoix && (
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Vous répondez :</p>
@@ -238,6 +216,92 @@ export default function SceneDialogue({ payload, onSuite }: { payload: ScenePayl
           </button>
         )}
       </div>
+    </>
+  )
+
+  // Le plan en cours : le dernier désigné par une réplique déjà jouée, sinon
+  // celui du nœud ou de la scène.
+  let planCourant: string | null = noeud.plan !== undefined ? noeud.plan : payload?.plan ?? null
+  for (const r of jouees) if (r.plan !== undefined) planCourant = r.plan
+  const imageDuPlan = imagePlan(planCourant)
+
+  if (imageDuPlan) {
+    const aDroite = courante.cote === 'droite'
+    return (
+      <div className="space-y-3">
+        <div className="relative isolate aspect-video w-full overflow-hidden rounded-2xl bg-violet-100">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={planCourant}
+            src={imageDuPlan}
+            alt=""
+            draggable={false}
+            className="plan-entre plan-zoom absolute inset-0 -z-10 h-full w-full select-none object-cover"
+          />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-black/15 via-transparent to-transparent" />
+          {/* Sur grand écran, la bulle se pose sur l'image, du côté de celui qui parle. */}
+          <div className={`hidden p-5 sm:flex ${aDroite ? 'justify-end' : 'justify-start'}`}>
+            <Bulle
+              qui={courante.personnage}
+              declencheur={`${chemin.length}-${i}`}
+              pointe={aDroite ? 'bas-droite' : 'bas-gauche'}
+              className="max-w-md"
+            >
+              {courante.texte}
+            </Bulle>
+          </div>
+        </div>
+        {/* Sur mobile, l'image est trop petite pour la porter : la bulle passe dessous. */}
+        <div className="sm:hidden">
+          <Bulle qui={courante.personnage} declencheur={`m-${chemin.length}-${i}`} pointe="aucune" className="text-sm">
+            {courante.texte}
+          </Bulle>
+        </div>
+        {renduSuite}
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-3">
+      <Scene className="px-4 pb-0 pt-4 sm:px-6" decor={noeud.decor ?? payload?.decor}>
+        <Bulle
+          qui={courante.personnage}
+          declencheur={`${chemin.length}-${i}`}
+          pointe={place === 1 ? 'bas-droite' : 'bas-gauche'}
+          className={`mb-4 max-w-xl ${place === 1 ? 'ml-auto' : ''}`}
+        >
+          {courante.texte}
+        </Bulle>
+        <div className="flex items-end justify-around gap-4">
+          {acteurs.map((id, k) => {
+            const { present, expression, emotion } = etat(id)
+            const parle = courante.personnage === id
+            return (
+              <div
+                key={id}
+                className={`flex h-48 w-1/2 max-w-[220px] items-end justify-center transition-all duration-500 ease-out sm:h-60 ${
+                  present
+                    ? `translate-x-0 ${parle ? 'opacity-100' : 'opacity-80'}`
+                    : `pointer-events-none opacity-0 ${k === 0 ? '-translate-x-16' : 'translate-x-16'}`
+                }`}
+              >
+                <Personnage
+                  id={id}
+                  expression={expression}
+                  emotion={parle ? emotion : 'aucune'}
+                  vers={k === 0 ? 'droite' : 'gauche'}
+                  animation="apparait"
+                  declencheur={parle ? `${chemin.length}-${i}` : undefined}
+                  className="max-h-full w-auto"
+                />
+              </div>
+            )
+          })}
+        </div>
+      </Scene>
+
+      {renduSuite}
     </div>
   )
 }

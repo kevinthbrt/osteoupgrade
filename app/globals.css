@@ -302,3 +302,13 @@
 @media (prefers-reduced-motion: reduce) {
   .emotion-surgit, .emotion-flotte, .curseur-ecriture::after { animation: none; }
 }
+
+/* Parcours animés : les plans (scènes entières illustrées) zooment lentement,
+   et un changement de plan se fait en fondu. */
+.plan-zoom { animation: plan-zoom 16s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+.plan-entre { animation: plan-entre 0.6s ease-out, plan-zoom 16s ease-in-out 0.6s infinite alternate; }
+@keyframes plan-zoom { from { transform: scale(1); } to { transform: scale(1.07); } }
+@keyframes plan-entre { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .plan-zoom, .plan-entre { animation: none; }
+}

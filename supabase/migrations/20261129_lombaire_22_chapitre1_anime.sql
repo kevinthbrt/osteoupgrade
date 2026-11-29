@@ -2,12 +2,12 @@
 -- chiffres changent ». Voir docs/PARCOURS_ANIMES.md.
 --
 -- Le texte des sections ne change pas. On ajoute un personnage par section,
--- une scène d'ouverture en salle d'attente, un « Que dites-vous au patient ? »
+-- une scène d'ouverture en plan illustré, un « Que dites-vous au patient ? »
 -- sur la durée d'un épisode, et un vrai-faux sur les trois faits du chapitre.
 --
--- À appliquer une fois livrées les images dupont/inquiet,
--- scientifique/presente et osteo/attention, et les décors salle-attente et
--- cabinet. Rejouable.
+-- L'ouverture est un plan : une scène entière illustrée (plans/ch1-ouverture).
+-- À appliquer une fois livrés ce plan et les images dupont/inquiet,
+-- scientifique/presente et osteo/attention. Rejouable.
 
 DO $do$
 DECLARE
@@ -47,11 +47,11 @@ BEGIN
 
   INSERT INTO public.region_chapter_activities (chapter_id, kind, title, prompt, payload, explanation, order_index, after_section) VALUES
   (v_ch, 'scene', 'Le quatrième de la matinée', NULL,
-   $j${"decor": "salle-attente", "repliques": [
-     {"personnage": "dupont", "expression": "inquiet", "texte": "J’ai mal au dos depuis trois jours. C’est grave, docteur ?"},
-     {"personnage": "osteo", "expression": "sourire", "texte": "Vous êtes le quatrième ce matin pour le dos. Et c’est justement parce que c’est si fréquent que je sais à quoi m’attendre."},
-     {"personnage": "dupont", "expression": "reflechit", "texte": "Le quatrième ? Alors je ne suis pas un cas à part…"},
-     {"personnage": "osteo", "expression": "sourire", "texte": "Non. Et les chiffres vont nous dire quoi surveiller, et ce qu’il ne faut pas craindre."}
+   $j${"plan": "ch1-ouverture", "repliques": [
+     {"personnage": "dupont", "cote": "gauche", "texte": "J’ai mal au dos depuis trois jours. C’est grave, docteur ?"},
+     {"personnage": "osteo", "cote": "droite", "texte": "Vous êtes le quatrième ce matin pour le dos. Et c’est justement parce que c’est si fréquent que je sais à quoi m’attendre."},
+     {"personnage": "dupont", "cote": "gauche", "texte": "Le quatrième ? Alors je ne suis pas un cas à part…"},
+     {"personnage": "osteo", "cote": "droite", "texte": "Non. Et les chiffres vont nous dire quoi surveiller, et ce qu’il ne faut pas craindre."}
    ]}$j$::jsonb,
    NULL, 0, -1),
 

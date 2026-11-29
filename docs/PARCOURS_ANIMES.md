@@ -373,9 +373,30 @@ en changer. Un décor est en paysage (16:9), sans personnage, avec un sol
 dégagé au premier plan. Tant que l’image n’est pas livrée, la scène garde son
 fond violet.
 
+### Les plans : des scènes entières illustrées
+
+`lib/plans.ts`, images dans `public/plans/<id>.webp`. Un plan est une seule
+image où décor et personnages sont déjà mis en scène : la lumière, les ombres
+et les gestes y sont cohérents, ce qu’aucun personnage découpé ne permet. Il
+ne réagit pas en revanche : pas d’expression qui change, pas d’icône
+d’émotion. On le réserve donc aux moments forts (ouverture de chapitre, geste
+au cabinet, scène finale), et l’on garde les personnages découpés pour tout ce
+qui réagit (exercices, scènes à choix).
+
+Dans une scène, `"plan"` sur le payload, un nœud ou une réplique affiche
+l’image à la place des personnages, jusqu’au plan suivant (`null` revient aux
+personnages découpés). `"cote"` sur la réplique (`gauche` ou `droite`) dit où
+se trouve celui qui parle : la bulle se pose de son côté. L’image zoome
+lentement ; sur mobile, la bulle passe sous l’image. Un plan est en paysage
+(16:9), avec le tiers haut dégagé pour les bulles.
+
+Si un personnage découpé posé sur un décor ne rend pas bien dans une scène, on
+la remplace par un plan par réplique.
+
 ### Premier chapitre en cours
 
 `20261129_lombaire_22_chapitre1_anime.sql` met en scène « La lombalgie en
-chiffres ». Elle attend les images `dupont-inquiet`, `scientifique-presente`,
-`osteo-attention` et les décors `salle-attente` et `cabinet`.
+chiffres ». L’ouverture est le plan `ch1-ouverture`. Elle attend ce plan et
+les images `dupont-inquiet`, `scientifique-presente` et `osteo-attention`. Le
+décor `cabinet` est livré.
 
