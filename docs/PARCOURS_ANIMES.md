@@ -86,7 +86,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (points, série, badges), patient du jour. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
 - **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture`,
-  `ch2-ouverture` à `ch6-ouverture`,
+  `ch2-ouverture` à `ch7-ouverture`,
   personnage `scientifique` (`presente`), attitudes `osteo/attention` et
   `dupont/inquiet`.
 - **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
@@ -115,16 +115,14 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   matin », tri « Mécanique ou inflammatoire ? », QCM ASAS existant, cas à
   compter « Combien de critères ? », QCM « Le bon courrier »), appliquées le
   30 novembre 2026.
-- **En attente d’image** : plan `ch7-ouverture` (prompt dans `2-a-generer`).
-  À son arrivée, remplacer dans la scène « Quatre heures du matin » le décor
-  `cabinet` par `"plan": "ch7-ouverture"`, avec `cote` à chaque réplique (la
-  guide à gauche, le scientifique à droite).
-- **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche à
-  générer (`2-a-generer/casting/planche-thomas.txt`). À la livraison :
-  découper ses expressions dans `public/personnages/thomas/`, l’ajouter à
-  `lib/personnages.ts`, puis lui confier au chapitre 7 les sections
-  « Mécanique contre inflammatoire » et « Fessalgie à bascule », et en faire
-  le patient d’un « Que dites-vous ? ».
+- **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
+  livrée, gardée comme référence dans `docs/planches/thomas.webp` (et sur le
+  Mac dans `1-references/thomas.png`). Ses attitudes se génèrent une à une,
+  sur fond transparent, à partir de cette planche : prompts dans
+  `2-a-generer/thomas/`. Découper une planche donne des bords sales ; on ne
+  le fait plus. À la livraison : `public/personnages/thomas/`, ajout dans
+  `lib/personnages.ts`, puis au chapitre 7 les sections « Mécanique contre
+  inflammatoire » et « Fessalgie à bascule », et un « Que dites-vous ? ».
 - **Orthographe** : les traits d’union manquants (au-delà, c’est-à-dire,
   lui-même…) sont corrigés dans tout le parcours
   (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau
