@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitre 8 animé** (« L'anamnèse lombaire structurée ») : ouverture « Ça descend dans la jambe », tri des questions dans la trame en six temps, « Que dites-vous ? » avec Thomas sur la relance du réveil nocturne, histoire à choix « Ce qu'il croit » sur la question des représentations, QCM final, texte mis en évidence. Les exercices de tri colorent maintenant six catégories distinctes.
 - **Nouveau personnage : Thomas**, 29 ans, le patient jeune de la lombalgie inflammatoire. Il raconte ses nuits et sa fessalgie à bascule au chapitre 7, et demande si c'est grave quand on l'adresse au rhumatologue (nouveau « Que dites-vous ? »).
 - **Chapitre 7 animé** (« Reconnaître une lombalgie inflammatoire ») : ouverture « Quatre heures du matin », tri « Mécanique ou inflammatoire ? », cas à compter « Combien de critères ? », QCM « Le bon courrier » sur la façon d'adresser au médecin, QCM ASAS replacé dans le fil, texte mis en évidence.
 - **Chapitre 6 animé** (« Quand la douleur lombaire ne vient pas du dos ») : ouverture « Rien ne bouge », tri « Ça bouge ou pas ? » sur le comportement de la douleur, histoire à choix « Une masse qui bat » (anévrisme découvert à la palpation, trois fins), tri final des douleurs par organe, texte mis en évidence. Les exercices de tri savent maintenant colorer cinq catégories distinctes.

@@ -58,7 +58,7 @@ Quatre procédés, définis dans `app/globals.css` (`.region-html`) :
 
 À poser à chaque chapitre mis en scène, par une migration qui vérifie que le
 texte lu, une fois les balises retirées, n’a pas changé (modèle :
-`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 7
+`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 8
 (pour les 2 et 3, dans la migration qui anime le chapitre).
 
 ### Le circuit d’une image
@@ -113,8 +113,16 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   « Reconnaître une lombalgie inflammatoire »
   (`20261130_lombaire_35_chapitre7_anime.sql` : ouverture « Quatre heures du
   matin », tri « Mécanique ou inflammatoire ? », QCM ASAS existant, cas à
-  compter « Combien de critères ? », QCM « Le bon courrier »), appliquées le
-  30 novembre 2026.
+  compter « Combien de critères ? », QCM « Le bon courrier ») et
+  « L’anamnèse lombaire structurée » (`20261130_lombaire_38_chapitre8_anime.sql` :
+  ouverture « Ça descend dans la jambe », tri « Dans quel temps ? » à six
+  catégories, que_dire « Ça me réveille la nuit » avec Thomas, histoire à
+  choix « Ce qu’il croit », QCM « En sortant de l’interrogatoire »),
+  appliquées le 30 novembre 2026.
+- **En attente d’image** : plan `ch8-ouverture` (prompt dans `2-a-generer`).
+  À son arrivée, remplacer dans la scène « Ça descend dans la jambe » le
+  décor `cabinet` par `"plan": "ch8-ouverture"`, avec `cote` à chaque
+  réplique (M. Dupont à gauche, la guide à droite).
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
@@ -127,8 +135,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   lui-même…) sont corrigés dans tout le parcours
   (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau
   texte.
-- **Ensuite** : chapitre 8 « L’anamnèse lombaire structurée », puis la suite
-  du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
+- **Ensuite** : chapitre 9, puis la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
   maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées

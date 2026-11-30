@@ -379,7 +379,7 @@ function TriDrapeaux({ activity, onResolved }: { activity: RegionActivity; onRes
   // suggérerait une hiérarchie qui n'existe pas. On ne garde donc la palette
   // d'urgence que lorsque les niveaux en sont réellement.
   const urgencyScale = niveaux.some((n) => n.startsWith('Urgence'))
-  const neutral = ['bg-violet-600', 'bg-sky-600', 'bg-teal-600', 'bg-fuchsia-600', 'bg-slate-600']
+  const neutral = ['bg-violet-600', 'bg-sky-600', 'bg-teal-600', 'bg-fuchsia-600', 'bg-indigo-600', 'bg-slate-600']
 
   const tone = (niveau: string) => {
     if (!urgencyScale) return neutral[niveaux.indexOf(niveau) % neutral.length]
