@@ -483,6 +483,24 @@ La page du parcours affiche points, série et badges. Le tableau de bord a son
 propre système d’expérience et de niveaux (`user_gamification_stats`) : les
 deux ne sont pas encore reliés.
 
+## Le simulateur de consultation
+
+Même style que les chapitres (`app/regions/[slug]/simulateur/page.tsx`) :
+accueil en écran de jeu (trois étapes, la guide et M. Dupont), fiche du
+patient avec jauge de questions et étapes (interroger, examiner, conclure),
+consultation mise en scène dans le cabinet (le patient change d’expression,
+sa dernière réponse s’écrit dans la bulle, l’historique se déplie),
+examens en pastilles et résultats en fiches, conclusion en trois colonnes
+colorées (urgence, réorienter, prendre en charge), débriefing avec trois
+étoiles (bonne conclusion, aucun examen décisif oublié, aucune urgence
+manquée), confettis et sons.
+
+Les patients simulés gardent leur prénom ; un personnage les incarne
+(`acteurDuPatient`) : M. Dupont pour les hommes de 50 ans et plus, Thomas
+pour les plus jeunes. Les patientes s’affichent avec leur initiale tant
+qu’elles n’ont pas d’actrice : planches de Mme Martin (45 ans) et de
+Mme Lefèvre (78 ans) à générer, puis à brancher dans `acteurDuPatient`.
+
 ## Patient du jour
 
 Une carte sur le tableau de bord ouvre le simulateur avec `?jour=1`. Le serveur

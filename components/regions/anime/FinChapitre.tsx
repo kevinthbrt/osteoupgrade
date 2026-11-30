@@ -23,7 +23,7 @@ type Props = {
 const COULEURS = ['#8b5cf6', '#7c3aed', '#c4b5fd', '#facc15', '#34d399', '#f472b6']
 
 /** Confettis sur un canvas, joués une fois à l'arrivée sur l'écran. */
-function useConfettis(ref: React.RefObject<HTMLCanvasElement>) {
+export function useConfettis(ref: React.RefObject<HTMLCanvasElement>) {
   useEffect(() => {
     const canvas = ref.current
     if (!canvas) return
