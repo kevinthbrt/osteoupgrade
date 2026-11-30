@@ -86,8 +86,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (points, série, badges), patient du jour. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
 - **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture`,
-  `ch2-ouverture`, `ch3-ouverture`, `ch4-ouverture` et
-  `ch5-ouverture`,
+  `ch2-ouverture` à `ch6-ouverture`,
   personnage `scientifique` (`presente`), attitudes `osteo/attention` et
   `dupont/inquiet`.
 - **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
@@ -112,10 +111,6 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   bouge », tri « Ça bouge ou pas ? », histoire à choix « Une masse qui bat »
   avec trois fins, tri final « D’où vient la douleur ? » à cinq organes),
   appliquée le 30 novembre 2026.
-- **En attente d’image** : plan `ch6-ouverture` (prompt dans `2-a-generer`).
-  À son arrivée, remplacer dans la scène « Rien ne bouge » le décor `cabinet`
-  par `"plan": "ch6-ouverture"`, avec `cote` à chaque réplique (la guide à
-  gauche, M. Dupont à droite).
 - **Orthographe** : les traits d’union manquants (au-delà, c’est-à-dire,
   lui-même…) sont corrigés dans tout le parcours
   (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau
