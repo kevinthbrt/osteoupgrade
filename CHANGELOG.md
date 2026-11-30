@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitre 9 animé** (« Drapeaux jaunes et stratification du risque ») : ouverture « Ne plus jamais se pencher », tri des phrases de patients par facteur, QCM sur ce que disent les essais du STarT Back, « Que dites-vous ? » face à une consigne qui fait peur, QCM final sur ce que change le repérage, texte mis en évidence.
 - **Chapitre 8 animé** (« L'anamnèse lombaire structurée ») : ouverture « Ça descend dans la jambe », tri des questions dans la trame en six temps, « Que dites-vous ? » avec Thomas sur la relance du réveil nocturne, histoire à choix « Ce qu'il croit » sur la question des représentations, QCM final, texte mis en évidence. Les exercices de tri colorent maintenant six catégories distinctes.
 - **Nouveau personnage : Thomas**, 29 ans, le patient jeune de la lombalgie inflammatoire. Il raconte ses nuits et sa fessalgie à bascule au chapitre 7, et demande si c'est grave quand on l'adresse au rhumatologue (nouveau « Que dites-vous ? »).
 - **Chapitre 7 animé** (« Reconnaître une lombalgie inflammatoire ») : ouverture « Quatre heures du matin », tri « Mécanique ou inflammatoire ? », cas à compter « Combien de critères ? », QCM « Le bon courrier » sur la façon d'adresser au médecin, QCM ASAS replacé dans le fil, texte mis en évidence.
@@ -31,6 +32,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- Parcours lombaire : dernières apostrophes droites remplacées par l'apostrophe typographique.
 - Parcours lombaire : traits d'union manquants (au-delà, c'est-à-dire, au-dessus, lui-même…) dans les sections et les exercices.
 - **Parcours lombaire, relecture complète** : le parcours a été relu chapitre par chapitre (`docs/AUDIT_PARCOURS_LOMBAIRE.md`) et onze points corrigés (`20261128_lombaire_16_corrections_audit.sql`). Trois contredisaient l'axe du parcours lui-même : « Trois catégories » annonçait encore l'ancienne organisation par tissu, le cas 1 concluait « probablement discogénique », et le syndrome de la charnière thoraco-lombaire était présenté comme établi alors que le même chapitre exige du psoas qu'il soit démontré. Il devient une hypothèse à tester par un traitement d'épreuve. Les six cas cliniques concluent désormais par la grille en quatre lignes qu'ils étaient censés intégrer. L'histoire naturelle annonçait un tiers de douleurs résiduelles à un an, quand la revue citée en rapporte 65 %. Une référence non identifiable du chapitre discogénique est remplacée par l'essai d'O'Keeffe (2022), et la phrase proposée au patient ne nomme plus le disque.
 
