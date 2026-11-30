@@ -119,12 +119,10 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
   transparent (découper une planche donne des bords sales ; on ne le fait
-  plus) : `raconte`, `douleur`, `reflechit`, `soulage`, `inquiet` livrées,
-  dans `public/personnages/thomas/`. Il tient au chapitre 7 deux sections et
-  le « Que dites-vous ? » « C’est grave ? »
-  (`20261130_lombaire_37_thomas_chapitre7.sql`). Reste à recevoir `neutre` :
-  l’ajouter à `expressions` et en faire le `defaut` dans `lib/personnages.ts`
-  (« raconte » en tient lieu d’ici là).
+  plus) : `neutre` (par défaut), `raconte`, `douleur`, `reflechit`,
+  `soulage`, `inquiet`, dans `public/personnages/thomas/`. Il tient au
+  chapitre 7 deux sections et le « Que dites-vous ? » « C’est grave ? »
+  (`20261130_lombaire_37_thomas_chapitre7.sql`).
 - **Orthographe** : les traits d’union manquants (au-delà, c’est-à-dire,
   lui-même…) sont corrigés dans tout le parcours
   (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau

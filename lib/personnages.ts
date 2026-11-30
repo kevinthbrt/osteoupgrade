@@ -28,13 +28,12 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
     defaut: 'neutre',
     expressions: ['neutre', 'douleur', 'raconte', 'reflechit', 'soulage', 'inquiet'],
   },
-  // Thomas, 29 ans : le patient jeune (lombalgie inflammatoire). L'attitude
-  // « neutre » reste à livrer : « raconte » tient lieu d'attitude par défaut.
+  // Thomas, 29 ans : le patient jeune (lombalgie inflammatoire).
   thomas: {
     nom: 'Thomas',
     role: 'Thomas',
-    defaut: 'raconte',
-    expressions: ['raconte', 'douleur', 'reflechit', 'soulage', 'inquiet'],
+    defaut: 'neutre',
+    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet'],
   },
   scientifique: {
     nom: 'Le scientifique',
