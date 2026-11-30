@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Nouveau personnage : Thomas**, 29 ans, le patient jeune de la lombalgie inflammatoire. Il raconte ses nuits et sa fessalgie à bascule au chapitre 7, et demande si c'est grave quand on l'adresse au rhumatologue (nouveau « Que dites-vous ? »).
 - **Chapitre 7 animé** (« Reconnaître une lombalgie inflammatoire ») : ouverture « Quatre heures du matin », tri « Mécanique ou inflammatoire ? », cas à compter « Combien de critères ? », QCM « Le bon courrier » sur la façon d'adresser au médecin, QCM ASAS replacé dans le fil, texte mis en évidence.
 - **Chapitre 6 animé** (« Quand la douleur lombaire ne vient pas du dos ») : ouverture « Rien ne bouge », tri « Ça bouge ou pas ? » sur le comportement de la douleur, histoire à choix « Une masse qui bat » (anévrisme découvert à la palpation, trois fins), tri final des douleurs par organe, texte mis en évidence. Les exercices de tri savent maintenant colorer cinq catégories distinctes.
 - **Chapitre 5 animé** (« Le syndrome de la queue de cheval ») : ouverture « Un sur cent mille », « Que dites-vous ? » sur la façon de poser la question des signes urinaires et périnéaux, histoire à choix « Depuis hier » (séance, médecin dans la semaine ou urgences organisées le jour même), vrai-faux en clôture, texte mis en évidence.

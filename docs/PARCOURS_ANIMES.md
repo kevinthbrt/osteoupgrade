@@ -116,13 +116,15 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   compter « Combien de critères ? », QCM « Le bon courrier »), appliquées le
   30 novembre 2026.
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
-  livrée, gardée comme référence dans `docs/planches/thomas.webp` (et sur le
-  Mac dans `1-references/thomas.png`). Ses attitudes se génèrent une à une,
-  sur fond transparent, à partir de cette planche : prompts dans
-  `2-a-generer/thomas/`. Découper une planche donne des bords sales ; on ne
-  le fait plus. À la livraison : `public/personnages/thomas/`, ajout dans
-  `lib/personnages.ts`, puis au chapitre 7 les sections « Mécanique contre
-  inflammatoire » et « Fessalgie à bascule », et un « Que dites-vous ? ».
+  gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
+  `1-references/thomas.png`). Attitudes générées une à une sur fond
+  transparent (découper une planche donne des bords sales ; on ne le fait
+  plus) : `raconte`, `douleur`, `reflechit`, `soulage`, `inquiet` livrées,
+  dans `public/personnages/thomas/`. Il tient au chapitre 7 deux sections et
+  le « Que dites-vous ? » « C’est grave ? »
+  (`20261130_lombaire_37_thomas_chapitre7.sql`). Reste à recevoir `neutre` :
+  l’ajouter à `expressions` et en faire le `defaut` dans `lib/personnages.ts`
+  (« raconte » en tient lieu d’ici là).
 - **Orthographe** : les traits d’union manquants (au-delà, c’est-à-dire,
   lui-même…) sont corrigés dans tout le parcours
   (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau
