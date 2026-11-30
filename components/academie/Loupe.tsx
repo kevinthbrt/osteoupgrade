@@ -1,0 +1,36 @@
+import { FIGURE, ZONES } from '@/lib/academie'
+
+/**
+ * Une loupe ronde sur la région du corps d'un parcours : l'illustration du
+ * patient de l'Académie, agrandie et centrée sur la zone. Rien si le parcours
+ * ne correspond à aucune zone ou si l'illustration manque.
+ */
+export default function Loupe({ slug, taille = 136, zoom = 3 }: { slug: string; taille?: number; zoom?: number }) {
+  const zone = ZONES.find((z) => z.slugs.includes(slug))
+  if (!zone || !FIGURE.image) return null
+
+  // L'image fait `zoom` fois la hauteur de la loupe ; on la décale pour que
+  // le point de la zone tombe au centre.
+  const hauteur = taille * zoom
+  const largeur = hauteur * FIGURE.ratio
+  const gauche = taille / 2 - (zone.x / 100) * largeur
+  const haut = taille / 2 - (zone.y / 100) * hauteur
+
+  return (
+    <div
+      className="relative shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-violet-200 to-fuchsia-200 ring-4 ring-white/15 shadow-2xl shadow-violet-900/50"
+      style={{ width: taille, height: taille }}
+      aria-hidden="true"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={FIGURE.image}
+        alt=""
+        draggable={false}
+        className="absolute max-w-none select-none"
+        style={{ width: largeur, height: hauteur, left: gauche, top: haut }}
+      />
+      <span className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-violet-500/70 shadow-[0_0_0_6px_rgba(139,92,246,0.25)]" />
+    </div>
+  )
+}

@@ -5,6 +5,38 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [Non publié]
+
+### Ajouté
+
+- **Chapitre 6 animé** (« Quand la douleur lombaire ne vient pas du dos ») : ouverture « Rien ne bouge », tri « Ça bouge ou pas ? » sur le comportement de la douleur, histoire à choix « Une masse qui bat » (anévrisme découvert à la palpation, trois fins), tri final des douleurs par organe, texte mis en évidence. Les exercices de tri savent maintenant colorer cinq catégories distinctes.
+- **Chapitre 5 animé** (« Le syndrome de la queue de cheval ») : ouverture « Un sur cent mille », « Que dites-vous ? » sur la façon de poser la question des signes urinaires et périnéaux, histoire à choix « Depuis hier » (séance, médecin dans la semaine ou urgences organisées le jour même), vrai-faux en clôture, texte mis en évidence.
+- **Chapitre 4 animé** (« Drapeaux rouges : ce qu'ils valent vraiment ») : ouverture « Trente cases » dans la salle d'attente, première histoire à choix du parcours (un antécédent de cancer « réglé » : traiter, demander un avis ou envoyer aux urgences, trois fins), vrai-faux « Drapeau ou pas ? », « Que dites-vous ? » sur les signes qui doivent faire revenir le patient, texte mis en évidence.
+- **Page d'un parcours refaite** (toutes les régions) : en-tête avec une loupe sur la région du corps, anneau de progression et bouton « Reprendre », vitrine des badges, une carte par partie (personnage, progression, badge, chapitres numérotés avec le prochain mis en avant ; seule la partie en cours est dépliée), épreuve finale en carte dédiée.
+- **Académie** : les parcours régionaux deviennent l'Académie (nouveau nom et nouvelle icône dans la navigation). La page `/regions` est refaite : un patient vu de dos avec un repère cliquable par région du corps et son anneau de progression, un panneau de détail pour la région choisie, des statistiques (chapitres, points, série) et une vitrine de trophées (séries, parties, régions maîtrisées).
+- **Chapitre 3 animé** (« Décider avec des probabilités ») : scène d'ouverture « Lasègue positif » avec la scientifique, « Que dites-vous ? » sur un test positif, tri de cinq tests selon leurs rapports de vraisemblance, calculateur et QCM replacés dans le fil du chapitre, texte mis en évidence.
+- **Chapitre 2 animé** (« Trois catégories, pas cinquante ») : scène d'ouverture « Trois bacs », « Que dites-vous ? » sur la lombalgie non spécifique, tri de six patients dans les trois catégories, QCM sur la grille HAS, texte mis en évidence.
+- **Simulateur en épreuve finale** : sur la page d'un parcours, le simulateur de consultation apparaît en fin de sommaire et reste verrouillé tant que tous les chapitres ne sont pas terminés (vérifié aussi côté serveur ; les administrateurs gardent un accès de test). Le patient du jour du tableau de bord suit la même règle. L'encart « Administration du parcours » disparaît de la page : la publication se fait depuis `/admin/regions`.
+- **Parcours plus vivants** : texte qui s'écrit dans les bulles, icônes d'émotion animées, personnages qui entrent en scène et se font face, sons (avec bouton pour les couper), scènes à choix où l'histoire dépend de la réponse. Points, série de jours d'étude et un badge par partie sur la page du parcours. « Patient du jour » sur le tableau de bord, le même pour tous dans la journée. Voir `docs/PARCOURS_ANIMES.md`.
+- **Lecteur de chapitre animé** : un chapitre marqué `anime` se lit pas à pas, une étape par écran, avec les personnages, une scène d'ouverture, les exercices placés juste après la notion qu'ils vérifient, les points clés et un écran de fin qui marque le chapitre terminé. Deux nouveaux exercices : « Que dites-vous au patient ? », où le patient réagit à la formulation choisie, et « Trouvez le niveau » sur la colonne. Les autres chapitres ne changent pas. Le sommaire d'un parcours devient une carte de progression. Voir `docs/PARCOURS_ANIMES.md`.
+- **Parcours lombaire, huit chapitres et des parties traitement** (`20261128_lombaire_17_*` et `_18_*`) : le parcours passe à 42 chapitres. « Ce que le médecin propose » (médicaments, infiltrations, chirurgie, et ce que chaque option change à la prise en charge), « Hanche et fesse » (grand trochanter, syndrome fessier profond, coxarthrose), « La fracture vertébrale ostéoporotique », et une partie « Situations particulières » : grossesse, enfant et adolescent, sujet âgé, sportif, travail. La radiculopathie, la douleur facettaire, la sacro-iliaque hors grossesse et trois diagnostics de voisinage reçoivent la partie « Ce qu'on fait » qui leur manquait.
+
+### Modifié
+
+- **Parcours lombaire, littérature à jour** : RESTORE (thérapie fonctionnelle cognitive), TARGET et STarT MSK (limites de la stratification), Bailey 2020 (sciatique qui dure), infiltrations épidurales (Cochrane 2020), MINT (radiofréquence), PACE (paracétamol). Chaque essai a été vérifié à la source.
+- **Nouvelle partie « Situations particulières »** dans `PART_ORDER` (`lib/region-modules.ts`), affichée après « Traiter ».
+
+### Corrigé
+
+- Parcours lombaire : traits d'union manquants (au-delà, c'est-à-dire, au-dessus, lui-même…) dans les sections et les exercices.
+- **Parcours lombaire, relecture complète** : le parcours a été relu chapitre par chapitre (`docs/AUDIT_PARCOURS_LOMBAIRE.md`) et onze points corrigés (`20261128_lombaire_16_corrections_audit.sql`). Trois contredisaient l'axe du parcours lui-même : « Trois catégories » annonçait encore l'ancienne organisation par tissu, le cas 1 concluait « probablement discogénique », et le syndrome de la charnière thoraco-lombaire était présenté comme établi alors que le même chapitre exige du psoas qu'il soit démontré. Il devient une hypothèse à tester par un traitement d'épreuve. Les six cas cliniques concluent désormais par la grille en quatre lignes qu'ils étaient censés intégrer. L'histoire naturelle annonçait un tiers de douleurs résiduelles à un an, quand la revue citée en rapporte 65 %. Une référence non identifiable du chapitre discogénique est remplacée par l'essai d'O'Keeffe (2022), et la phrase proposée au patient ne nomme plus le disque.
+
+### Documentation
+
+- **Parcours animés** (`docs/PARCOURS_ANIMES.md`) : méthode retenue pour animer les parcours avec les personnages, catalogue de scènes, règles des images, et idées refusées ou en attente.
+
+---
+
 ## [1.14.0] : 2026-11-20
 
 ### Ajouté

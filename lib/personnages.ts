@@ -1,0 +1,131 @@
+/**
+ * Les personnages des parcours animés et leurs expressions.
+ *
+ * Chaque expression est une image détourée servie depuis
+ * `public/personnages/<personnage>/<expression>.webp`. Une expression inconnue
+ * retombe sur l'expression par défaut du personnage : un contenu en base qui
+ * cite une expression pas encore dessinée s'affiche quand même.
+ *
+ * Les rôles sont fixes (voir docs/PARCOURS_ANIMES.md) : le guide porte la
+ * méthode, le patient le vécu, les personnages anatomiques les mécanismes.
+ */
+
+export type PersonnageId = 'osteo' | 'dupont' | 'scientifique' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
+
+type Fiche = {
+  nom: string
+  /** Libellé affiché au-dessus de la bulle. */
+  role: string
+  defaut: string
+  expressions: string[]
+}
+
+export const PERSONNAGES: Record<PersonnageId, Fiche> = {
+  osteo: { nom: 'Votre guide', role: 'Votre guide', defaut: 'sourire', expressions: ['sourire', 'debout', 'attention'] },
+  dupont: {
+    nom: 'M. Dupont',
+    role: 'M. Dupont',
+    defaut: 'neutre',
+    expressions: ['neutre', 'douleur', 'raconte', 'reflechit', 'soulage', 'inquiet'],
+  },
+  scientifique: {
+    nom: 'Le scientifique',
+    role: 'Le scientifique',
+    defaut: 'presente',
+    expressions: ['presente'],
+  },
+  disque: {
+    nom: 'Le disque',
+    role: 'Le disque',
+    defaut: 'neutre',
+    expressions: ['neutre', 'effraye', 'accuse', 'soulage', 'etirement'],
+  },
+  vertebre: {
+    nom: 'La vertèbre',
+    role: 'La vertèbre',
+    defaut: 'heureux',
+    expressions: ['heureux', 'stresse', 'perplexe', 'fier'],
+  },
+  colonne: { nom: 'La colonne', role: 'La colonne', defaut: 'neutre', expressions: ['neutre'] },
+  bassin: {
+    nom: 'Le bassin',
+    role: 'Le bassin',
+    defaut: 'fier',
+    expressions: ['fier', 'joie', 'panique', 'perplexe', 'zen'],
+  },
+}
+
+/**
+ * Anciens identifiants, encore acceptés pour ne pas casser un contenu déjà en
+ * base : « patient » désignait M. Dupont avant l'arrivée d'autres patients.
+ */
+const ALIAS: Record<string, PersonnageId> = { patient: 'dupont' }
+
+/** L'identifiant officiel d'un personnage, ou null s'il est inconnu. */
+export function canonique(id: string | null | undefined): PersonnageId | null {
+  if (!id) return null
+  if (id in PERSONNAGES) return id as PersonnageId
+  return ALIAS[id] ?? null
+}
+
+export function estPersonnage(id: string | null | undefined): boolean {
+  return canonique(id) !== null
+}
+
+export function imagePersonnage(id: string, expression?: string | null): string {
+  const cle = canonique(id) ?? 'osteo'
+  const fiche = PERSONNAGES[cle]
+  const e = expression && fiche.expressions.includes(expression) ? expression : fiche.defaut
+  return `/personnages/${cle}/${e}.webp`
+}
+
+/** Les animations ponctuelles qu'un personnage peut jouer avant de revenir au repos. */
+export type AnimationPersonnage = 'apparait' | 'saute' | 'tremble'
+
+/**
+ * Vers où regarde le personnage sur son image, vu de l'écran. Une image absente
+ * de la liste regarde de face. Le lecteur retourne l'image en miroir quand le
+ * personnage doit regarder de l'autre côté, pour que deux personnages en scène
+ * se fassent face. À renseigner pour chaque nouvelle image orientée.
+ */
+export const REGARDS: Record<string, 'gauche' | 'droite'> = {
+  'osteo/sourire': 'droite',
+  'osteo/debout': 'gauche',
+  'dupont/douleur': 'droite',
+  'dupont/inquiet': 'droite',
+  'scientifique/presente': 'gauche',
+}
+
+export function regardPersonnage(id: string, expression?: string | null): 'gauche' | 'droite' | 'face' {
+  const cle = canonique(id)
+  if (!cle) return 'face'
+  const fiche = PERSONNAGES[cle]
+  const e = expression && fiche.expressions.includes(expression) ? expression : fiche.defaut
+  return REGARDS[`${cle}/${e}`] || 'face'
+}
+
+/** Les petites icônes qui surgissent au-dessus d'un personnage. */
+export type Emotion = 'exclamation' | 'question' | 'sueur' | 'etoiles' | 'eclair' | 'aucune'
+
+/**
+ * L'émotion jouée par défaut avec une image. Les images tirées des premières
+ * planches portent déjà leurs signes dessinés (gouttes, points
+ * d'interrogation, étincelles) : elles ne figurent pas ici, pour éviter le
+ * doublon. Les nouvelles images sont générées sans ces signes, et le site les
+ * anime lui-même. Le contenu peut remplacer l'émotion (champ `emotion`), ou la
+ * retirer avec « aucune ».
+ */
+const EMOTIONS_PAR_DEFAUT: Record<string, Emotion> = {
+  'dupont/douleur': 'eclair',
+  'dupont/inquiet': 'sueur',
+  'dupont/reflechit': 'question',
+  'dupont/soulage': 'etoiles',
+}
+
+export function emotionPar(id: string, expression?: string | null): Emotion {
+  const cle = canonique(id)
+  if (!cle) return 'aucune'
+  const fiche = PERSONNAGES[cle]
+  const e = expression && fiche.expressions.includes(expression) ? expression : fiche.defaut
+  return EMOTIONS_PAR_DEFAUT[`${cle}/${e}`] || 'aucune'
+}

@@ -1,0 +1,556 @@
+# Parcours animés
+
+Comment transformer les parcours régionaux (`/regions`, voir
+`docs/PARCOURS_REGIONAUX.md`) en un module d’apprentissage vivant, avec un
+aspect « jeu vidéo », en s’appuyant sur les personnages cartoon créés pour la
+communication d’OsteoUpgrade et de MyOsteoflow.
+
+Ce document garde la façon de faire, les idées retenues et celles qui ne le
+sont pas (ou pas encore), pour ne pas rediscuter ce qui a déjà été tranché.
+
+Maquette de référence : page privée « Parcours lombaire animé »
+(https://claude.ai/artifact/NYTBeitvrvo1Dra184onWk). Elle montre la page de
+parcours, l’exercice sur la colonne, le simulateur, une scène d’ouverture et
+la fin de chapitre.
+
+## Reprise du travail : où on en est
+
+À lire en premier pour reprendre le chantier, dans une nouvelle session comme
+après un compactage. Mis à jour le 29 novembre 2026.
+
+### La ligne directrice
+
+1. **Le cours d’abord, l’animation ensuite.** Le parcours lombaire a été
+   audité et corrigé (`docs/AUDIT_PARCOURS_LOMBAIRE.md`) : 42 chapitres, à
+   jour de la littérature. Le texte est la valeur de la formation : on le met
+   en scène, on ne le dilue pas.
+2. **Objectif pédagogique** : un thérapeute manuel doit tout savoir de la
+   région, reconnaître chaque tableau et adapter son traitement.
+3. **On met en scène chapitre par chapitre**, dans l’ordre du parcours,
+   avec des images créées au fil de l’eau pour chaque chapitre.
+4. **Deux façons de montrer** : les personnages découpés pour tout ce qui
+   réagit (exercices, scènes à choix), les plans (scènes entières illustrées)
+   pour les moments forts. Si un personnage découpé rend mal sur un décor, on
+   passe à un plan par réplique.
+
+### Les préférences de l’équipe
+
+- Rédaction : règles de `CLAUDE.md` (pas de tiret cadratin ni demi-cadratin,
+  apostrophes et guillemets français).
+- Le parcours est en brouillon : les migrations de contenu s’appliquent
+  directement en base ; l’équipe relit sur le site (aperçu Vercel de la PR).
+- Toute affirmation scientifique ajoutée est vérifiée à la source avant
+  d’entrer en base.
+- **L’équipe génère les images elle-même** avec ChatGPT ; Claude écrit les
+  prompts, puis intègre et range les images.
+
+### La mise en évidence du texte
+
+Les sections longues gagnent à être balisées, sans changer un mot du texte.
+Quatre procédés, définis dans `app/globals.css` (`.region-html`) :
+
+| Balise | Usage | Rendu |
+|---|---|---|
+| `<mark>` | L’idée essentielle d’un paragraphe, une ou deux au plus | Surligneur jaune, qui se dessine à l’apparition |
+| `<span class="chiffre">` | Un chiffre clé | Violet, gras |
+| `<strong>` | Un terme ou un intitulé (« Premier fait ») | Gras, plus foncé |
+| `<span class="alerte">` | Un signe grave, dans les chapitres de tri | Rouge, gras |
+
+À poser à chaque chapitre mis en scène, par une migration qui vérifie que le
+texte lu, une fois les balises retirées, n’a pas changé (modèle :
+`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 6
+(pour les 2 et 3, dans la migration qui anime le chapitre).
+
+### Le circuit d’une image
+
+1. Claude écrit le prompt dans `Osteoupgrade PUB/Parcours animés/2-a-generer/`
+   sur le Mac de l’équipe (machine `air-de-kevin`, accessible quand le dossier
+   est partagé avec la session), avec la planche à joindre et le regard.
+2. L’équipe génère l’image et l’envoie dans la conversation.
+3. Claude la convertit en WebP (1600 px de large au plus pour un décor ou un
+   plan, rognée à son contenu pour un personnage) et la place dans
+   `public/decors/`, `public/plans/` ou `public/personnages/<personnage>/`.
+   Pour un personnage : ajouter l’expression dans `lib/personnages.ts`, et son
+   regard dans `REGARDS` s’il n’est pas de face.
+4. Commit et push sur la branche de la PR.
+5. Copie sur le Mac dans `4-livrees/<decors|plans|personnages>/`, en PNG,
+   récupérée depuis GitHub avec le compte de l’équipe
+   (`gh api -H "Accept: application/vnd.github.raw" repos/kevinthbrt/osteoupgrade/contents/<chemin>?ref=<branche>`).
+6. Suppression du prompt dans `2-a-generer`, qui ne garde que ce qui reste à
+   faire.
+
+### État d’avancement
+
+- **Fait** : lecteur pas à pas, personnages, décors, plans, scènes à choix,
+  « Que dites-vous au patient ? », « Trouvez le niveau », sons, progression
+  (points, série, badges), patient du jour. Chapitre pilote animé : « Les
+  fausses croyances ». Patient renommé M. Dupont (`dupont`).
+- **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture`,
+  `ch2-ouverture` à `ch6-ouverture`,
+  personnage `scientifique` (`presente`), attitudes `osteo/attention` et
+  `dupont/inquiet`.
+- **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
+  en chiffres » (`20261129_lombaire_22_chapitre1_anime.sql`) et « Trois
+  catégories, pas cinquante » (`20261129_lombaire_24_chapitre2_anime.sql` :
+  scène « Trois bacs », que_dire « On ne trouve rien ? », tri « Dans quel
+  bac ? », QCM « Où en est-il ? » sur la grille HAS) et « Décider avec des
+  probabilités » (`20261129_lombaire_26_chapitre3_anime.sql` : scène « Lasègue
+  positif » avec la scientifique, que_dire « Donc j’ai une hernie ? », tri
+  « Exclure ou confirmer ? » par rapports de vraisemblance ; calculateur et QCM
+  replacés dans le fil) et « Drapeaux rouges : ce qu’ils valent vraiment »
+  (`20261129_lombaire_29_chapitre4_anime.sql` : ouverture « Trente cases »
+  dans la salle d’attente, première histoire à choix du parcours « Réglé
+  depuis quatre ans » avec trois fins, vrai-faux « Drapeau ou pas ? »,
+  que_dire « Ce qui doit vous faire revenir », tri existant en clôture) et
+  « Le syndrome de la queue de cheval »
+  (`20261129_lombaire_31_chapitre5_anime.sql` : ouverture « Un sur cent
+  mille », que_dire « La bonne question » sur la formulation, histoire à
+  choix « Depuis hier » avec trois fins, vrai-faux existant en clôture),
+  appliquées le 29 novembre 2026 ; « Quand la douleur lombaire ne vient pas
+  du dos » (`20261130_lombaire_33_chapitre6_anime.sql` : ouverture « Rien ne
+  bouge », tri « Ça bouge ou pas ? », histoire à choix « Une masse qui bat »
+  avec trois fins, tri final « D’où vient la douleur ? » à cinq organes),
+  appliquée le 30 novembre 2026.
+- **Orthographe** : les traits d’union manquants (au-delà, c’est-à-dire,
+  lui-même…) sont corrigés dans tout le parcours
+  (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau
+  texte.
+- **Ensuite** : chapitre 7 « Reconnaître une lombalgie inflammatoire », puis
+  la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
+  écrire les prompts des images manquantes, intégrer, activer.
+- **Remplacement des premières découpes** : les 20 images de la première
+  maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées
+  et portent des signes dessinés. Leurs prompts sont dans
+  `2-a-generer/refaire/`, par priorité. À chaque arrivée : écraser le fichier
+  dans `public/personnages/`, noter le regard dans `REGARDS` s’il n’est pas de
+  face, et, l’image n’ayant plus de signe dessiné, lui donner une émotion par
+  défaut dans `EMOTIONS_PAR_DEFAUT` si elle en appelle une. Pour la colonne,
+  remesurer les positions des disques (`DISQUES_COLONNE` dans
+  `TrouverNiveau.tsx`). La guide (`sourire`, `debout`) est déjà remplacée.
+- **À ne pas oublier** : les DOI des anciennes références (audit, point A10) ;
+  les activités des chapitres qui n’en ont pas ; le cas final de chaque
+  partie ; relier les points des parcours à l’expérience du tableau de bord
+  (question posée à l’équipe, sans réponse pour l’instant).
+
+## L’objectif pédagogique
+
+Un thérapeute manuel qui termine un parcours doit **tout savoir** de la région :
+reconnaître chaque tableau clinique, savoir ce qui ne relève pas de lui et vers
+qui l’orienter, et **adapter son traitement** au tableau, au mécanisme de
+douleur, au profil et au risque du patient. Il ne pose pas de diagnostic
+médical, mais il raisonne comme s’il devait le faire.
+
+L’animation sert cet objectif. Elle ne remplace jamais le contenu : elle le
+rend plus facile à suivre, à retenir et à appliquer.
+
+## Ce qui est retenu
+
+### 1. Le texte reste, on le met en scène
+
+Le contenu théorique des chapitres (`region_chapter_sections`) est conservé.
+Il est sourcé et relu, c’est lui qui fait la valeur de la formation. On ne
+réécrit pas pour faire « fun » : on découpe, on illustre, on fait réagir.
+
+### 2. La structure d’un chapitre en six temps
+
+1. **Ouverture** : une scène de 20 à 30 secondes, un patient arrive avec un
+   problème concret. Elle donne envie de connaître la suite.
+2. **Notions** : les sections du chapitre, découpées en blocs courts. Chaque
+   bloc peut être « porté » par un personnage, mais c’est le texte qui explique.
+3. **Vérification immédiate** : une micro-question juste après la notion, et
+   non toutes les activités en bas du chapitre.
+4. **Au cabinet** : le patient revient, on applique la notion (quoi dire, quoi
+   faire, quoi éviter).
+5. **À retenir** : les points clés (`key_points`), en cartes à retourner.
+6. **Fin de chapitre** : score, animation de réussite, bouton « Chapitre
+   suivant ».
+
+Le dosage varie selon le chapitre. Un chapitre de triage ou d’examen garde
+plus de texte et de tableaux, avec les personnages surtout dans l’ouverture et
+les vérifications. Un chapitre sur les croyances ou l’éducation se prête à une
+mise en scène presque complète.
+
+### 3. Trois rôles fixes pour les personnages
+
+| Rôle | Personnage | Ce qu’il porte | À qui il parle |
+|---|---|---|---|
+| Guide | L’ostéopathe (polo OsteoUpgrade) | La méthode, les pièges, les conseils | À l’apprenant |
+| Patient | M. Dupont (gilet beige), puis d’autres patients | Le vécu, les croyances, la réaction aux mots du praticien | Au praticien |
+| Anatomie | Le disque, les vertèbres, le bassin | Les mécanismes, à la première personne | À l’apprenant |
+
+**Règle absolue : un personnage ne porte jamais seul une affirmation
+scientifique.** Il apporte l’émotion et le point de vue. La donnée est dans le
+texte, avec sa référence. Un personnage anatomique qui dit « moi, le disque, je
+change avec l’âge » doit être accompagné du chiffre et de la source.
+
+Corollaire : les personnages anatomiques ne doivent pas réintroduire ce que le
+parcours combat. Pas de vertèbre « déplacée » qu’on « remet en place », pas de
+disque « écrasé ». Quand une croyance fausse apparaît, c’est pour être
+démontée (la vertèbre vexée qui proteste « Déplacée, moi ? »).
+
+### 4. Des images fixes animées, avant toute vidéo
+
+Chaque expression d’un personnage est une image détourée. Le site l’anime
+lui-même en CSS : respiration au repos, rebond quand c’est juste, tremblement
+quand c’est faux, changement d’expression. C’est léger, instantané à charger,
+et la cohérence du personnage est parfaite puisque ce sont des images validées.
+
+Les animations respectent `prefers-reduced-motion` et n’animent que
+`transform` et `opacity`.
+
+### 5. L’aspect « jeu vidéo »
+
+- **Carte de progression** du parcours : les parties sont des étapes reliées
+  par une ligne qui se remplit, chaque partie a son personnage, l’étape en cours
+  pulse, les suivantes sont grisées.
+- **Réactions** des personnages à chaque réponse.
+- **Fin de chapitre** marquée : coche animée, score des activités, confettis,
+  personnages qui sautent de joie, chapitre suivant en un clic.
+- **Simulateur** de consultation où le patient change d’expression selon les
+  questions posées, avec un compteur de drapeaux rouges vérifiés.
+
+### 6. L’exercice « Que dites-vous au patient ? »
+
+Nouveau type d’activité, né du chapitre « Les fausses croyances ». Le patient
+pose une question ou montre son IRM, l’apprenant choisit parmi trois
+formulations, et le visage du patient réagit (effrayé, perplexe ou soulagé).
+La bonne réponse est la formulation de remplacement du chapitre, les mauvaises
+sont des phrases réellement entendues en cabinet. L’apprenant **voit** l’effet
+nocebo ou rassurant de ses mots, ce que le texte seul ne fait pas ressentir.
+
+### 7. Des scènes diversifiées
+
+On ne répète pas la même mise en scène d’un chapitre à l’autre. Chaque
+chapitre choisit ses scènes dans le catalogue ci-dessous, ou en crée une
+nouvelle qui rejoint alors le catalogue.
+
+### 8. Travail chapitre par chapitre
+
+Pour chaque chapitre, dans l’ordre :
+
+1. relire le contenu et appliquer les corrections de l’audit
+   (`docs/AUDIT_PARCOURS_LOMBAIRE.md`) ;
+2. choisir ensemble les scènes : une existante ou une nouvelle ;
+3. lister les images manquantes et fournir les prompts ;
+4. écrire la migration ;
+5. relire en brouillon avant publication.
+
+## Catalogue de scènes
+
+Statut : **existe** (codée dans la maquette), **proposée** (à valider au
+premier chapitre qui en a besoin).
+
+| Scène | Statut | Principe | Chapitres pressentis |
+|---|---|---|---|
+| Ouverture narrative | existe | Dialogue en quelques temps entre patient, guide et personnage anatomique, bouton « Suite » | Tous |
+| Le graphique qui s’anime | existe | Les barres d’une donnée clé se construisent sous les yeux, le personnage commente | Épidémiologie, imagerie |
+| Trouvez le niveau | existe | Clic sur un disque ou une vertèbre de la colonne, la vertèbre réagit | Radiculopathie, examen neurologique |
+| Simulateur à expressions | existe | Questions d’anamnèse, le patient répond et change d’expression | Anamnèse, triage, cas cliniques |
+| Fin de chapitre | existe | Coche, score, confettis, chapitre suivant | Tous |
+| Que dites-vous au patient ? | proposée | Trois formulations, le patient réagit à chacune | Fausses croyances, éducation, imagerie |
+| Le procès | proposée | Un tissu est « accusé » (disque, facette, psoas, sacro-iliaque), on examine les preuves une à une, verdict : coupable, non prouvé ou innocent | Discogénique, facettaire, voisinage, tests à abandonner |
+| La salle d’attente | proposée | Plusieurs patients attendent, on les trie : urgence, avis rapide, surveillance, je traite | Drapeaux rouges, réorienter |
+| La carte des territoires | proposée | Silhouette où l’on colorie le trajet de la douleur, le personnage indique la racine | Radiculopathie, voisinage |
+| Avant / après | proposée | Le même patient avec deux explications différentes, deux trajectoires à six mois | Fausses croyances, drapeaux jaunes |
+| Le curseur de probabilité | proposée | Une jauge qui glisse de la probabilité pré-test à post-test à chaque test ajouté | Décider avec des probabilités, clusters |
+| Cartes à retourner | proposée | Question au recto, réponse au verso | Tous (points clés) |
+
+## Les personnages
+
+### Disponibles (planches existantes)
+
+- **L’ostéopathe guide** : face, trois quarts, profil, buste bras croisés.
+- **M. Dupont**, patient : face, trois quarts, dos ; douleur (main sur les
+  lombaires), raconte, réfléchit, soulagé.
+- **Le disque** : face, trois quarts, profil ; effrayé, faussement accusé,
+  soulagé, heureux en étirement. Porte l’étiquette « L4-L5 ».
+- **La colonne L1-S1** : vertèbres à visage ; L3 heureux, stressé, perplexe,
+  fier.
+- **Le bassin** : face, trois quarts, dos ; fier, paniqué, zen, perplexe, joie.
+
+### Règles pour toute nouvelle image
+
+- une seule expression par image, jamais de planche ;
+- **fond transparent** (PNG) si l’outil le permet, sinon fond blanc uni sans
+  ombre au sol ;
+- carré 1024 × 1024, personnage entier, centré, avec de la marge ;
+- **aucun texte dans l’image** : ni étiquette de niveau, ni logo. Le site les
+  ajoute par-dessus, ce qui permet de réutiliser le disque à tous les étages ;
+- toujours générer à partir de la planche de référence du personnage, pour
+  éviter qu’il dérive d’une image à l’autre ;
+- **sans signes dessinés** (gouttes de sueur, points d’interrogation,
+  étincelles, traits de mouvement) : le site les ajoute lui-même, animés. Les
+  images tirées des premières planches en portent déjà, c’est pourquoi elles
+  n’ont pas d’émotion par défaut ;
+- **noter l’orientation du regard** (de face, vers la gauche ou vers la droite
+  de l’écran) et la reporter dans `REGARDS` (`lib/personnages.ts`) : c’est ce
+  qui permet à deux personnages en scène de se faire face ;
+- pour la bouche qui bouge, une deuxième image identique, bouche ouverte.
+
+### Prompt type
+
+À envoyer avec la planche du personnage en image de référence. Il est rédigé
+en anglais parce que les modèles d’image le suivent plus fidèlement.
+
+```
+Using the attached character sheet as the exact reference, create ONE image of this character: [POSE AND EXPRESSION].
+Keep the same 3D animated-film style, proportions, colors and outfit as the reference.
+Full body, centered, 3/4 front view, generous empty margin on all sides.
+Transparent background (PNG). If transparency is not possible: plain pure white background (#FFFFFF), no floor shadow.
+No text, no labels, no logo, no other characters. Soft studio lighting from the upper left. Square 1024x1024.
+```
+
+### Points à corriger sur les planches actuelles
+
+- le logo du polo de l’ostéopathe est un texte généré, légèrement déformé : à
+  remplacer par le vrai logo en retouche pour les gros plans ;
+- la coiffure de l’ostéopathe varie entre la vue de face et les autres : fixer
+  une version de référence ;
+- le disque doit exister **sans** l’étiquette « L4-L5 ».
+
+## Ce qui n’est pas retenu
+
+| Idée | Décision | Raison |
+|---|---|---|
+| Personnages animés par IA pour montrer des tests ou des techniques | **Refusée** | Les modèles vidéo ne connaissent pas l’anatomie : un geste généré serait approximatif ou faux, ce qui ruine la crédibilité d’une formation. Les gestes restent sur les vidéos Vimeo réelles. |
+| Personnage qui énonce seul une donnée scientifique | **Refusée** | Voir la règle des rôles : la donnée reste dans le texte, avec sa source. |
+| Réécrire le contenu pour le rendre plus léger | **Refusée** | Le texte est la valeur de la formation. On le découpe et on le met en scène, on ne le dilue pas. |
+
+## Ce qui est en attente
+
+| Idée | Statut | Condition pour la reprendre |
+|---|---|---|
+| Clips vidéo Kling (ouvertures, mini-histoires, célébrations) | En attente | Une fois les images fixes en place et le style validé sur quelques chapitres. Les planches servent de référence. |
+| 3D interactive (modèle `.glb`, `react-three-fiber`) | Plus tard | Après validation des personnages dans les cours. Le disque et les vertèbres, formes simples, seraient les premiers candidats (Meshy ou Tripo pour la conversion). |
+| Animations vectorielles Rive ou Lottie | Non prévu | Demande de redessiner les personnages en vectoriel, donc un motion designer. |
+| Bouche qui bouge pendant que le personnage parle | Proposée | Demande deux images par expression (bouche ouverte et fermée). |
+| Voix des répliques | Plus tard | Enregistrée ou synthétique, avec sous-titres. |
+| Silhouette cliquable sur l’index des parcours | Proposée | À reprendre quand un deuxième parcours régional existera. |
+| Couleur propre à chaque région | Proposée | Idem. |
+| Couvertures illustrées (`cover_image_url`, déjà en base mais non affiché) | Proposée | Facile, à faire avec l’index. |
+| Certificat de parcours | Proposée | `components/certificates/` existe déjà. |
+| Révisions espacées des points clés sur le tableau de bord | Proposée | Après la refonte des chapitres. |
+
+## Côté technique
+
+Le lecteur pas à pas est en place. Un chapitre l’utilise quand
+`region_chapters.anime` vaut vrai ; les autres s’affichent exactement comme
+avant.
+
+| Élément | Emplacement |
+|---|---|
+| Schéma | `supabase/migrations/20261128_region_mode_anime.sql` |
+| Registre des personnages et expressions | `lib/personnages.ts` |
+| Images | `public/personnages/<personnage>/<expression>.webp` |
+| Personnage, bulle, scène | `components/regions/anime/Personnage.tsx` |
+| Lecteur pas à pas | `components/regions/anime/LecteurAnime.tsx` |
+| Écran de fin | `components/regions/anime/FinChapitre.tsx` |
+| Scène dialoguée | `components/regions/anime/SceneDialogue.tsx` |
+| « Que dites-vous au patient ? » | `components/regions/anime/QueDire.tsx` |
+| « Trouvez le niveau » | `components/regions/anime/TrouverNiveau.tsx` |
+| Chapitre pilote | `supabase/migrations/20261128_lombaire_19_pilote_anime.sql` |
+
+### Le contenu en base
+
+- **Section** : `personnage`, `expression` et `replique`, tous facultatifs. Le
+  personnage s’affiche à côté du texte, avec sa bulle.
+- **Activité** : `after_section` vaut l’`order_index` de la section après
+  laquelle elle s’affiche. `-1` la place en ouverture, avant la première
+  section. `NULL` la laisse en fin de chapitre.
+- **Nouveaux formats d’activité** (`kind`) :
+
+| `kind` | Forme du `payload` | Noté |
+|---|---|---|
+| `scene` | `{repliques:[{personnage, expression, texte, emotion?, sortie?}]}`, ou une histoire à choix : `{debut, noeuds:{id:{repliques, choix?:[{label, vers}], fin?:{ton, titre, texte}}}}` | Non |
+| `que_dire` | `{personnage, expression, question, options:[{label, correct, expression, reaction, feedback}]}` | Oui, à la première réponse |
+| `trouver_niveau` | `{cibles:[{label, y, correct, feedback}]}`, `y` en % de la hauteur de l’image de la colonne | Oui, à la première réponse |
+
+Les positions des disques sur l’image de la colonne sont dans
+`DISQUES_COLONNE` (`TrouverNiveau.tsx`). Elles sont à reprendre si l’image
+change.
+
+### Le parcours d’un chapitre animé
+
+Intro (guide, objectifs), ouverture, puis chaque section suivie de ses
+activités, les activités restantes, les points clés, et l’écran de fin. La
+barre de progression distingue le cours (violet) des exercices (ambre). Les
+flèches du clavier font avancer. La position est retenue dans le navigateur,
+pour reprendre où l’on s’était arrêté. Arriver à l’écran de fin marque le
+chapitre comme terminé.
+
+Les ressources du chapitre (questionnaires, tests, techniques, sources)
+restent affichées sous le lecteur, comme avant.
+
+### L’Académie (page /regions)
+
+Les « Parcours régionaux » s’appellent désormais **l’Académie** (navigation,
+tableau de bord, administration ; icône chapeau de diplômé). La page
+`/regions` montre un patient vu de dos et un repère par région du corps
+(`ZONES` dans `lib/academie.ts`) : anneau de progression si la région a un
+parcours, repère verrouillé « Bientôt » sinon. Le panneau de droite détaille
+la région choisie (progression, heures, badges, bouton d’entrée). En dessous,
+les trophées : premiers pas, séries de 3, 7 et 30 jours (sur le record, pas
+seulement la série en cours), un trophée par partie de chaque parcours et un
+trophée « région maîtrisée ».
+
+L’illustration (M. Dupont de dos, fond transparent) est dans
+`public/academie/patient.webp`, déclarée dans `FIGURE` ; les positions des
+zones ont été mesurées sur elle. Si l’image change, remesurer `x` et `y`. La
+silhouette SVG de `CarteCorps.tsx` ne sert plus que si `FIGURE.image` est vide.
+
+### La page du parcours
+
+Commune à toutes les régions (`app/regions/[slug]/page.tsx`) :
+
+- en-tête sombre : une loupe sur la région du corps (`Loupe.tsx`, qui agrandit
+  l’illustration de l’Académie sur la zone du parcours), titre, durée,
+  anneau de progression, bouton « Reprendre » vers le prochain chapitre,
+  points et série ;
+- les badges du parcours, un par partie ;
+- « À propos du parcours » (introduction, objectifs, prérequis), replié dès
+  qu’un chapitre est terminé ;
+- une carte par partie, avec son personnage (`VISAGES_PARTIES`), sa
+  progression et son badge. Seule la partie en cours est dépliée. Les
+  chapitres sont numérotés sur tout le parcours : coche verte s’ils sont
+  faits, bouton violet « À suivre » pour le prochain ;
+- l’épreuve finale : le simulateur, verrouillé tant que tous les chapitres
+  ne sont pas terminés. L’API (`demarrer()` dans
+  `app/api/regions/simulateur/route.ts`) refuse aussi la consultation dans ce
+  cas ; les administrateurs en sont exemptés pour tester. La publication d’un
+  parcours se fait depuis `/admin/regions`.
+
+## Ce qui rend le lecteur vivant
+
+Décidé le 29 novembre 2026, tout est en place sauf mention contraire.
+
+- **Texte qui s’écrit** lettre par lettre dans les bulles ; un clic affiche
+  tout. Un lecteur d’écran reçoit la réplique entière.
+- **Icônes d’émotion** animées au-dessus des personnages : exclamation,
+  question, sueur, étoiles, éclair. Par défaut, celle de l’image
+  (`EMOTIONS_PAR_DEFAUT`) ; une réplique ou une option de « Que dites-vous au
+  patient ? » peut la remplacer par son champ `emotion`, ou la retirer avec
+  `"aucune"`.
+- **Entrées et sorties de scène** : un personnage n’apparaît qu’à sa première
+  réplique, en glissant depuis son côté ; `"sortie": true` sur une réplique le
+  fait quitter la scène après elle.
+- **Personnages qui se font face** : celui de gauche regarde à droite, celui de
+  droite à gauche. L’image est retournée en miroir si son regard, noté dans
+  `REGARDS`, part dans l’autre sens.
+- **Sons** synthétisés par le navigateur (`lib/sons.ts`) : clic, bonne et
+  mauvaise réponse, fin de scène à choix, fin de chapitre, badge. Un bouton au
+  dessus de la barre de progression les coupe ; le choix est retenu.
+- **Flèches du clavier** : elles font avancer les étapes et les répliques des
+  scènes, mais ne changent jamais d’étape pendant un exercice.
+- **Scènes à choix** : le format `scene` accepte un graphe de nœuds. Chaque
+  nœud joue ses répliques, puis propose des choix ou se termine par une fin
+  dont le ton (`bien`, `moyen`, `mal`) donne la couleur. Exemple : « Le conseil
+  du voisin » dans `20261129_lombaire_20_scene_a_choix.sql`.
+
+## Progression
+
+`lib/progression.ts`. Rien n’est stocké en double :
+
+- **Points** : 50 par chapitre terminé, 10 par exercice réussi du premier coup.
+- **Série** : jours consécutifs d’étude, à l’heure de Paris. Ouvrir un chapitre
+  animé ou recevoir un patient au simulateur compte comme un jour d’étude
+  (`region_study_days`, `20261129_region_jours_etude.sql`). La série tient
+  jusqu’à la fin d’une journée sans étude.
+- **Badges** : un par partie (`BADGES_PARTIES`), gagné quand tous ses chapitres
+  sont terminés, annoncé sur l’écran de fin du chapitre qui la termine.
+
+La page du parcours affiche points, série et badges. Le tableau de bord a son
+propre système d’expérience et de niveaux (`user_gamification_stats`) : les
+deux ne sont pas encore reliés.
+
+## Patient du jour
+
+Une carte sur le tableau de bord ouvre le simulateur avec `?jour=1`. Le serveur
+tire alors un cas qui dépend de la date (heure de Paris) et du parcours, pas de
+l’utilisateur : le même patient pour tous dans la journée, un autre le
+lendemain. Le patient suivant redevient aléatoire. La carte ne propose qu’un
+parcours que l’utilisateur a entièrement terminé.
+
+## Cas final de partie
+
+Pas de mécanisme à part : chaque partie se terminera par un chapitre animé
+« Cas final », construit avec les formats existants (scène à choix, « Que
+dites-vous au patient ? », « Trouvez le niveau », cas étape par étape), qui
+reprend ce que la partie a enseigné. Ils s’écrivent partie par partie, avec
+les images produites au fil de l’eau.
+
+## Le casting et le circuit des images
+
+Les planches de référence viennent de la Bible des vidéos OsteoUpgrade (dossier
+« Osteoupgrade PUB » sur le Mac de l’équipe). Les parcours ont leur propre
+dossier, pour ne pas toucher à celui des vidéos :
+`Osteoupgrade PUB/Parcours animés/`.
+
+| Dossier | Contenu |
+|---|---|
+| `1-references` | Copies renommées des planches : ostéopathes femme et homme, M. Dupont, scientifique, gourou, juge, gendarmes, disque, lombaires, bassin, décors cabinet et tribunal. |
+| `2-a-generer` | Un fichier texte par image à créer : planche à joindre, regard, prompt ChatGPT. Les planches de nouveaux patients sont dans `casting/`. |
+| `3-generees` | Les PNG produits, nommés `<personnage>-<expression>.png` ou `decor-<id>.png`. |
+| `CASTING.txt` | Les personnages existants et les patients prévus. |
+
+Une image livrée est rognée à son contenu, convertie en WebP et placée dans
+`public/personnages/<personnage>/<expression>.webp` ou
+`public/decors/<id>.webp`. Son expression est alors ajoutée à
+`lib/personnages.ts`, avec son regard dans `REGARDS`.
+
+### Les rôles du casting
+
+| Personnage | Identifiant | Rôle |
+|---|---|---|
+| Ostéopathe femme | `osteo` | La guide principale |
+| Ostéopathe homme | à créer : `confrere` | Second guide, ou le confrère en scène |
+| M. Dupont, 67 ans | `dupont` (ancien `patient`, encore accepté) | Le patient du simulateur et des chapitres |
+| Le scientifique | à créer : `scientifique` | Les chiffres et les études |
+| Le gourou | à créer : `gourou` | Les fausses croyances, pour les démonter |
+| Le juge, les gendarmes | à créer : `juge`, `gendarmes` | La scène « Le procès » |
+| Disque, vertèbres, colonne, bassin | `disque`, `vertebre`, `colonne`, `bassin` | Les mécanismes, à la première personne |
+
+Patients prévus, créés au fil des chapitres qui en ont besoin : Mme Martin
+(45 ans, secrétaire, drapeaux jaunes), Karim (38 ans, bâtiment, travail),
+Léa (26 ans, coureuse), Sophie (enceinte), Hugo (15 ans, gymnaste),
+Mme Lefèvre (78 ans, ostéoporose), M. Garnier (69 ans, ancien fumeur,
+sténose et anévrisme).
+
+### Les décors
+
+`lib/decors.ts` : `cabinet`, `salle-attente`, `tribunal`, puis `salle-sport`,
+`irm` et `bureau` si besoin. Une scène ou un « Que dites-vous au patient ? »
+désigne le sien par `"decor"` dans son payload ; un nœud de scène à choix peut
+en changer. Un décor est en paysage (16:9), sans personnage, avec un sol
+dégagé au premier plan. Tant que l’image n’est pas livrée, la scène garde son
+fond violet.
+
+### Les plans : des scènes entières illustrées
+
+`lib/plans.ts`, images dans `public/plans/<id>.webp`. Un plan est une seule
+image où décor et personnages sont déjà mis en scène : la lumière, les ombres
+et les gestes y sont cohérents, ce qu’aucun personnage découpé ne permet. Il
+ne réagit pas en revanche : pas d’expression qui change, pas d’icône
+d’émotion. On le réserve donc aux moments forts (ouverture de chapitre, geste
+au cabinet, scène finale), et l’on garde les personnages découpés pour tout ce
+qui réagit (exercices, scènes à choix).
+
+Dans une scène, `"plan"` sur le payload, un nœud ou une réplique affiche
+l’image à la place des personnages, jusqu’au plan suivant (`null` revient aux
+personnages découpés). `"cote"` sur la réplique (`gauche` ou `droite`) dit où
+se trouve celui qui parle : la bulle se pose de son côté. L’image zoome
+lentement ; sur mobile, la bulle passe sous l’image. Un plan est en paysage
+(16:9), de préférence avec le tiers haut dégagé pour les bulles. Quand les
+visages occupent le haut du plan, `"bulles": "dessous"` sur le payload
+place les bulles sous l’image sur tous les écrans, la pointe tournée vers
+celui qui parle.
+
+Si un personnage découpé posé sur un décor ne rend pas bien dans une scène, on
+la remplace par un plan par réplique.
+
+### Premier chapitre
+
+`20261129_lombaire_22_chapitre1_anime.sql` met en scène « La lombalgie en
+chiffres » : plan d’ouverture `ch1-ouverture` (bulles sous l’image), le
+scientifique pour les chiffres, « Combien de temps ? » sur le décor du
+cabinet, vrai-faux sur les trois faits. Appliquée le 29 novembre 2026.
+

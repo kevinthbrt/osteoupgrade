@@ -197,6 +197,36 @@ async function chargerSession(userId: string, sessionId: string) {
   return { session, cas: cas as Cas }
 }
 
+/**
+ * Le patient du jour : le même pour tous les utilisateurs d'un parcours, toute
+ * la journée (heure de Paris), puis un autre le lendemain. Le tirage dépend de
+ * la date et du parcours, pas de l'utilisateur : on peut en parler entre
+ * collègues.
+ */
+function patientDuJour<T extends { slug: string }>(cas: T[], module: string): T {
+  const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date())
+  const tries = [...cas].sort((a, b) => a.slug.localeCompare(b.slug))
+  let h = 0
+  for (const c of `${jour}:${module}`) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return tries[h % tries.length]
+}
+
+/** Nombre de chapitres du parcours que l'utilisateur n'a pas encore terminés. */
+async function chapitresRestants(userId: string, moduleId: string) {
+  const { data: chapitres } = await supabaseAdmin
+    .from('region_chapters')
+    .select('id')
+    .eq('module_id', moduleId)
+  const ids = (chapitres || []).map((c: any) => c.id)
+  if (!ids.length) return 0
+  const { data: faits } = await supabaseAdmin
+    .from('region_chapter_progress')
+    .select('chapter_id')
+    .eq('user_id', userId)
+    .in('chapter_id', ids)
+  return ids.length - new Set((faits || []).map((f: any) => f.chapter_id)).size
+}
+
 async function demarrer(userId: string, corps: any) {
   const slug = String(corps?.module || '')
 
@@ -224,6 +254,18 @@ async function demarrer(userId: string, corps: any) {
     return NextResponse.json({ error: 'Abonnement requis' }, { status: 403 })
   }
 
+  // Le simulateur est l'épreuve finale du parcours : il faut en avoir terminé
+  // tous les chapitres. Les administrateurs en sont exemptés pour tester.
+  if (!estAdmin) {
+    const restants = await chapitresRestants(userId, moduleRow.id)
+    if (restants > 0) {
+      return NextResponse.json(
+        { error: 'Parcours à terminer', code: 'parcours_incomplet', restants },
+        { status: 403 }
+      )
+    }
+  }
+
   const { data: cas } = await supabaseAdmin
     .from('region_simulation_cases')
     .select('id, slug, label, presentation, expected')
@@ -247,7 +289,8 @@ async function demarrer(userId: string, corps: any) {
   const vus = new Set((passees || []).map((s: any) => s.case_id))
   const jamaisVus = disponibles.filter((c: any) => !vus.has(c.id))
   const bassin = jamaisVus.length ? jamaisVus : disponibles
-  const tire = bassin[Math.floor(Math.random() * bassin.length)]
+  const duJour = Boolean(corps?.jour)
+  const tire = duJour ? patientDuJour(disponibles, moduleRow.slug) : bassin[Math.floor(Math.random() * bassin.length)]
 
   const { data: session, error } = await supabaseAdmin
     .from('region_simulation_sessions')
@@ -259,6 +302,7 @@ async function demarrer(userId: string, corps: any) {
 
   return NextResponse.json({
     sessionId: session.id,
+    duJour,
     presentation: tire.presentation,
     conclusions: await conclusionsDuParcours(moduleRow.id),
     restantes: MAX_QUESTIONS,

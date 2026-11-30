@@ -113,9 +113,9 @@ export default function AdminPage() {
       href: '/admin/stats',
     },
     {
-      title: 'Parcours régionaux',
+      title: 'Académie',
       description: 'Publication des parcours et démonstrations vidéo restant à tourner',
-      icon: Route,
+      icon: GraduationCap,
       iconColor: 'text-indigo-600',
       iconBg: 'bg-indigo-100',
       href: '/admin/regions',
