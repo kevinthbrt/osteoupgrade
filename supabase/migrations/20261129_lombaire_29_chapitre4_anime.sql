@@ -2,7 +2,7 @@
 -- vraiment » (slug drapeaux-rouges). Voir docs/PARCOURS_ANIMES.md.
 --
 -- Un personnage par section ; ouverture dans la salle d'attente (la guide et
--- sa liste de trente drapeaux, la scientifique) ; une histoire à choix
+-- sa liste de trente drapeaux, le scientifique) ; une histoire à choix
 -- « Réglé depuis quatre ans » (antécédent de cancer : traiter, avis ou
 -- urgences, trois fins) ; un vrai-faux « Drapeau ou pas ? » ; un « Que
 -- dites-vous ? » sur ce qui doit faire revenir le patient ; le tri existant

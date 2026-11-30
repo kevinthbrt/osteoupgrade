@@ -1,5 +1,5 @@
 -- Chapitre 5 : la scène d'ouverture « Un sur cent mille » passe sur le plan
--- illustré ch5-ouverture (la guide à gauche, la scientifique à droite). Les
+-- illustré ch5-ouverture (la guide à gauche, le scientifique à droite). Les
 -- visages occupent le haut de l'image : les bulles se placent dessous.
 -- Rejouable.
 

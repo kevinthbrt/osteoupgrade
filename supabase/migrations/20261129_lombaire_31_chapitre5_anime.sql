@@ -1,7 +1,7 @@
 -- Cinquième chapitre mis en scène : « Le syndrome de la queue de cheval »
 -- (slug queue-de-cheval). Voir docs/PARCOURS_ANIMES.md.
 --
--- Un personnage par section ; ouverture (la guide et la scientifique, sur la
+-- Un personnage par section ; ouverture (la guide et le scientifique, sur la
 -- rareté et l'enjeu) ; un « Que dites-vous ? » sur la façon de poser la
 -- question ; une histoire à choix « Depuis hier » (séance, médecin dans la
 -- semaine ou urgences le jour même) ; le vrai-faux existant ferme le chapitre.

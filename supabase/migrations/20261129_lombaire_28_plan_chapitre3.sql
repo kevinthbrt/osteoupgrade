@@ -1,5 +1,5 @@
 -- Chapitre 3 : la scène d'ouverture « Lasègue positif » passe sur le plan
--- illustré ch3-ouverture (la guide à gauche, la scientifique à droite). Les
+-- illustré ch3-ouverture (la guide à gauche, le scientifique à droite). Les
 -- visages occupent le haut de l'image : les bulles se placent dessous.
 -- Rejouable.
 

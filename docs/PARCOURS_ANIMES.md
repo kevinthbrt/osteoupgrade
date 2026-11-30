@@ -58,7 +58,7 @@ Quatre procédés, définis dans `app/globals.css` (`.region-html`) :
 
 À poser à chaque chapitre mis en scène, par une migration qui vérifie que le
 texte lu, une fois les balises retirées, n’a pas changé (modèle :
-`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 6
+`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 7
 (pour les 2 et 3, dans la migration qui anime le chapitre).
 
 ### Le circuit d’une image
@@ -95,7 +95,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   scène « Trois bacs », que_dire « On ne trouve rien ? », tri « Dans quel
   bac ? », QCM « Où en est-il ? » sur la grille HAS) et « Décider avec des
   probabilités » (`20261129_lombaire_26_chapitre3_anime.sql` : scène « Lasègue
-  positif » avec la scientifique, que_dire « Donc j’ai une hernie ? », tri
+  positif » avec le scientifique, que_dire « Donc j’ai une hernie ? », tri
   « Exclure ou confirmer ? » par rapports de vraisemblance ; calculateur et QCM
   replacés dans le fil) et « Drapeaux rouges : ce qu’ils valent vraiment »
   (`20261129_lombaire_29_chapitre4_anime.sql` : ouverture « Trente cases »
@@ -109,14 +109,28 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   appliquées le 29 novembre 2026 ; « Quand la douleur lombaire ne vient pas
   du dos » (`20261130_lombaire_33_chapitre6_anime.sql` : ouverture « Rien ne
   bouge », tri « Ça bouge ou pas ? », histoire à choix « Une masse qui bat »
-  avec trois fins, tri final « D’où vient la douleur ? » à cinq organes),
-  appliquée le 30 novembre 2026.
+  avec trois fins, tri final « D’où vient la douleur ? » à cinq organes) et
+  « Reconnaître une lombalgie inflammatoire »
+  (`20261130_lombaire_35_chapitre7_anime.sql` : ouverture « Quatre heures du
+  matin », tri « Mécanique ou inflammatoire ? », QCM ASAS existant, cas à
+  compter « Combien de critères ? », QCM « Le bon courrier »), appliquées le
+  30 novembre 2026.
+- **En attente d’image** : plan `ch7-ouverture` (prompt dans `2-a-generer`).
+  À son arrivée, remplacer dans la scène « Quatre heures du matin » le décor
+  `cabinet` par `"plan": "ch7-ouverture"`, avec `cote` à chaque réplique (la
+  guide à gauche, le scientifique à droite).
+- **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche à
+  générer (`2-a-generer/casting/planche-thomas.txt`). À la livraison :
+  découper ses expressions dans `public/personnages/thomas/`, l’ajouter à
+  `lib/personnages.ts`, puis lui confier au chapitre 7 les sections
+  « Mécanique contre inflammatoire » et « Fessalgie à bascule », et en faire
+  le patient d’un « Que dites-vous ? ».
 - **Orthographe** : les traits d’union manquants (au-delà, c’est-à-dire,
   lui-même…) sont corrigés dans tout le parcours
   (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau
   texte.
-- **Ensuite** : chapitre 7 « Reconnaître une lombalgie inflammatoire », puis
-  la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
+- **Ensuite** : chapitre 8 « L’anamnèse lombaire structurée », puis la suite
+  du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
   maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées
@@ -509,7 +523,8 @@ Une image livrée est rognée à son contenu, convertie en WebP et placée dans
 | Le juge, les gendarmes | à créer : `juge`, `gendarmes` | La scène « Le procès » |
 | Disque, vertèbres, colonne, bassin | `disque`, `vertebre`, `colonne`, `bassin` | Les mécanismes, à la première personne |
 
-Patients prévus, créés au fil des chapitres qui en ont besoin : Mme Martin
+Patients prévus, créés au fil des chapitres qui en ont besoin : Thomas
+(29 ans, développeur, lombalgie inflammatoire), Mme Martin
 (45 ans, secrétaire, drapeaux jaunes), Karim (38 ans, bâtiment, travail),
 Léa (26 ans, coureuse), Sophie (enceinte), Hugo (15 ans, gymnaste),
 Mme Lefèvre (78 ans, ostéoporose), M. Garnier (69 ans, ancien fumeur,

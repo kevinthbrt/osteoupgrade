@@ -1,5 +1,5 @@
 -- Chapitre 4 : la scène d'ouverture « Trente cases » passe sur le plan
--- illustré ch4-ouverture (la guide à gauche, la scientifique à droite). Les
+-- illustré ch4-ouverture (la guide à gauche, le scientifique à droite). Les
 -- visages occupent le haut de l'image : les bulles se placent dessous.
 -- Rejouable.
 
