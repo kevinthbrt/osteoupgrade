@@ -50,8 +50,9 @@ export default function CarteCorps({
             aria-label={`${zone.nom} : ${p ? `${pourcent} % terminé` : 'bientôt disponible'}`}
             aria-pressed={active}
             // Le bouton déborde le repère de 12 px de chaque côté : une cible
-            // de 64 px, plus facile à viser que le repère seul.
-            className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-full p-3 focus:outline-none"
+            // de 64 px, plus facile à viser que le repère seul. Le repère choisi
+            // (ou survolé) passe devant ses voisins, avec son étiquette.
+            className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-full p-3 hover:z-20 focus:outline-none ${active ? 'z-10' : ''}`}
             style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
           >
             <span className="relative block">
