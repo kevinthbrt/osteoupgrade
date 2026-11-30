@@ -135,7 +135,8 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   lui-même…) sont corrigés dans tout le parcours
   (`20261129_lombaire_27_traits_union.sql`). À surveiller dans tout nouveau
   texte.
-- **Ensuite** : chapitre 9, puis la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
+- **Ensuite** : chapitre 9 « Drapeaux jaunes et stratification du risque »,
+  puis la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
   maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées
