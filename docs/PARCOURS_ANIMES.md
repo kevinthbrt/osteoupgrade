@@ -86,7 +86,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (points, série, badges), patient du jour. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
 - **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture`,
-  `ch2-ouverture` à `ch8-ouverture`,
+  `ch2-ouverture` à `ch9-ouverture`,
   personnage `scientifique` (`presente`), attitudes `osteo/attention` et
   `dupont/inquiet`.
 - **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
@@ -123,10 +123,6 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   pencher », tri « Quel drapeau ? », QCM « Que disent les essais ? »,
   que_dire « Plus jamais se pencher ? », QCM « Ce que le repérage change »),
   appliquées le 30 novembre 2026.
-- **En attente d’image** : plan `ch9-ouverture` (prompt dans `2-a-generer`).
-  À son arrivée, remplacer dans la scène « Ne plus jamais se pencher » le
-  décor `cabinet` par `"plan": "ch9-ouverture"`, avec `cote` à chaque
-  réplique (M. Dupont à gauche, la guide à droite).
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
