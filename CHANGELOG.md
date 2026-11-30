@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitre 6 animé** (« Quand la douleur lombaire ne vient pas du dos ») : ouverture « Rien ne bouge », tri « Ça bouge ou pas ? » sur le comportement de la douleur, histoire à choix « Une masse qui bat » (anévrisme découvert à la palpation, trois fins), tri final des douleurs par organe, texte mis en évidence. Les exercices de tri savent maintenant colorer cinq catégories distinctes.
 - **Chapitre 5 animé** (« Le syndrome de la queue de cheval ») : ouverture « Un sur cent mille », « Que dites-vous ? » sur la façon de poser la question des signes urinaires et périnéaux, histoire à choix « Depuis hier » (séance, médecin dans la semaine ou urgences organisées le jour même), vrai-faux en clôture, texte mis en évidence.
 - **Chapitre 4 animé** (« Drapeaux rouges : ce qu'ils valent vraiment ») : ouverture « Trente cases » dans la salle d'attente, première histoire à choix du parcours (un antécédent de cancer « réglé » : traiter, demander un avis ou envoyer aux urgences, trois fins), vrai-faux « Drapeau ou pas ? », « Que dites-vous ? » sur les signes qui doivent faire revenir le patient, texte mis en évidence.
 - **Page d'un parcours refaite** (toutes les régions) : en-tête avec une loupe sur la région du corps, anneau de progression et bouton « Reprendre », vitrine des badges, une carte par partie (personnage, progression, badge, chapitres numérotés avec le prochain mis en avant ; seule la partie en cours est dépliée), épreuve finale en carte dédiée.
