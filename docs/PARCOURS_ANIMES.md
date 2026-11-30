@@ -86,7 +86,8 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (points, série, badges), patient du jour. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
 - **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture`,
-  `ch2-ouverture` à `ch7-ouverture`,
+  `ch2-ouverture` à `ch8-ouverture` (celui du chapitre 8 met en scène
+  Thomas),
   personnage `scientifique` (`presente`), attitudes `osteo/attention` et
   `dupont/inquiet`.
 - **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
@@ -119,10 +120,6 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   catégories, que_dire « Ça me réveille la nuit » avec Thomas, histoire à
   choix « Ce qu’il croit », QCM « En sortant de l’interrogatoire »),
   appliquées le 30 novembre 2026.
-- **En attente d’image** : plan `ch8-ouverture` (prompt dans `2-a-generer`).
-  À son arrivée, remplacer dans la scène « Ça descend dans la jambe » le
-  décor `cabinet` par `"plan": "ch8-ouverture"`, avec `cote` à chaque
-  réplique (M. Dupont à gauche, la guide à droite).
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
