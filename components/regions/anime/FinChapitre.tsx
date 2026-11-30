@@ -99,12 +99,13 @@ export default function FinChapitre({
 
   return (
     <div className="relative grid overflow-hidden rounded-2xl border border-slate-200 bg-white md:grid-cols-2">
-      <Scene className="flex min-h-[260px] items-end justify-center gap-2 rounded-none px-6 pb-6 pt-8">
-        <div className="w-44 sm:w-52">
-          <Personnage id="bassin" expression="joie" animation="saute" />
+      {/* La guide et M. Dupont, soulagé, célèbrent la fin du chapitre. */}
+      <Scene decor="cabinet" className="flex min-h-[260px] items-end justify-center gap-4 rounded-none px-6 pb-0 pt-8">
+        <div className="flex h-56 items-end sm:h-64">
+          <Personnage id="osteo" expression="sourire" vers="droite" animation="saute" className="max-h-full w-auto" />
         </div>
-        <div className="w-28 sm:w-32">
-          <Personnage id="disque" expression="soulage" animation="saute" declencheur="fin" />
+        <div className="flex h-52 items-end sm:h-60">
+          <Personnage id="dupont" expression="soulage" vers="gauche" animation="saute" declencheur="fin" className="max-h-full w-auto" />
         </div>
       </Scene>
 

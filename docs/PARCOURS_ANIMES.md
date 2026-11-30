@@ -147,7 +147,9 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   face, et, l’image n’ayant plus de signe dessiné, lui donner une émotion par
   défaut dans `EMOTIONS_PAR_DEFAUT` si elle en appelle une. Pour la colonne,
   remesurer les positions des disques (`DISQUES_COLONNE` dans
-  `TrouverNiveau.tsx`). La guide (`sourire`, `debout`) est déjà remplacée.
+  `TrouverNiveau.tsx`). Déjà remplacées : la guide (`sourire`, `debout`) et
+  M. Dupont (`neutre`, `douleur`, `raconte`, `reflechit`, `soulage`, en pied).
+  L’écran de fin de chapitre montre désormais la guide et M. Dupont soulagé.
 - **À ne pas oublier** : les DOI des anciennes références (audit, point A10) ;
   les activités des chapitres qui n’en ont pas ; le cas final de chaque
   partie ; relier les points des parcours à l’expérience du tableau de bord
