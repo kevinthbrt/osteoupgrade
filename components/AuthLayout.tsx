@@ -5,6 +5,7 @@ import AdminChangelogModal from '@/components/AdminChangelogModal'
 import SupportWidget from '@/components/SupportWidget'
 import BroadcastModal from '@/components/BroadcastModal'
 import PlanSimulationBanner from '@/components/PlanSimulationBanner'
+import { NeigeNoel } from '@/components/noel/Noel'
 
 export default function AuthLayout({
   children,
@@ -23,6 +24,7 @@ export default function AuthLayout({
       </main>
       <SupportWidget />
       <PlanSimulationBanner />
+      <NeigeNoel />
     </div>
   )
 }

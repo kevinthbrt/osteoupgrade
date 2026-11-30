@@ -5,6 +5,14 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.15.0] : 2026-12-01
+
+### Ajouté
+
+- **Thème de Noël** : neige, guirlande lumineuse sous le logo, bonnet sur le logo et bannière de fêtes en tête du tableau de bord (compte à rebours jusqu’à Noël, puis vœux de bonne année). S’allume seul du 1er décembre au 6 janvier, s’éteint seul ensuite. Le flocon en haut de la barre latérale masque ou réaffiche les décorations, choix mémorisé par navigateur ; la neige ne tombe pas si l’utilisateur a demandé à réduire les animations. Aperçu hors saison avec `?noel=1`. Illustrations facultatives dans `public/noel/` (`noel.webp`, `nouvel-an.webp`), remplacées par un sapin dessiné tant qu’elles manquent. (`lib/noel.ts`, `components/noel/Noel.tsx`)
+
+---
+
 ## [1.14.0] : 2026-11-20
 
 ### Ajouté
