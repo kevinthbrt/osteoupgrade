@@ -58,7 +58,7 @@ Quatre procédés, définis dans `app/globals.css` (`.region-html`) :
 
 À poser à chaque chapitre mis en scène, par une migration qui vérifie que le
 texte lu, une fois les balises retirées, n’a pas changé (modèle :
-`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 10
+`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 11
 (pour les 2 et 3, dans la migration qui anime le chapitre).
 
 ### Le circuit d’une image
@@ -126,7 +126,15 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (`20261202_lombaire_46_chapitre10_anime.sql` : entrée de Mme Martin,
   ouverture « Ça a quitté la cuisse » sur la centralisation, tri « Que fait
   la douleur ? », que_dire « Une vertèbre déplacée ? », QCM « Avant de
-  traiter » sur le signe comparable), appliquée le 2 décembre 2026.
+  traiter » sur le signe comparable) et « Examen neurologique et tests
+  neurodynamiques » (`20261202_lombaire_48_chapitre11_anime.sql` : entrée de
+  Mme Lefèvre, ouverture « Ça tire », tri « Quelle racine ? », vrai-faux
+  « Positif ou pas ? », histoire à choix « Le pied qui accroche », QCM « Ce
+  que vous notez »), appliquées le 2 décembre 2026.
+- **En attente d’image** : plan `ch11-ouverture` (prompt dans `2-a-generer`).
+  À son arrivée, remplacer dans la scène « Ça tire » le décor `cabinet` par
+  `"plan": "ch11-ouverture"`, avec `cote` à chaque réplique (Mme Lefèvre à
+  gauche, la guide à droite).
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
@@ -140,8 +148,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : chapitre 11 « Examen neurologique et tests neurodynamiques »,
-  puis la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
+- **Ensuite** : chapitre 12, puis la suite du parcours dans l’ordre. Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
   maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées
