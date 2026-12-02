@@ -94,13 +94,11 @@ clés invalide tous les abonnements (il faut réactiver sur chaque appareil).
 | Route | Quand (UTC) | Rôle |
 |---|---|---|
 | `/api/equipe/cron/quotidien` | 5 h 30 chaque jour | Fiches de sortie, tâches et dépenses récurrentes, échéances, point du matin, relances |
-| `/api/equipe/cron/rappels` | 15 h chaque jour | Publications de la fin de journée |
+| `/api/equipe/cron/rappels` | toutes les 15 minutes | Publications dont l'heure arrive dans les 20 minutes (un rappel par publication) |
 | `/api/equipe/cron/recap` | 6 h le lundi | Récap de la semaine (email + push), rappel des priorités |
 
-Les crons Vercel sont quotidiens. Pour des rappels de publication à l'heure
-près, appeler `/api/equipe/cron/rappels?fenetre=20` toutes les 15 minutes
-depuis Supabase (`pg_cron` + `pg_net`) avec l'en-tête
-`Authorization: Bearer <CRON_SECRET>`.
+La fréquence de 15 minutes suppose l'offre Pro de Vercel (l'offre gratuite
+limite les tâches planifiées à une par jour).
 
 ## Sous-domaine
 

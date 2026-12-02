@@ -3,7 +3,7 @@
  *
  *   quotidien (chaque matin) : fiches de sortie, tâches et dépenses
  *     récurrentes, échéances, puis la notification du matin pour chacun ;
- *   rappels (l'après-midi, et à la demande) : les publications dont l'heure
+ *   rappels (toutes les 15 minutes) : les publications dont l'heure
  *     arrive ;
  *   recap (le lundi) : la semaine écoulée, par email et en notification.
  */
@@ -166,7 +166,7 @@ export async function cronQuotidien() {
  * Publications dont l'heure est passée (ou arrive dans l'heure) et qui ne
  * sont pas encore publiées. Un rappel par publication.
  */
-export async function cronRappels(fenetreMinutes = 60) {
+export async function cronRappels(fenetreMinutes = 20) {
   const limite = new Date(Date.now() + fenetreMinutes * 60 * 1000).toISOString()
   const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
   const { data } = await supabaseAdmin

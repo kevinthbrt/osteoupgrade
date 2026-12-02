@@ -14,7 +14,7 @@
     },
     {
       "path": "/api/equipe/cron/rappels",
-      "schedule": "0 15 * * *"
+      "schedule": "*/15 * * * *"
     },
     {
       "path": "/api/equipe/cron/recap",
