@@ -8,6 +8,7 @@ import {
 import { CATEGORY_LABELS, INBOX_CATEGORIES, STATUS_LABELS, htmlToText } from '@/lib/inbox-render'
 import { planLabel, planOf } from '@/lib/entitlements'
 import Composer from './Composer'
+import ConversationEquipe from '@/components/equipe/ConversationEquipe'
 import {
   CATEGORY_STYLE, api, avatarColor, fullDate, initials, sinceLabel,
   type InboxCategory, type InboxSettings, type InboxStatus, type InboxTemplate, type ReceivedMessage, type SentReply, type ThreadDetail,
@@ -371,6 +372,11 @@ export default function ThreadView({
           )}
         </div>
         )}
+        <ConversationEquipe
+          threadId={thread.thread_id}
+          emailId={messages.length ? messages[messages.length - 1].id : undefined}
+          assignedTo={(thread as any).assigned_to ?? null}
+        />
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-3 bg-slate-50/60">

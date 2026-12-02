@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import ConversationEquipe from '@/components/equipe/ConversationEquipe'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import AuthLayout from '@/components/AuthLayout'
@@ -243,6 +244,9 @@ export default function AdminSupportPage() {
                       <span className="ml-2 text-gray-300">· licence : {selected.license_email}</span>
                     )}
                   </p>
+                  {/* Beaucoup de tickets sont des demandes de fonctionnalité :
+                      elles rejoignent la boîte à idées de l'espace équipe. */}
+                  <ConversationEquipe key={selected.id} ticketId={selected.id} />
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {/* Status buttons */}
