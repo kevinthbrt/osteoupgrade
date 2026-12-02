@@ -500,8 +500,11 @@ manquée), confettis et sons.
 Les patients simulés gardent leur prénom ; un personnage les incarne
 (`acteurDuPatient`) : M. Dupont pour les hommes de 50 ans et plus, Thomas
 pour les plus jeunes. Les patientes s’affichent avec leur initiale tant
-qu’elles n’ont pas d’actrice : planches de Mme Martin (45 ans) et de
-Mme Lefèvre (78 ans) à générer, puis à brancher dans `acteurDuPatient`.
+qu’elles n’ont pas d’actrice. Les planches de Mme Martin (45 ans, pour les
+moins de 50 ans) et de Mme Lefèvre (78 ans, pour les 50 ans et plus) sont
+livrées et gardées dans `docs/planches/` ; leurs attitudes se génèrent une à
+une (prompts dans `2-a-generer/martin/` et `2-a-generer/lefevre/`), puis se
+branchent dans `acteurDuPatient` et `lib/personnages.ts`.
 
 ## Patient du jour
 
