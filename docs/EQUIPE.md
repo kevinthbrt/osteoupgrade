@@ -51,18 +51,30 @@ s'effacent : c'est la navigation de l'espace qui s'affiche.
 
 ### Sources synchronisées (`lib/equipe-sorties.ts`)
 
-- `CHANGELOG.md` d'OsteoUpgrade : une fiche par puce « Ajouté ».
-- `data/osteoflow-changelog.json` : copie du journal de MyOsteoflow
-  (`src/data/changelog.ts` du dépôt Osteoflow). MyOsteoflow est une
-  application de bureau, son journal n'est pas lisible depuis ce serveur :
-  **recopier ce fichier à chaque version** (ou créer la fiche à la main).
-- Chapitres animés de l'Académie (`region_chapters.anime`) : une fiche par
-  chapitre, « à venir » tant que le parcours est en brouillon, datée le jour
-  où il est publié.
+Une fiche = quelque chose qu'on peut annoncer à un client. Les correctifs et
+le travail interne n'en font pas, sinon la liste se noie.
 
-Une fiche existante n'est jamais réécrite (`source_ref` unique). Potentiel :
-3 pour une nouveauté depuis septembre 2026, 2 avant, 1 pour une version de
-corrections.
+- **OsteoUpgrade, historique** : `data/sorties-osteoupgrade-historique.json`,
+  trié à la main (offre étudiant, facturation annuelle, parrainage…). Les
+  versions jusqu'à `jusqua` ne sont lues que là.
+- **OsteoUpgrade, versions suivantes** : `CHANGELOG.md`, **une fiche par
+  version**, avec les puces « Ajouté » qui ne parlent ni d'administration ni
+  de technique (`TECHNIQUE`). Une version sans rien de visible pour un client
+  ne crée pas de fiche. Les sections « Outils internes » sont ignorées.
+- **MyOsteoflow** : `data/osteoflow-changelog.json`, copie du journal
+  (`src/data/changelog.ts` du dépôt Osteoflow). Une fiche par version qui
+  contient au moins une nouveauté (`feature`) ; les versions de correctifs
+  ou d'améliorations sont ignorées. MyOsteoflow est une application de
+  bureau : **recopier ce fichier à chaque version** (ou créer la fiche à la
+  main).
+- **L'Académie** : une fiche par parcours et par chapitre animé, « à venir »
+  tant que le parcours est en brouillon, datée le jour de sa publication.
+
+Une fiche existante n'est jamais réécrite (`source_ref` unique). Une fiche
+importée qui ne répond plus à ces règles est **retirée** à la synchronisation
+suivante, sauf si quelqu'un y a travaillé (kit, statut, publication, média,
+tâche ou commentaire). Dans la liste, l'icône « œil barré » passe une fiche
+en « Pas à communiquer » d'un clic.
 
 ### Attribution des ventes
 

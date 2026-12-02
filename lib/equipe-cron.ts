@@ -83,8 +83,8 @@ export async function cronQuotidien() {
   const rapport: Record<string, any> = { jour }
 
   try {
-    const { creees, misesEnLigne } = await synchroniserSorties()
-    rapport.sorties = { creees: creees.length, misesEnLigne }
+    const { creees, retirees, misesEnLigne } = await synchroniserSorties()
+    rapport.sorties = { creees: creees.length, retirees, misesEnLigne }
     // Au-delà de quelques fiches, c'est une première importation : pas de
     // rafale de notifications.
     if (creees.length && creees.length <= 5) {

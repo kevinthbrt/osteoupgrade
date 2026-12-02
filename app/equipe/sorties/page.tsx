@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { Flame, Image as ImageIcon, Plus, RefreshCw, Search } from 'lucide-react'
+import { EyeOff, Flame, Image as ImageIcon, Plus, RefreshCw, Search } from 'lucide-react'
 import {
   aujourdhuiParis,
   COM_STATUT_LABELS,
@@ -108,11 +108,18 @@ function Sorties() {
     setSync('…')
     try {
       const d = await api('/api/equipe/sorties/sync', { method: 'POST' })
-      setSync(d.creees ? `${d.creees} fiche(s) importée(s)` : 'Tout est déjà là')
+      const morceaux = [d.creees ? `${d.creees} fiche(s) importée(s)` : null, d.retirees ? `${d.retirees} fiche(s) de correctifs ou de technique retirée(s)` : null].filter(Boolean)
+      setSync(morceaux.length ? morceaux.join(', ') : 'Tout est déjà là')
       charger()
     } catch (e: any) {
       setSync(e.message)
     }
+  }
+
+  /** Un clic pour sortir une fiche de la liste « à communiquer ». */
+  async function ignorer(id: string) {
+    setSorties((l) => l!.map((s) => (s.id === id ? { ...s, com_status: 'ignoree' } : s)))
+    await api(`/api/equipe/sorties/${id}`, { method: 'PATCH', body: { com_status: 'ignoree' } })
   }
 
   const visibles = useMemo(() => {
@@ -216,7 +223,8 @@ function Sorties() {
       ) : (
         <div className="rounded-2xl bg-white border border-slate-200 shadow-sm divide-y divide-slate-100">
           {visibles.map((s) => (
-            <Link key={s.id} href={`/equipe/sorties/${s.id}`} className="flex flex-col sm:flex-row sm:items-center gap-2 px-4 py-3 hover:bg-violet-50/40">
+            <div key={s.id} className="group flex items-stretch hover:bg-violet-50/40">
+            <Link href={`/equipe/sorties/${s.id}`} className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-2 px-4 py-3">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-slate-900 truncate">
                   {s.potentiel === 3 && <Flame className="inline h-3.5 w-3.5 text-orange-500 mr-1 -mt-0.5" />}
@@ -241,6 +249,18 @@ function Sorties() {
                 <Pastille classes={COM_STATUT_LABELS[s.com_status as ComStatut].classes}>{COM_STATUT_LABELS[s.com_status as ComStatut].label}</Pastille>
               </div>
             </Link>
+            {s.com_status === 'jamais' && (
+              <button
+                type="button"
+                onClick={() => ignorer(s.id)}
+                title="Pas à communiquer"
+                aria-label="Pas à communiquer"
+                className="px-3 text-slate-300 hover:text-slate-600 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+              >
+                <EyeOff className="h-4 w-4" />
+              </button>
+            )}
+            </div>
           ))}
         </div>
       )}

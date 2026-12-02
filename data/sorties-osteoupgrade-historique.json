@@ -1,0 +1,41 @@
+{
+  "_lisez_moi": "Historique d'OsteoUpgrade trié à la main pour les fiches de sortie : seules les nouveautés qu'un client voit et qu'on peut lui vendre. Les versions jusqu'à « jusqua » sont lues ici et jamais dans le CHANGELOG ; les suivantes sont importées automatiquement (lib/equipe-sorties.ts). L'Académie (parcours, simulateur, chapitres) a ses propres fiches, créées depuis la base.",
+  "jusqua": "1.16.0",
+  "sorties": [
+    {
+      "version": "1.15.0",
+      "date": "2026-12-01",
+      "title": "OsteoUpgrade se met à l'heure des fêtes",
+      "potentiel": 1,
+      "description": "Neige, guirlande lumineuse, bonnet sur le logo et compte à rebours jusqu'à Noël sur le tableau de bord, du 1er décembre au 6 janvier. Le flocon de la barre latérale masque les décorations d'un clic."
+    },
+    {
+      "version": "1.13.1",
+      "date": "2026-10-15",
+      "title": "Offre étudiant : -50 % la première année",
+      "potentiel": 3,
+      "description": "-50 % la première année sur les trois offres annuelles : Premium 249,99 €, MyOsteoflow ou OsteoUpgrade 149,99 €. La remise se débloque dès le dépôt d'un justificatif de scolarité dans « Mon abonnement »."
+    },
+    {
+      "version": "1.13.0",
+      "date": "2026-10-13",
+      "title": "Facturation annuelle : deux mois offerts",
+      "potentiel": 3,
+      "description": "Premium à 499,99 €/an au lieu de 599,88 €, MyOsteoflow et OsteoUpgrade à 299,99 €/an au lieu de 359,88 €. On passe du mensuel à l'annuel depuis « Mon abonnement »."
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-02-28",
+      "title": "Compte gratuit : E-Learning, Pratique et Outils en accès découverte",
+      "potentiel": 2,
+      "description": "Avec un compte gratuit, on parcourt l'E-Learning, la Pratique et les Outils ; le contenu complet se débloque avec l'abonnement. Une bonne porte d'entrée pour un prospect qui veut voir avant d'essayer."
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-02-28",
+      "title": "Parrainage, module Pratique et tests orthopédiques",
+      "potentiel": 2,
+      "description": "- Parrainage : une page dédiée, un code à partager et des gains pour chaque confrère abonné.\n- Module Pratique : les vidéos de techniques classées par région, lecteur intégré.\n- Tests orthopédiques : la bibliothèque de tests dans l'E-Learning."
+    }
+  ]
+}

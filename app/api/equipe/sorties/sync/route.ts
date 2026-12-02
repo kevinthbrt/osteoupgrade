@@ -10,8 +10,8 @@ export async function POST() {
   const { refus } = await exigerAdmin()
   if (refus) return refus
   try {
-    const { creees, misesEnLigne } = await synchroniserSorties()
-    return NextResponse.json({ creees: creees.length, misesEnLigne })
+    const { creees, retirees, misesEnLigne } = await synchroniserSorties()
+    return NextResponse.json({ creees: creees.length, retirees, misesEnLigne })
   } catch (err: any) {
     return erreur(err?.message || 'Synchronisation impossible', 500)
   }
