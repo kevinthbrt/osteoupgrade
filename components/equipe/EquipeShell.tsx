@@ -84,6 +84,18 @@ export default function EquipeShell({ children }: { children: ReactNode }) {
   const courante = rubriqueDe(pathname)
   const ongletCourant = courante.onglets?.find((o) => correspond(pathname, o.href))
 
+  // L'invitation à installer (Chrome, Edge, Android) n'arrive qu'une fois, au
+  // chargement : on la garde pour l'encart « Installer l'application ».
+  useEffect(() => {
+    const garder = (e: Event) => {
+      e.preventDefault()
+      ;(window as any).__inviteInstallation = e
+      window.dispatchEvent(new Event('equipe-invite-installation'))
+    }
+    window.addEventListener('beforeinstallprompt', garder)
+    return () => window.removeEventListener('beforeinstallprompt', garder)
+  }, [])
+
   useEffect(() => {
     enregistrerServiceWorker()
     etatPush().then((e) => setPushInactif(e === 'inactif' || e === 'ios-a-installer'))

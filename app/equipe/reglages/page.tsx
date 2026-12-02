@@ -5,6 +5,7 @@ import { BellOff, BellRing, Laptop, Moon, Smartphone, Sparkles } from 'lucide-re
 import { NOTIF_CATEGORIE_LABELS, NOTIF_CATEGORIES } from '@/lib/equipe'
 import { activerPush, desactiverPush, estInstallee, estIos, etatPush, type EtatPush } from '@/components/equipe/push-client'
 import { api, Bouton, Carte, champ, Chargement, EnTete } from '@/components/equipe/ui'
+import InstallerApp from '@/components/equipe/InstallerApp'
 
 function Notifications() {
   const [etat, setEtat] = useState<EtatPush | null>(null)
@@ -219,6 +220,7 @@ export default function Reglages() {
   return (
     <div className="space-y-6">
       
+      <InstallerApp />
       <Notifications />
       <GuideTon />
       <MonRole />

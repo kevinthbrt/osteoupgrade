@@ -8,6 +8,7 @@ import { CANAL_LABELS, formatEuros, libelleJour, prenomDe, PUBLICATION_STATUT_LA
 import { api, Avatar, Carte, Chargement, Pastille, Vide } from '@/components/equipe/ui'
 import Priorites from '@/components/equipe/Priorites'
 import Objectifs from '@/components/equipe/Objectifs'
+import InstallerApp from '@/components/equipe/InstallerApp'
 
 function Indicateur({ href, icone: Icone, valeur, libelle, detail, alerte }: { href: string; icone: any; valeur: string | number; libelle: string; detail?: string; alerte?: boolean }) {
   return (
@@ -53,6 +54,8 @@ export default function TableauDeBord() {
           {salut} {prenomDe(moi)}
         </h1>
       </div>
+
+      <InstallerApp compact />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Indicateur
