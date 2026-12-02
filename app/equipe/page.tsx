@@ -2,10 +2,12 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { AlertTriangle, ArrowRight, CalendarDays, Coins, Inbox, LifeBuoy, Lightbulb, ListChecks, Rocket, Target, UserSearch } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CalendarDays, Coins, Inbox, LifeBuoy, Lightbulb, ListChecks, Rocket, UserSearch } from 'lucide-react'
 import { URGENCE_STYLES } from '@/lib/customer-tracking'
 import { CANAL_LABELS, formatEuros, libelleJour, prenomDe, PUBLICATION_STATUT_LABELS, type Canal, type PublicationStatut } from '@/lib/equipe'
 import { api, Avatar, Carte, Chargement, Pastille, Vide } from '@/components/equipe/ui'
+import Priorites from '@/components/equipe/Priorites'
+import Objectifs from '@/components/equipe/Objectifs'
 
 function Indicateur({ href, icone: Icone, valeur, libelle, detail, alerte }: { href: string; icone: any; valeur: string | number; libelle: string; detail?: string; alerte?: boolean }) {
   return (
@@ -65,70 +67,12 @@ export default function TableauDeBord() {
         <Indicateur href="/equipe/compta" icone={Coins} valeur={d.ventesMois == null ? '…' : formatEuros(d.ventesMois)} libelle="encaissés ce mois-ci" />
       </div>
 
+      {/* La semaine et le mois se pilotent d'ici : on les voit chaque jour. */}
       <div className="grid lg:grid-cols-3 gap-4">
-        {/* Priorités de la semaine */}
-        <Carte
-          className="lg:col-span-2"
-          titre={<span className="inline-flex items-center gap-2"><Target className="h-4 w-4 text-violet-600" /> Les priorités de la semaine</span>}
-          action={<Link href="/equipe/taches#priorites" className="text-xs text-violet-600 hover:underline">Modifier</Link>}
-        >
-          <div className="grid sm:grid-cols-2 gap-4">
-            {d.membres.map((m: any) => {
-              const prio = d.priorites.filter((p: any) => p.profile_id === m.id)
-              return (
-                <div key={m.id}>
-                  <p className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-2">
-                    <Avatar membres={d.membres} id={m.id} /> {prenomDe(m)}
-                    {prio.length > 0 && <span className="text-xs font-normal text-slate-400">{prio.filter((p: any) => p.done).length}/{prio.length}</span>}
-                  </p>
-                  {prio.length === 0 ? (
-                    <p className="text-xs text-slate-400">Pas encore posées cette semaine.</p>
-                  ) : (
-                    <ul className="space-y-1.5">
-                      {prio.map((p: any) => (
-                        <li key={p.id} className={`text-sm flex gap-2 ${p.done ? 'text-slate-400 line-through' : 'text-slate-700'}`}>
-                          <span>{p.done ? '✅' : '⬜'}</span>
-                          <span className="min-w-0">
-                            {p.title}
-                            {p.blocage && <span className="block text-xs text-amber-700 no-underline">Bloqué : {p.blocage}</span>}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </Carte>
-
-        {/* Objectifs */}
-        <Carte titre="Objectifs du mois" action={<Link href="/equipe/roles" className="text-xs text-violet-600 hover:underline">Voir</Link>}>
-          {d.objectifs.length === 0 ? (
-            <Vide>
-              Aucun objectif fixé. <Link href="/equipe/roles" className="text-violet-600 underline">En poser</Link>
-            </Vide>
-          ) : (
-            <div className="space-y-3">
-              {d.objectifs.map((o: any) => {
-                const pct = o.valeur == null || !o.target ? 0 : Math.min(100, Math.round((o.valeur / o.target) * 100))
-                return (
-                  <div key={o.id}>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-slate-700">{o.label}</span>
-                      <span className="font-semibold text-slate-900">
-                        {o.valeur ?? '?'} / {o.target}
-                      </span>
-                    </div>
-                    <div className="mt-1 h-2 rounded-full bg-slate-100 overflow-hidden">
-                      <div className={`h-full rounded-full ${pct >= 100 ? 'bg-emerald-500' : 'bg-violet-500'}`} style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </Carte>
+        <div className="lg:col-span-2">
+          <Priorites membres={d.membres} moi={d.moi} />
+        </div>
+        <Objectifs />
       </div>
 
       <div className="grid lg:grid-cols-3 gap-4">
@@ -237,11 +181,11 @@ export default function TableauDeBord() {
         <Carte titre="Communication">
           <div className="space-y-2 text-sm">
             <Link href="/equipe/sorties?filtre=jamais" className="flex items-center justify-between rounded-xl bg-rose-50 px-3 py-2 text-rose-800 hover:bg-rose-100">
-              <span className="inline-flex items-center gap-2"><Rocket className="h-4 w-4" /> Dette de com (fort potentiel)</span>
+              <span className="inline-flex items-center gap-2"><Rocket className="h-4 w-4" /> À annoncer (fort potentiel)</span>
               <span className="font-bold">{d.detteCom}</span>
             </Link>
             <Link href="/equipe/sorties" className="flex items-center justify-between rounded-xl bg-amber-50 px-3 py-2 text-amber-800 hover:bg-amber-100">
-              <span className="inline-flex items-center gap-2"><ListChecks className="h-4 w-4" /> Kits com à remplir</span>
+              <span className="inline-flex items-center gap-2"><ListChecks className="h-4 w-4" />Kits com à remplir</span>
               <span className="font-bold">{d.kitsAFaire.length}</span>
             </Link>
             <Link href="/equipe/idees" className="flex items-center justify-between rounded-xl bg-violet-50 px-3 py-2 text-violet-800 hover:bg-violet-100">

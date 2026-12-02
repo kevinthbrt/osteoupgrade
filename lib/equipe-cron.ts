@@ -254,7 +254,7 @@ ${parPersonne}
   const { data: dejaPosees } = await supabaseAdmin.from('equipe_priorites').select('profile_id').eq('week_start', fin)
   const sans = membres.filter((m) => !(dejaPosees || []).some((p: any) => p.profile_id === m.id)).map((m) => m.id)
   if (sans.length) {
-    await envoyerPush('tache', { title: 'Vos trois priorités de la semaine', body: 'Deux minutes pour les poser avant le point du lundi.', url: '/equipe/taches#priorites', tag: 'priorites' }, { a: sans })
+    await envoyerPush('tache', { title: 'Vos trois priorités de la semaine', body: 'Deux minutes pour les poser avant le point du lundi.', url: '/equipe#priorites', tag: 'priorites' }, { a: sans })
   }
   return { envoyes, semaine: debut, mois: ajouterMois(mois, 0) }
 }

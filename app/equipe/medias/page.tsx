@@ -124,7 +124,7 @@ function Medias() {
 
   return (
     <div className="space-y-6">
-      <EnTete titre="Médiathèque" sousTitre="Vidéos animées, facecams, visuels : tout au même endroit, rattaché aux fiches et aux publications." />
+      
 
       <MediaUploader onAjout={(m) => setMedias((l) => [m, ...(l || [])])} />
 

@@ -243,9 +243,7 @@ function Idees() {
   return (
     <div className="space-y-6">
       <EnTete
-        titre="Boîte à idées"
-        sousTitre="Pour MyOsteoflow et OsteoUpgrade. Les plus demandées par les clients et les plus votées remontent."
-        actions={
+                actions={
           <Bouton onClick={() => setOuverte({ product: 'osteoupgrade', priority: 'moyenne', status: 'nouvelle' })}>
             <Plus className="h-4 w-4" /> Nouvelle idée
           </Bouton>

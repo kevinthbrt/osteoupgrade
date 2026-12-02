@@ -12,15 +12,24 @@ Gérald, et on mesure ce qui fait vendre.** Il cadre aussi les rôles (page
 « Rôles et objectifs ») et rend l'avancée de chacun visible sans flicage :
 trois priorités par semaine, cochées le vendredi, jamais d'heures.
 
-## Modules
+## Organisation
 
-| Module | Où | Ce qu'il fait |
+Six rubriques, pas plus (`components/equipe/EquipeShell.tsx`). Une rubrique
+regroupe ses écrans en onglets, affichés automatiquement en tête de page.
+
+| Rubrique | Onglets | Ce qu'on y fait |
 |---|---|---|
-| Tableau de bord | `/equipe` | Emails à traiter, relances du jour, tickets, tâches, publications, priorités, objectifs, ventes du mois |
-| Boîte mail | `/equipe/emails` | La page de `/admin/emails`, dans le cadre de l'espace. Ajout : « Qui répond » (attribution), notes internes, « En faire une idée » |
-| Suivi client, support | `/equipe/clients`, `/equipe/support` | Les pages de `/admin/clients` et `/admin/support`, dans le cadre de l'espace. Ajout sur les tickets : « En faire une idée » |
+| **Accueil** | | Le point du jour (emails, relances, tickets, tâches, publications, ventes), **les 3 priorités de la semaine** et **les objectifs du mois**, modifiables sur place |
+| **Clients** | Mails · Suivi client · Support | Boîte mail (« Qui répond », notes internes, « En faire une idée »), relances, tickets |
+| **Tâches** | Tâches du mois · Idées | Qui fait quoi ce mois-ci ; boîte à idées (votes, demandes clients, transformation en tâche) |
+| **Communication** | Calendrier · À annoncer · Médias | Publications par réseau ; contenus sortis à transformer en publications (kit com, plan, brouillons IA, résultats) ; visuels et vidéos |
+| **Comptes** | | Stripe par produit, frais, remboursements, MRR, dépenses, export CSV |
+| **Réglages** | Notifications et IA · Qui fait quoi | Notifications par appareil, guide de ton ; fiche des rôles et rituels |
 
-Ces trois pages ne sont pas dupliquées : `app/equipe/{emails,clients,support}`
+Sur téléphone, la barre du bas donne Accueil, Clients, Tâches et Com ;
+« Plus » ouvre les autres rubriques.
+
+Les pages Mails, Suivi client et Support ne sont pas dupliquées : `app/equipe/{emails,clients,support}`
 réexporte la page d'administration. Dans l'espace équipe, `AuthLayout` et
 `AdminBackButton` lisent le contexte `components/equipe/cadre.tsx` et
 s'effacent : c'est la navigation de l'espace qui s'affiche.

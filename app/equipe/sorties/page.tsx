@@ -33,7 +33,7 @@ function NouvelleFiche({ membres, moi, onFermer }: { membres: any[]; moi: string
     }
   }
   return (
-    <Modale ouverte onFermer={onFermer} titre="Nouvelle fiche de sortie">
+    <Modale ouverte onFermer={onFermer} titre="Un contenu à annoncer">
       <div className="space-y-3">
         <p className="text-xs text-slate-500">Une vidéo, une nouveauté de MyOsteoflow, une offre : tout ce qui mérite d’être connu des clients et des prospects.</p>
         <input value={f.title || ''} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Ce qui sort" className={champ} autoFocus />
@@ -133,12 +133,10 @@ function Sorties() {
   return (
     <div className="space-y-6">
       <EnTete
-        titre="Fiches de sortie"
-        sousTitre="Chaque contenu livré devient du travail de communication. Rien ne sort sans être vendu."
-        actions={
+                actions={
           <>
             <Bouton onClick={() => setNouvelle(true)}>
-              <Plus className="h-4 w-4" /> Nouvelle fiche
+              <Plus className="h-4 w-4" /> Annoncer un contenu
             </Bouton>
           </>
         }

@@ -66,7 +66,14 @@ export function Pastille({ classes, children }: { classes: string; children: Rea
   return <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap ${classes}`}>{children}</span>
 }
 
-export function EnTete({ titre, sousTitre, actions }: { titre: string; sousTitre?: string; actions?: ReactNode }) {
+/**
+ * En-tête de page. Sans `titre` (écrans à onglets, dont l'onglet dit déjà
+ * où l'on est), seules les actions s'affichent, alignées à droite.
+ */
+export function EnTete({ titre, sousTitre, actions }: { titre?: string; sousTitre?: string; actions?: ReactNode }) {
+  if (!titre) {
+    return actions ? <div className="flex flex-wrap items-center justify-end gap-2 mb-4 -mt-2">{actions}</div> : null
+  }
   return (
     <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
       <div className="min-w-0">
