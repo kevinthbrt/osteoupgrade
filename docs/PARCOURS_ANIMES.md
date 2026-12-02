@@ -86,7 +86,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (points, série, badges), patient du jour. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
 - **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture`,
-  `ch2-ouverture` à `ch11-ouverture`,
+  `ch2-ouverture` à `ch12-ouverture`,
   personnage `scientifique` (`presente`), attitudes `osteo/attention` et
   `dupont/inquiet`.
 - **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
@@ -135,7 +135,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   mal ? », scène « Le DN4 de M. Dupont » et QCM « Combien sur dix ? »,
   que_dire « C’est dans ma tête ? » avec Mme Lefèvre, histoire à choix
   « L’étiquette » avec Mme Martin, tri existant en clôture), appliquées le
-  2 décembre 2026. Le plan `ch12-ouverture` est en attente d’image.
+  2 décembre 2026.
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
