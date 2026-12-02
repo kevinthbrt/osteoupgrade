@@ -58,12 +58,16 @@ export async function middleware(req: NextRequest) {
   } = await supabase.auth.getSession()
 
   // Protected routes
-  const protectedRoutes = ['/dashboard', '/settings', '/admin', '/trees', '/tests', '/equipe']
-  const isProtectedRoute = protectedRoutes.some(route => pathname.startsWith(route))
+  // `/equipe` exactement ou `/equipe/…` : un simple startsWith('/equipe')
+  // attraperait aussi le service worker (/equipe-sw.js) et le manifeste et
+  // les icônes (/equipe-app/…), que le téléphone charge sans session.
+  const espaceEquipe = pathname === '/equipe' || pathname.startsWith('/equipe/')
+  const protectedRoutes = ['/dashboard', '/settings', '/admin', '/trees', '/tests']
+  const isProtectedRoute = espaceEquipe || protectedRoutes.some(route => pathname.startsWith(route))
 
   if (isProtectedRoute && !session) {
     // Espace équipe : retour à la connexion, puis à la page demandée.
-    if (pathname.startsWith('/equipe') || hoteEquipe) {
+    if (espaceEquipe || hoteEquipe) {
       const url = new URL('/auth', req.url)
       url.searchParams.set('next', pathname + req.nextUrl.search)
       return NextResponse.redirect(url)
@@ -79,7 +83,7 @@ export async function middleware(req: NextRequest) {
   }
 
   // Admin routes protection
-  if (pathname.startsWith('/admin') || pathname.startsWith('/equipe')) {
+  if (pathname.startsWith('/admin') || espaceEquipe) {
     if (!session) {
       return NextResponse.redirect(new URL('/', req.url))
     }
