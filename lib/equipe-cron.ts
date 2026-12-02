@@ -1,8 +1,7 @@
 /**
  * Tâches planifiées de l'espace équipe.
  *
- *   quotidien (chaque matin) : fiches de sortie, tâches et dépenses
- *     récurrentes, échéances, puis la notification du matin pour chacun ;
+ *   quotidien (chaque matin) : tâches et dépenses récurrentes, échéances, puis la notification du matin pour chacun ;
  *   rappels (toutes les 15 minutes) : les publications dont l'heure
  *     arrive ;
  *   recap (le lundi) : la semaine écoulée, par email et en notification.
@@ -12,7 +11,6 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import { sendTransactionalEmail } from '@/lib/mailing'
 import { emailCallout, emailShell, escapeHtml } from '@/lib/customer-tracking'
 import { envoyerPush, membresEquipe } from '@/lib/equipe-server'
-import { synchroniserSorties } from '@/lib/equipe-sorties'
 import { relancesDuJour, tableauDeBord } from '@/lib/equipe-tableau'
 import { ventesDuMois } from '@/lib/equipe-compta'
 import {
@@ -82,25 +80,6 @@ export async function cronQuotidien() {
   const mois = debutMois(jour)
   const rapport: Record<string, any> = { jour }
 
-  try {
-    const { creees, misesEnLigne } = await synchroniserSorties()
-    rapport.sorties = { creees: creees.length, misesEnLigne }
-    // Au-delà de quelques fiches, c'est une première importation : pas de
-    // rafale de notifications.
-    if (creees.length && creees.length <= 5) {
-      for (const s of creees) {
-        await envoyerPush('publication', {
-          title: `Nouvelle sortie à faire connaître`,
-          body: s.title,
-          url: `/equipe/sorties/${s.id}`,
-          tag: `sortie-${s.id}`,
-        })
-      }
-    }
-  } catch (err: any) {
-    rapport.sorties = { erreur: err?.message }
-  }
-
   await recurrences(mois)
 
   // Échéances : aujourd'hui ou dépassées, une seule notification par tâche.
@@ -152,7 +131,7 @@ export async function cronQuotidien() {
       {
         title: `${relances.length} client${relances.length > 1 ? 's' : ''} à relancer`,
         body: `${urgentes ? `${urgentes} urgent${urgentes > 1 ? 's' : ''}. ` : ''}${relances.slice(0, 3).map((r) => `${r.nom} (${r.label.toLowerCase()})`).join(', ')}`,
-        url: '/admin/clients',
+        url: '/equipe/clients',
         tag: 'relances',
       },
       { urgent: true }
@@ -275,7 +254,7 @@ ${parPersonne}
   const { data: dejaPosees } = await supabaseAdmin.from('equipe_priorites').select('profile_id').eq('week_start', fin)
   const sans = membres.filter((m) => !(dejaPosees || []).some((p: any) => p.profile_id === m.id)).map((m) => m.id)
   if (sans.length) {
-    await envoyerPush('tache', { title: 'Vos trois priorités de la semaine', body: 'Deux minutes pour les poser avant le point du lundi.', url: '/equipe/taches#priorites', tag: 'priorites' }, { a: sans })
+    await envoyerPush('tache', { title: 'Vos trois priorités de la semaine', body: 'Deux minutes pour les poser avant le point du lundi.', url: '/equipe#priorites', tag: 'priorites' }, { a: sans })
   }
   return { envoyes, semaine: debut, mois: ajouterMois(mois, 0) }
 }

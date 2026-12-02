@@ -216,7 +216,7 @@ export default function FicheSortie({ params }: { params: { id: string } }) {
   return (
     <div className="space-y-6">
       <Link href="/equipe/sorties" className="text-sm text-slate-500 hover:text-violet-700 inline-flex items-center gap-1">
-        <ArrowLeft className="h-4 w-4" /> Fiches de sortie
+        <ArrowLeft className="h-4 w-4" /> À annoncer
       </Link>
 
       <div>

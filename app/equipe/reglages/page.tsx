@@ -218,7 +218,7 @@ function MonRole() {
 export default function Reglages() {
   return (
     <div className="space-y-6">
-      <EnTete titre="Réglages" sousTitre="Notifications de cet appareil, guide de ton de l’IA." />
+      
       <Notifications />
       <GuideTon />
       <MonRole />

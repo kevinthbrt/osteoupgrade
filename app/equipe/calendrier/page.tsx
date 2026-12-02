@@ -107,9 +107,7 @@ function Calendrier() {
   return (
     <div className="space-y-6">
       <EnTete
-        titre="Calendrier éditorial"
-        sousTitre="Instagram, TikTok, LinkedIn, newsletter. À l’heure prévue, une notification arrive avec le texte et les médias prêts à copier."
-        actions={
+                actions={
           <Bouton onClick={() => nouvelle()}>
             <Plus className="h-4 w-4" /> Nouvelle publication
           </Bouton>

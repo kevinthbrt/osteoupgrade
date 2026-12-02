@@ -5,7 +5,7 @@ import { cronQuotidien } from '@/lib/equipe-cron'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 120
 
-/** Chaque matin : fiches de sortie, récurrences, échéances, point du matin. */
+/** Chaque matin : récurrences, échéances, point du matin, relances. */
 export async function GET(request: Request) {
   if (!(await isAdminOrCron(request))) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   try {

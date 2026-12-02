@@ -157,13 +157,13 @@ export async function envoyerPush(
  * le titre, écrit par le code appelant, fait foi.
  */
 export function categorieAlerte(type: string, titre: string): { categorie: NotifCategorie; url: string } {
-  if (type === 'inbox') return { categorie: 'email', url: '/admin/emails' }
-  if (type === 'signup') return { categorie: 'inscription', url: '/admin/clients' }
+  if (type === 'inbox') return { categorie: 'email', url: '/equipe/emails' }
+  if (type === 'signup') return { categorie: 'inscription', url: '/equipe/clients' }
   if (type === 'new_subscription' || type === 'referral' || type === 'partner_discount') return { categorie: 'vente', url: '/equipe/compta' }
-  if (type === 'bug_report') return { categorie: 'alerte', url: '/admin/support' }
-  if (titre.startsWith('[Support')) return { categorie: 'support', url: '/admin/support' }
-  if (titre.startsWith('Réponse reçue')) return { categorie: 'support', url: '/admin/clients' }
-  return { categorie: 'alerte', url: '/admin/clients' }
+  if (type === 'bug_report') return { categorie: 'alerte', url: '/equipe/support' }
+  if (titre.startsWith('[Support')) return { categorie: 'support', url: '/equipe/support' }
+  if (titre.startsWith('Réponse reçue')) return { categorie: 'support', url: '/equipe/clients' }
+  return { categorie: 'alerte', url: '/equipe/clients' }
 }
 
 /** Fil d'activité court pour un commentaire ou une affectation. */
@@ -205,7 +205,7 @@ export async function notifierCommentaire(params: {
     categorie = 'publication'
   } else if (entityType === 'conversation') {
     titre = `${prenom} a laissé une note sur une conversation`
-    url = '/admin/emails'
+    url = '/equipe/emails'
     categorie = 'email'
   }
 

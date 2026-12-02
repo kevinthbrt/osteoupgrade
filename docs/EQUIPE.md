@@ -12,13 +12,27 @@ Gérald, et on mesure ce qui fait vendre.** Il cadre aussi les rôles (page
 « Rôles et objectifs ») et rend l'avancée de chacun visible sans flicage :
 trois priorités par semaine, cochées le vendredi, jamais d'heures.
 
-## Modules
+## Organisation
 
-| Module | Où | Ce qu'il fait |
+Six rubriques, pas plus (`components/equipe/EquipeShell.tsx`). Une rubrique
+regroupe ses écrans en onglets, affichés automatiquement en tête de page.
+
+| Rubrique | Onglets | Ce qu'on y fait |
 |---|---|---|
-| Tableau de bord | `/equipe` | Emails à traiter, relances du jour, tickets, tâches, publications, priorités, objectifs, ventes du mois |
-| Boîte mail | `/admin/emails` | Existante. Ajout : « Qui répond » (attribution), notes internes, « En faire une idée » |
-| Suivi client, support | `/admin/clients`, `/admin/support` | Existants. Ajout sur les tickets : « En faire une idée » |
+| **Accueil** | | Le point du jour (emails, relances, tickets, tâches, publications, ventes), **les 3 priorités de la semaine** et **les objectifs du mois**, modifiables sur place |
+| **Clients** | Mails · Suivi client · Support | Boîte mail (« Qui répond », notes internes, « En faire une idée »), relances, tickets |
+| **Tâches** | Tâches du mois · Idées | Qui fait quoi ce mois-ci ; boîte à idées (votes, demandes clients, transformation en tâche) |
+| **Communication** | Calendrier · À annoncer · Médias | Publications par réseau ; contenus sortis à transformer en publications (kit com, plan, brouillons IA, résultats) ; visuels et vidéos |
+| **Comptes** | | Stripe par produit, frais, remboursements, MRR, dépenses, export CSV |
+| **Réglages** | Notifications et IA · Qui fait quoi | Notifications par appareil, guide de ton ; fiche des rôles et rituels |
+
+Sur téléphone, la barre du bas donne Accueil, Clients, Tâches et Com ;
+« Plus » ouvre les autres rubriques.
+
+Les pages Mails, Suivi client et Support ne sont pas dupliquées : `app/equipe/{emails,clients,support}`
+réexporte la page d'administration. Dans l'espace équipe, `AuthLayout` et
+`AdminBackButton` lisent le contexte `components/equipe/cadre.tsx` et
+s'effacent : c'est la navigation de l'espace qui s'affiche.
 | Tâches et priorités | `/equipe/taches` | Vue par mois, par personne ou par statut ; tâches récurrentes ; 3 priorités par semaine |
 | Boîte à idées | `/equipe/idees` | Par produit, votes, demandes clients, discussion, transformation en tâche |
 | Fiches de sortie | `/equipe/sorties` | Un contenu livré = une fiche : kit com, plan de diffusion, brouillons IA, médias, résultats |
@@ -30,7 +44,7 @@ trois priorités par semaine, cochées le vendredi, jamais d'heures.
 
 ## Le circuit d'une sortie
 
-1. **La fiche se crée.** Seule (synchronisation quotidienne) ou à la main.
+1. **La fiche se crée**, à la main, par celui qui a produit le contenu.
 2. **Le kit com** est rempli par l'auteur du contenu : trois points clés, le
    message, la cible, la page de destination. « Kit prêt » prévient l'autre.
 3. **« Planifier »** crée le plan de diffusion standard (`PLAN_DIFFUSION` dans
@@ -44,20 +58,12 @@ trois priorités par semaine, cochées le vendredi, jamais d'heures.
    fait avancer la fiche (en cours, puis communiqué).
 7. **Résultats** : essais et abonnements arrivés par les liens de la campagne.
 
-### Sources synchronisées (`lib/equipe-sorties.ts`)
+### Création des fiches
 
-- `CHANGELOG.md` d'OsteoUpgrade : une fiche par puce « Ajouté ».
-- `data/osteoflow-changelog.json` : copie du journal de MyOsteoflow
-  (`src/data/changelog.ts` du dépôt Osteoflow). MyOsteoflow est une
-  application de bureau, son journal n'est pas lisible depuis ce serveur :
-  **recopier ce fichier à chaque version** (ou créer la fiche à la main).
-- Chapitres animés de l'Académie (`region_chapters.anime`) : une fiche par
-  chapitre, « à venir » tant que le parcours est en brouillon, datée le jour
-  où il est publié.
-
-Une fiche existante n'est jamais réécrite (`source_ref` unique). Potentiel :
-3 pour une nouveauté depuis septembre 2026, 2 avant, 1 pour une version de
-corrections.
+Les fiches se créent **à la main** (« Nouvelle fiche »), quand un contenu sort
+et qu'il mérite d'être annoncé. Un import automatique (CHANGELOG, versions
+de MyOsteoflow, chapitres) a été essayé puis retiré : il noyait les vraies
+sorties sous les correctifs et le travail interne.
 
 ### Attribution des ventes
 
@@ -93,7 +99,7 @@ clés invalide tous les abonnements (il faut réactiver sur chaque appareil).
 
 | Route | Quand (UTC) | Rôle |
 |---|---|---|
-| `/api/equipe/cron/quotidien` | 5 h 30 chaque jour | Fiches de sortie, tâches et dépenses récurrentes, échéances, point du matin, relances |
+| `/api/equipe/cron/quotidien` | 5 h 30 chaque jour | Tâches et dépenses récurrentes, échéances, point du matin, relances |
 | `/api/equipe/cron/rappels` | toutes les 15 minutes | Publications dont l'heure arrive dans les 20 minutes (un rappel par publication) |
 | `/api/equipe/cron/recap` | 6 h le lundi | Récap de la semaine (email + push), rappel des priorités |
 

@@ -4,12 +4,6 @@ const nextConfig = {
   swcMinify: true,
   experimental: {
     serverComponentsExternalPackages: ['@react-pdf/renderer', '@resvg/resvg-js', 'web-push'],
-    // Les fiches de sortie de l'espace équipe se créent à partir du CHANGELOG :
-    // il doit être livré avec les fonctions qui le lisent.
-    outputFileTracingIncludes: {
-      '/api/equipe/sorties/sync': ['./CHANGELOG.md'],
-      '/api/equipe/cron/quotidien': ['./CHANGELOG.md'],
-    },
   },
   async headers() {
     return [

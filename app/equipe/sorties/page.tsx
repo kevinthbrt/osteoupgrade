@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { Flame, Image as ImageIcon, Plus, RefreshCw, Search } from 'lucide-react'
+import { EyeOff, Flame, Image as ImageIcon, Plus, Search } from 'lucide-react'
 import {
   aujourdhuiParis,
   COM_STATUT_LABELS,
@@ -33,7 +33,7 @@ function NouvelleFiche({ membres, moi, onFermer }: { membres: any[]; moi: string
     }
   }
   return (
-    <Modale ouverte onFermer={onFermer} titre="Nouvelle fiche de sortie">
+    <Modale ouverte onFermer={onFermer} titre="Un contenu à annoncer">
       <div className="space-y-3">
         <p className="text-xs text-slate-500">Une vidéo, une nouveauté de MyOsteoflow, une offre : tout ce qui mérite d’être connu des clients et des prospects.</p>
         <input value={f.title || ''} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Ce qui sort" className={champ} autoFocus />
@@ -96,7 +96,6 @@ function Sorties() {
   const [produit, setProduit] = useState('')
   const [type, setType] = useState('')
   const [q, setQ] = useState('')
-  const [sync, setSync] = useState<string | null>(null)
   const [nouvelle, setNouvelle] = useState(false)
 
   const charger = useCallback(() => api('/api/equipe/sorties').then((d) => setSorties(d.sorties)), [])
@@ -104,15 +103,10 @@ function Sorties() {
     charger()
   }, [charger])
 
-  async function synchroniser() {
-    setSync('…')
-    try {
-      const d = await api('/api/equipe/sorties/sync', { method: 'POST' })
-      setSync(d.creees ? `${d.creees} fiche(s) importée(s)` : 'Tout est déjà là')
-      charger()
-    } catch (e: any) {
-      setSync(e.message)
-    }
+  /** Un clic pour sortir une fiche de la liste « à communiquer ». */
+  async function ignorer(id: string) {
+    setSorties((l) => l!.map((s) => (s.id === id ? { ...s, com_status: 'ignoree' } : s)))
+    await api(`/api/equipe/sorties/${id}`, { method: 'PATCH', body: { com_status: 'ignoree' } })
   }
 
   const visibles = useMemo(() => {
@@ -139,20 +133,14 @@ function Sorties() {
   return (
     <div className="space-y-6">
       <EnTete
-        titre="Fiches de sortie"
-        sousTitre="Chaque contenu livré devient du travail de communication. Rien ne sort sans être vendu."
-        actions={
+                actions={
           <>
-            <Bouton variante="secondaire" onClick={synchroniser} occupe={sync === '…'} title="Importer le CHANGELOG, MyOsteoflow et les chapitres animés">
-              <RefreshCw className="h-4 w-4" /> Importer l’existant
-            </Bouton>
             <Bouton onClick={() => setNouvelle(true)}>
-              <Plus className="h-4 w-4" /> Nouvelle fiche
+              <Plus className="h-4 w-4" /> Annoncer un contenu
             </Bouton>
           </>
         }
       />
-      {sync && sync !== '…' && <p className="text-sm text-emerald-700 -mt-3">{sync}</p>}
 
       {sorties && (
         <div className="rounded-2xl bg-gradient-to-r from-violet-600 to-violet-700 text-white p-5 flex flex-wrap items-center gap-6">
@@ -209,14 +197,15 @@ function Sorties() {
         <Chargement />
       ) : sorties.length === 0 ? (
         <Vide>
-          Aucune fiche. « Importer l’existant » crée les fiches de tout ce qui a déjà été livré : nouveautés d’OsteoUpgrade, versions de MyOsteoflow, chapitres animés de l’Académie.
+          Aucune fiche pour l’instant. Dès qu’un contenu sort (chapitre, vidéo, nouveauté de MyOsteoflow, offre), « Nouvelle fiche » le transforme en plan de communication.
         </Vide>
       ) : visibles.length === 0 ? (
         <Vide>Rien avec ces filtres.</Vide>
       ) : (
         <div className="rounded-2xl bg-white border border-slate-200 shadow-sm divide-y divide-slate-100">
           {visibles.map((s) => (
-            <Link key={s.id} href={`/equipe/sorties/${s.id}`} className="flex flex-col sm:flex-row sm:items-center gap-2 px-4 py-3 hover:bg-violet-50/40">
+            <div key={s.id} className="group flex items-stretch hover:bg-violet-50/40">
+            <Link href={`/equipe/sorties/${s.id}`} className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-2 px-4 py-3">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-slate-900 truncate">
                   {s.potentiel === 3 && <Flame className="inline h-3.5 w-3.5 text-orange-500 mr-1 -mt-0.5" />}
@@ -241,6 +230,18 @@ function Sorties() {
                 <Pastille classes={COM_STATUT_LABELS[s.com_status as ComStatut].classes}>{COM_STATUT_LABELS[s.com_status as ComStatut].label}</Pastille>
               </div>
             </Link>
+            {s.com_status === 'jamais' && (
+              <button
+                type="button"
+                onClick={() => ignorer(s.id)}
+                title="Pas à communiquer"
+                aria-label="Pas à communiquer"
+                className="px-3 text-slate-300 hover:text-slate-600 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+              >
+                <EyeOff className="h-4 w-4" />
+              </button>
+            )}
+            </div>
           ))}
         </div>
       )}
