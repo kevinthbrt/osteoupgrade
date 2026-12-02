@@ -50,14 +50,13 @@ type Presentation = {
 /**
  * Le personnage qui incarne le patient tiré au sort. Les patients simulés ont
  * leur propre prénom : le personnage n'est qu'un acteur. M. Dupont et Thomas
- * jouent les hommes, Mme Lefèvre les femmes de 50 ans et plus ; les plus
- * jeunes, en attendant Mme Martin, s'affichent avec leur initiale.
+ * jouent les hommes, Mme Lefèvre et Mme Martin les femmes, selon l'âge.
  */
 function acteurDuPatient(p: Presentation | null): PersonnageId | null {
   if (!p) return null
   const homme = (p.sexe || '').toLowerCase().startsWith('h')
   if (homme) return p.age >= 50 ? 'dupont' : 'thomas'
-  return p.age >= 50 ? 'lefevre' : null
+  return p.age >= 50 ? 'lefevre' : 'martin'
 }
 
 const TONS = {
