@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { erreur, exigerAdmin, envoyerPush, prenomAdmin } from '@/lib/equipe-server'
-import { aujourdhuiParis, debutMois, PRODUITS, TACHE_STATUTS } from '@/lib/equipe'
+import { aujourdhuiParis, debutMois, lundiDe, PRODUITS, TACHE_STATUTS } from '@/lib/equipe'
+import { champsAvancement } from '@/lib/equipe-taches'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,9 +15,22 @@ export async function GET(request: Request) {
   const { refus } = await exigerAdmin()
   if (refus) return refus
   const url = new URL(request.url)
-  const mois = url.searchParams.get('mois') || debutMois(aujourdhuiParis())
-
   const champs = '*, idee:equipe_idees(id, title), sortie:equipe_sorties(id, title)'
+
+  // ?semaine=AAAA-MM-JJ : les priorités de la semaine, c'est-à-dire les
+  // tâches marquées prioritaires pour ce lundi, quel que soit leur mois.
+  const semaine = url.searchParams.get('semaine')
+  if (semaine) {
+    const { data, error } = await supabaseAdmin
+      .from('equipe_taches')
+      .select(champs)
+      .eq('priorite_semaine', lundiDe(semaine))
+      .order('created_at')
+    if (error) return erreur(error.message, 500)
+    return NextResponse.json({ taches: data || [] })
+  }
+
+  const mois = url.searchParams.get('mois') || debutMois(aujourdhuiParis())
   const [{ data: duMois, error }, { data: enRetard }, { data: modeles }] = await Promise.all([
     supabaseAdmin.from('equipe_taches').select(champs).eq('month', mois).is('recurrence', null).order('position').order('created_at'),
     supabaseAdmin.from('equipe_taches').select(champs).lt('month', mois).neq('status', 'terminee').is('recurrence', null).order('month'),
@@ -51,8 +65,12 @@ export async function POST(request: Request) {
     publication_id: b.publication_id || null,
     recurrence: b.recurrence === 'mensuelle' ? 'mensuelle' : null,
     recurrence_day: b.recurrence === 'mensuelle' ? Math.min(28, Math.max(1, Number(b.recurrence_day) || 1)) : null,
+    priorite_semaine: b.priorite_semaine ? lundiDe(b.priorite_semaine) : null,
+    blocage: b.blocage || null,
+    ...champsAvancement(b),
     created_by: admin.id,
   }
+  if (ligne.progress_current && ligne.status === 'a_faire') ligne.status = 'en_cours'
   const { data, error } = await supabaseAdmin.from('equipe_taches').insert(ligne).select().single()
   if (error) return erreur(error.message, 500)
 

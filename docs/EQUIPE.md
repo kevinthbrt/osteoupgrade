@@ -21,7 +21,7 @@ regroupe ses écrans en onglets, affichés automatiquement en tête de page.
 |---|---|---|
 | **Accueil** | | Le point du jour (emails, relances, tickets, tâches, publications, ventes), **les 3 priorités de la semaine** et **les objectifs du mois**, modifiables sur place |
 | **Clients** | Mails · Suivi client · Support | Boîte mail (« Qui répond », notes internes, « En faire une idée »), relances, tickets |
-| **Tâches** | Tâches du mois · Idées | Qui fait quoi ce mois-ci ; boîte à idées (votes, demandes clients, transformation en tâche) |
+| **Tâches** | Tâches du mois · Idées | Listes à cocher par personne (les deux visibles), avancement « 13 / 43 chapitres », étoile « prioritaire cette semaine » ; boîte à idées (votes, demandes clients, transformation en tâche) |
 | **Communication** | Calendrier · À annoncer · Médias | Publications par réseau ; contenus sortis à transformer en publications (kit com, plan, brouillons IA, résultats) ; visuels et vidéos |
 | **Comptes** | | Stripe par produit, frais, remboursements, MRR, dépenses, export CSV |
 | **Réglages** | Notifications et IA · Qui fait quoi | Notifications par appareil, guide de ton ; fiche des rôles et rituels |
@@ -141,3 +141,19 @@ vidéos facecam pèsent vite plusieurs Go.
 `supabase/migrations/20261202_espace_equipe.sql` : tables `equipe_*`, colonnes
 `received_emails.assigned_to` / `assigned_at`. RLS activée sans politique :
 tout passe par la clé service-role derrière `currentAdmin()`.
+
+## Tâches et priorités
+
+Une priorité de la semaine **est** une tâche, marquée d'une étoile pour ce
+lundi (`equipe_taches.priorite_semaine`). Il n'y a qu'une ligne : la cocher
+dans les priorités la termine dans les tâches, et l'inverse. Les priorités de
+l'Accueil affichent les tâches étoilées des deux personnes ; « Nouvelle
+priorité » y crée une tâche déjà étoilée. Trois par personne sont conseillées
+(simple avertissement au-delà).
+
+L'avancement (`progress_current` / `progress_total`, unité dans
+`progress_label`) se règle dans la fiche de la tâche et avance d'un clic
+(+1). Avancer passe la tâche « en cours » ; atteindre le total la termine.
+
+La table `equipe_priorites` n'est plus utilisée ; ses lignes ont été copiées
+en tâches par `20261203_taches_avancement_priorites.sql`.
