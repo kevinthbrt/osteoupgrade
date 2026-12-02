@@ -29,6 +29,12 @@ regroupe ses écrans en onglets, affichés automatiquement en tête de page.
 Sur téléphone, la barre du bas donne Accueil, Clients, Tâches et Com ;
 « Plus » ouvre les autres rubriques.
 
+L'encart « Installer l'application » (`components/equipe/InstallerApp.tsx`),
+en tête de l'Accueil et des Réglages, explique l'installation selon
+l'appareil : bouton direct sur Android et sur ordinateur (Chrome, Edge),
+gestes illustrés sur iPhone et iPad (Safari obligatoire). Il disparaît une
+fois l'application installée.
+
 Les pages Mails, Suivi client et Support ne sont pas dupliquées : `app/equipe/{emails,clients,support}`
 réexporte la page d'administration. Dans l'espace équipe, `AuthLayout` et
 `AdminBackButton` lisent le contexte `components/equipe/cadre.tsx` et
