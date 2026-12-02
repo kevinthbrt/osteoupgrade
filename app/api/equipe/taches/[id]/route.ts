@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { erreur, exigerAdmin, envoyerPush, prenomAdmin } from '@/lib/equipe-server'
-import { PRODUITS, TACHE_STATUTS, TACHE_STATUT_LABELS, type TacheStatut } from '@/lib/equipe'
+import { lundiDe, PRODUITS, TACHE_STATUTS, TACHE_STATUT_LABELS, type TacheStatut } from '@/lib/equipe'
+import { champsAvancement } from '@/lib/equipe-taches'
 
 export const dynamic = 'force-dynamic'
 
-const MODIFIABLES = ['title', 'description', 'assignee_id', 'status', 'product', 'month', 'due_date', 'position', 'recurrence_day', 'sortie_id', 'idee_id']
+const MODIFIABLES = ['title', 'description', 'assignee_id', 'status', 'product', 'month', 'due_date', 'position', 'recurrence_day', 'sortie_id', 'idee_id', 'blocage']
 
 /** PATCH : modifie une tâche. Le passage de statut horodate début et fin. */
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
@@ -20,6 +21,15 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   for (const k of MODIFIABLES) if (k in b) maj[k] = b[k] === '' ? null : b[k]
   if ('status' in maj && !TACHE_STATUTS.includes(maj.status)) return erreur('Statut inconnu')
   if ('product' in maj && maj.product && !PRODUITS.includes(maj.product)) return erreur('Produit inconnu')
+  if ('priorite_semaine' in b) maj.priorite_semaine = b.priorite_semaine ? lundiDe(b.priorite_semaine) : null
+  Object.assign(maj, champsAvancement(b))
+  // Avancer une tâche, c'est l'avoir commencée ; atteindre le total, c'est
+  // l'avoir finie (on peut toujours la rouvrir).
+  const total = 'progress_total' in maj ? maj.progress_total : avant.progress_total
+  if ('progress_current' in maj && !('status' in maj)) {
+    if (total && maj.progress_current >= total) maj.status = 'terminee'
+    else if (maj.progress_current > 0 && (avant.status === 'a_faire' || avant.status === 'terminee')) maj.status = 'en_cours'
+  }
   if (maj.status && maj.status !== avant.status) {
     if (maj.status === 'terminee') maj.completed_at = new Date().toISOString()
     else maj.completed_at = null

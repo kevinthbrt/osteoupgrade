@@ -15,6 +15,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 - **Fiches de sortie à la main** : l'import automatique (journal des versions, chapitres) est retiré, il noyait les vraies sorties sous les correctifs. On crée la fiche quand un contenu mérite d'être annoncé. Bouton « Pas à communiquer » sur chaque ligne.
 - **Espace équipe plus simple** : six rubriques au lieu de treize entrées (Accueil, Clients, Tâches, Communication, Comptes, Réglages), chacune avec ses onglets. Les priorités de la semaine et les objectifs du mois passent sur l'Accueil ; les fiches de sortie deviennent « À annoncer », dans Communication avec le calendrier et les médias.
 - **Installer l'application** : un encart sur l'Accueil et dans les Réglages explique, selon l'appareil, comment mettre l'espace équipe sur l'écran d'accueil (bouton direct sur Android et ordinateur, gestes illustrés sur iPhone).
+- **Tâches à cocher, avec avancement** : une liste par personne, celle de l'autre visible ; un compteur « 13 / 43 chapitres » qui avance d'un clic ; une étoile pour mettre une tâche dans les priorités de la semaine. Les priorités sont désormais des tâches : cochées d'un côté, cochées de l'autre.
 - **Attribution des ventes** : la campagne d'un lien (`utm_*`) est retenue sur tout le site, plus seulement sur les funnels, et remonte jusqu'à l'abonnement Stripe.
 
 ---
