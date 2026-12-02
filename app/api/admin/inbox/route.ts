@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { verifyAdmin } from '@/lib/api-guards'
+import { currentAdmin, verifyAdmin } from '@/lib/api-guards'
+import { envoyerPush, prenomAdmin } from '@/lib/equipe-server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { isCategory, isStatus, INBOX_CATEGORIES } from '@/lib/inbox-render'
 import { escapeLike } from '@/lib/inbox'
@@ -7,7 +8,7 @@ import { escapeLike } from '@/lib/inbox'
 export const dynamic = 'force-dynamic'
 
 const LIST_FIELDS =
-  'id, thread_id, from_email, from_name, to_email, subject, text_content, category, category_source, category_reason, ai_summary, status, status_changed_at, replied_at, is_read, is_archived, received_at, attachments, profile_id'
+  'id, thread_id, from_email, from_name, to_email, subject, text_content, category, category_source, category_reason, ai_summary, status, status_changed_at, replied_at, is_read, is_archived, received_at, attachments, profile_id, assigned_to'
 
 /**
  * GET /api/admin/inbox
@@ -22,6 +23,8 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url)
   const view = searchParams.get('view') || 'todo'
+  // Attribution (espace équipe) : `responsable=<id>` ou `responsable=aucun`.
+  const responsable = searchParams.get('responsable')
   const category = searchParams.get('category')
   const q = searchParams.get('q')?.trim()
   const limit = Math.min(parseInt(searchParams.get('limit') || '100', 10) || 100, 300)
@@ -49,6 +52,9 @@ export async function GET(request: Request) {
   // « Tout » et « Non lus » n'affichent pas le spam, qui a sa propre vue.
   if (category && isCategory(category)) query = query.eq('category', category)
   else if (view === 'all' || view === 'unread') query = query.neq('category', 'spam')
+
+  if (responsable === 'aucun') query = query.is('assigned_to', null)
+  else if (responsable && /^[0-9a-f-]{36}$/.test(responsable)) query = query.eq('assigned_to', responsable)
 
   if (q) {
     const motif = `%${escapeLike(q).replace(/[,()]/g, ' ')}%`
@@ -199,10 +205,14 @@ async function outboundThreads(q?: string) {
  * PATCH /api/admin/inbox
  *
  * Action groupée sur des conversations : { threadIds, patch: { status?,
- * category?, is_read?, is_archived? } }.
+ * category?, is_read?, is_archived?, assigned_to? } }.
+ *
+ * `assigned_to` (identifiant d'un administrateur, ou null) dit qui répond :
+ * la personne désignée est prévenue sur son téléphone.
  */
 export async function PATCH(request: Request) {
-  if (!(await verifyAdmin())) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  const admin = await currentAdmin()
+  if (!admin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await request.json().catch(() => ({}))
   const threadIds: unknown = body.threadIds
@@ -233,6 +243,14 @@ export async function PATCH(request: Request) {
     updates.is_archived = patch.is_archived
     updates.archived_at = patch.is_archived ? now : null
   }
+  if (patch.assigned_to !== undefined) {
+    if (patch.assigned_to !== null) {
+      const { data: cible } = await supabaseAdmin.from('profiles').select('role').eq('id', String(patch.assigned_to)).maybeSingle()
+      if (cible?.role !== 'admin') return NextResponse.json({ error: 'Responsable invalide' }, { status: 400 })
+    }
+    updates.assigned_to = patch.assigned_to
+    updates.assigned_at = patch.assigned_to ? now : null
+  }
   if (!Object.keys(updates).length) return NextResponse.json({ error: 'Rien à modifier' }, { status: 400 })
 
   // Lecture et catégorie valent pour tout le fil ; le statut et l'archivage
@@ -240,6 +258,26 @@ export async function PATCH(request: Request) {
   // message ressorte tel quel si la tête est supprimée.
   const { error } = await supabaseAdmin.from('received_emails').update(updates).in('thread_id', threadIds as string[])
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  if (patch.assigned_to && patch.assigned_to !== admin.id) {
+    const { data: tete } = await supabaseAdmin
+      .from('received_emails')
+      .select('subject, from_name, from_email')
+      .in('thread_id', threadIds as string[])
+      .eq('is_latest', true)
+      .limit(1)
+      .maybeSingle()
+    const prenom = await prenomAdmin(admin.id)
+    await envoyerPush(
+      'email',
+      {
+        title: `${prenom} vous confie ${threadIds.length > 1 ? `${threadIds.length} conversations` : 'une conversation'}`,
+        body: tete ? `${tete.from_name || tete.from_email} : ${tete.subject || '(sans objet)'}` : undefined,
+        url: '/admin/emails',
+      },
+      { a: [String(patch.assigned_to)] }
+    )
+  }
 
   return NextResponse.json({ success: true })
 }

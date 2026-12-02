@@ -5,6 +5,16 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.16.0] : 2026-12-02
+
+### Outils internes
+
+- **Espace équipe** (`equipe.osteo-upgrade.fr`, pages `/equipe`) : application installable sur téléphone et ordinateur pour les deux administrateurs. Tableau de bord du matin, tâches du mois par personne avec tâches récurrentes, trois priorités par semaine, boîte à idées (votes, demandes clients, transformation en tâche), fiches de sortie (chaque contenu livré reçoit un kit com, un plan de diffusion et des brouillons écrits par Claude), calendrier éditorial Instagram, TikTok, LinkedIn et newsletter, médiathèque (envoi direct jusqu'à 2 Go), comptes Stripe par produit avec dépenses et export CSV, rôles et objectifs du mois. Notifications push (emails, ventes, alertes, relances, tâches, publications) et récap du lundi par email. Import rétroactif : nouveautés de ce journal, versions de MyOsteoflow, chapitres animés de l'Académie. (`docs/EQUIPE.md`)
+- **Boîte mail** : chaque conversation a un responsable (« Qui répond », la personne est prévenue), des notes internes, et un bouton « En faire une idée », aussi présent sur les tickets de support.
+- **Attribution des ventes** : la campagne d'un lien (`utm_*`) est retenue sur tout le site, plus seulement sur les funnels, et remonte jusqu'à l'abonnement Stripe.
+
+---
+
 ## [1.15.0] : 2026-12-01
 
 ### Ajouté
