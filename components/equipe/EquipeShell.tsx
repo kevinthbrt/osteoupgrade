@@ -22,15 +22,16 @@ import {
   X,
 } from 'lucide-react'
 import { enregistrerServiceWorker, etatPush } from './push-client'
+import { FournisseurCadreEquipe } from './cadre'
 
 const NAV: { groupe: string; liens: { href: string; label: string; icone: any; externe?: boolean }[] }[] = [
   {
     groupe: 'Au quotidien',
     liens: [
       { href: '/equipe', label: 'Tableau de bord', icone: LayoutDashboard },
-      { href: '/admin/emails', label: 'Boîte mail', icone: Inbox, externe: true },
-      { href: '/admin/clients', label: 'Suivi client', icone: UserSearch, externe: true },
-      { href: '/admin/support', label: 'Support', icone: LifeBuoy, externe: true },
+      { href: '/equipe/emails', label: 'Boîte mail', icone: Inbox },
+      { href: '/equipe/clients', label: 'Suivi client', icone: UserSearch },
+      { href: '/equipe/support', label: 'Support', icone: LifeBuoy },
     ],
   },
   {
@@ -64,7 +65,7 @@ const NAV_MOBILE = [
   { href: '/equipe', label: 'Accueil', icone: LayoutDashboard },
   { href: '/equipe/taches', label: 'Tâches', icone: ListChecks },
   { href: '/equipe/calendrier', label: 'Calendrier', icone: CalendarDays },
-  { href: '/admin/emails', label: 'Mails', icone: Inbox },
+  { href: '/equipe/emails', label: 'Mails', icone: Inbox },
 ]
 
 function actif(pathname: string, href: string) {
@@ -158,7 +159,9 @@ export default function EquipeShell({ children }: { children: ReactNode }) {
             Activez les notifications sur cet appareil pour être prévenu des emails, relances et publications.
           </Link>
         )}
-        <div className="px-4 py-5 lg:px-8 lg:py-8 max-w-7xl">{children}</div>
+        <div className="px-4 py-5 lg:px-8 lg:py-8 max-w-7xl">
+          <FournisseurCadreEquipe>{children}</FournisseurCadreEquipe>
+        </div>
       </main>
 
       {/* Barre du bas (téléphone) */}

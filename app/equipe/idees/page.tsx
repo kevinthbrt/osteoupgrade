@@ -120,11 +120,11 @@ function FicheIdee({ idee, membres, moi, onFermer, onChange }: { idee: any; memb
           <p className="text-xs text-slate-500 flex items-center gap-1.5">
             <Mail className="h-3.5 w-3.5" /> Vient de :{' '}
             {i.email ? (
-              <Link href="/admin/emails" className="text-violet-600 underline">
+              <Link href="/equipe/emails" className="text-violet-600 underline">
                 email « {i.email.subject} » ({i.email.from_email})
               </Link>
             ) : (
-              <Link href="/admin/support" className="text-violet-600 underline">
+              <Link href="/equipe/support" className="text-violet-600 underline">
                 ticket « {i.ticket.title} »
               </Link>
             )}

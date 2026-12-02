@@ -273,7 +273,7 @@ export async function PATCH(request: Request) {
       {
         title: `${prenom} vous confie ${threadIds.length > 1 ? `${threadIds.length} conversations` : 'une conversation'}`,
         body: tete ? `${tete.from_name || tete.from_email} : ${tete.subject || '(sans objet)'}` : undefined,
-        url: '/admin/emails',
+        url: '/equipe/emails',
       },
       { a: [String(patch.assigned_to)] }
     )

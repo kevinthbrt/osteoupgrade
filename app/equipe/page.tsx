@@ -54,14 +54,14 @@ export default function TableauDeBord() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Indicateur
-          href="/admin/emails"
+          href="/equipe/emails"
           icone={Inbox}
           valeur={d.boite.aTraiter}
           libelle="emails à traiter"
           detail={`${d.boite.pourMoi} pour vous, ${d.boite.sansResponsable} sans responsable`}
         />
-        <Indicateur href="/admin/clients" icone={UserSearch} valeur={d.relances.total} libelle="clients à relancer" detail={d.relances.urgentes ? `${d.relances.urgentes} urgent(s)` : undefined} alerte={d.relances.urgentes > 0} />
-        <Indicateur href="/admin/support" icone={LifeBuoy} valeur={d.support.ouverts} libelle="tickets ouverts" />
+        <Indicateur href="/equipe/clients" icone={UserSearch} valeur={d.relances.total} libelle="clients à relancer" detail={d.relances.urgentes ? `${d.relances.urgentes} urgent(s)` : undefined} alerte={d.relances.urgentes > 0} />
+        <Indicateur href="/equipe/support" icone={LifeBuoy} valeur={d.support.ouverts} libelle="tickets ouverts" />
         <Indicateur href="/equipe/compta" icone={Coins} valeur={d.ventesMois == null ? '…' : formatEuros(d.ventesMois)} libelle="encaissés ce mois-ci" />
       </div>
 
@@ -194,7 +194,7 @@ export default function TableauDeBord() {
         </Carte>
 
         {/* Relances */}
-        <Carte titre={<span className="inline-flex items-center gap-2"><UserSearch className="h-4 w-4 text-violet-600" /> Relances du jour</span>} action={<Link href="/admin/clients" className="text-xs text-violet-600 hover:underline">Suivi client</Link>}>
+        <Carte titre={<span className="inline-flex items-center gap-2"><UserSearch className="h-4 w-4 text-violet-600" /> Relances du jour</span>} action={<Link href="/equipe/clients" className="text-xs text-violet-600 hover:underline">Suivi client</Link>}>
           {d.relances.premieres.length === 0 ? (
             <Vide>Personne à relancer.</Vide>
           ) : (
@@ -222,7 +222,7 @@ export default function TableauDeBord() {
               {d.boite.derniers.map((e: any) => (
                 <li key={e.id} className="py-2 flex items-start gap-2">
                   <Avatar membres={d.membres} id={e.assigned_to} personne />
-                  <Link href="/admin/emails" className="min-w-0 flex-1">
+                  <Link href="/equipe/emails" className="min-w-0 flex-1">
                     <p className="text-sm text-slate-800 truncate">
                       <span className="font-medium">{e.from_name || e.from_email}</span> : {e.subject || '(sans objet)'}
                     </p>

@@ -152,7 +152,7 @@ export async function cronQuotidien() {
       {
         title: `${relances.length} client${relances.length > 1 ? 's' : ''} à relancer`,
         body: `${urgentes ? `${urgentes} urgent${urgentes > 1 ? 's' : ''}. ` : ''}${relances.slice(0, 3).map((r) => `${r.nom} (${r.label.toLowerCase()})`).join(', ')}`,
-        url: '/admin/clients',
+        url: '/equipe/clients',
         tag: 'relances',
       },
       { urgent: true }

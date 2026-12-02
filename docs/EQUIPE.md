@@ -17,8 +17,13 @@ trois priorités par semaine, cochées le vendredi, jamais d'heures.
 | Module | Où | Ce qu'il fait |
 |---|---|---|
 | Tableau de bord | `/equipe` | Emails à traiter, relances du jour, tickets, tâches, publications, priorités, objectifs, ventes du mois |
-| Boîte mail | `/admin/emails` | Existante. Ajout : « Qui répond » (attribution), notes internes, « En faire une idée » |
-| Suivi client, support | `/admin/clients`, `/admin/support` | Existants. Ajout sur les tickets : « En faire une idée » |
+| Boîte mail | `/equipe/emails` | La page de `/admin/emails`, dans le cadre de l'espace. Ajout : « Qui répond » (attribution), notes internes, « En faire une idée » |
+| Suivi client, support | `/equipe/clients`, `/equipe/support` | Les pages de `/admin/clients` et `/admin/support`, dans le cadre de l'espace. Ajout sur les tickets : « En faire une idée » |
+
+Ces trois pages ne sont pas dupliquées : `app/equipe/{emails,clients,support}`
+réexporte la page d'administration. Dans l'espace équipe, `AuthLayout` et
+`AdminBackButton` lisent le contexte `components/equipe/cadre.tsx` et
+s'effacent : c'est la navigation de l'espace qui s'affiche.
 | Tâches et priorités | `/equipe/taches` | Vue par mois, par personne ou par statut ; tâches récurrentes ; 3 priorités par semaine |
 | Boîte à idées | `/equipe/idees` | Par produit, votes, demandes clients, discussion, transformation en tâche |
 | Fiches de sortie | `/equipe/sorties` | Un contenu livré = une fiche : kit com, plan de diffusion, brouillons IA, médias, résultats |
