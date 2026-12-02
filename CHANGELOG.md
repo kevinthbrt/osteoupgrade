@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Nouveau personnage : Mme Lefèvre**, 78 ans. Elle incarne dans le simulateur les patientes de 50 ans et plus (Colette, Simone, Jacqueline, Martine, Françoise) ; l'en-tête dit désormais « Votre patiente » pour une femme.
 - **Simulateur de consultation refait dans le style animé** : accueil en écran de jeu, fiche du patient avec jauge de questions et étapes, consultation mise en scène dans le cabinet (le patient, incarné par M. Dupont ou Thomas, change d'expression et sa réponse s'écrit dans la bulle), examens en pastilles, conclusion en trois colonnes colorées, débriefing avec trois étoiles, confettis et sons.
 - **Chapitre 9 animé** (« Drapeaux jaunes et stratification du risque ») : ouverture « Ne plus jamais se pencher », tri des phrases de patients par facteur, QCM sur ce que disent les essais du STarT Back, « Que dites-vous ? » face à une consigne qui fait peur, QCM final sur ce que change le repérage, texte mis en évidence.
 - **Chapitre 8 animé** (« L'anamnèse lombaire structurée ») : ouverture « Ça descend dans la jambe », tri des questions dans la trame en six temps, « Que dites-vous ? » avec Thomas sur la relance du réveil nocturne, histoire à choix « Ce qu'il croit » sur la question des représentations, QCM final, texte mis en évidence. Les exercices de tri colorent maintenant six catégories distinctes.

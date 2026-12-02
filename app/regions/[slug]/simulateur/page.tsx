@@ -49,14 +49,15 @@ type Presentation = {
 
 /**
  * Le personnage qui incarne le patient tiré au sort. Les patients simulés ont
- * leur propre prénom : le personnage n'est qu'un acteur. Les patientes n'ont
- * pas encore d'actrice ; elles s'affichent avec leur initiale en attendant.
+ * leur propre prénom : le personnage n'est qu'un acteur. M. Dupont et Thomas
+ * jouent les hommes, Mme Lefèvre les femmes de 50 ans et plus ; les plus
+ * jeunes, en attendant Mme Martin, s'affichent avec leur initiale.
  */
 function acteurDuPatient(p: Presentation | null): PersonnageId | null {
   if (!p) return null
   const homme = (p.sexe || '').toLowerCase().startsWith('h')
-  if (!homme) return null
-  return p.age >= 50 ? 'dupont' : 'thomas'
+  if (homme) return p.age >= 50 ? 'dupont' : 'thomas'
+  return p.age >= 50 ? 'lefevre' : null
 }
 
 const TONS = {
@@ -573,7 +574,9 @@ function FichePatient({
       <div className="relative flex flex-wrap items-center gap-5">
         <Vignette acteur={acteur} prenom={presentation.prenom} taille="h-16 w-16 ring-4 ring-white/15" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-300">Votre patient</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-300">
+            {(presentation.sexe || '').toLowerCase().startsWith('f') ? 'Votre patiente' : 'Votre patient'}
+          </p>
           <h1 className="text-xl font-bold">
             {presentation.prenom}, {presentation.age} ans
           </h1>
