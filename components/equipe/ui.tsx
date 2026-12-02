@@ -82,7 +82,7 @@ export function Carte({ titre, action, children, className = '' }: { titre?: Rea
   return (
     <section className={`rounded-2xl bg-white border border-slate-200 shadow-sm ${className}`}>
       {titre && (
-        <div className="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-2">
           <h2 className="text-sm font-semibold text-slate-800">{titre}</h2>
           {action}
         </div>

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { EyeOff, Flame, Image as ImageIcon, Plus, RefreshCw, Search } from 'lucide-react'
+import { EyeOff, Flame, Image as ImageIcon, Plus, Search } from 'lucide-react'
 import {
   aujourdhuiParis,
   COM_STATUT_LABELS,
@@ -96,25 +96,12 @@ function Sorties() {
   const [produit, setProduit] = useState('')
   const [type, setType] = useState('')
   const [q, setQ] = useState('')
-  const [sync, setSync] = useState<string | null>(null)
   const [nouvelle, setNouvelle] = useState(false)
 
   const charger = useCallback(() => api('/api/equipe/sorties').then((d) => setSorties(d.sorties)), [])
   useEffect(() => {
     charger()
   }, [charger])
-
-  async function synchroniser() {
-    setSync('…')
-    try {
-      const d = await api('/api/equipe/sorties/sync', { method: 'POST' })
-      const morceaux = [d.creees ? `${d.creees} fiche(s) importée(s)` : null, d.retirees ? `${d.retirees} fiche(s) de correctifs ou de technique retirée(s)` : null].filter(Boolean)
-      setSync(morceaux.length ? morceaux.join(', ') : 'Tout est déjà là')
-      charger()
-    } catch (e: any) {
-      setSync(e.message)
-    }
-  }
 
   /** Un clic pour sortir une fiche de la liste « à communiquer ». */
   async function ignorer(id: string) {
@@ -150,16 +137,12 @@ function Sorties() {
         sousTitre="Chaque contenu livré devient du travail de communication. Rien ne sort sans être vendu."
         actions={
           <>
-            <Bouton variante="secondaire" onClick={synchroniser} occupe={sync === '…'} title="Importer le CHANGELOG, MyOsteoflow et les chapitres animés">
-              <RefreshCw className="h-4 w-4" /> Importer l’existant
-            </Bouton>
             <Bouton onClick={() => setNouvelle(true)}>
               <Plus className="h-4 w-4" /> Nouvelle fiche
             </Bouton>
           </>
         }
       />
-      {sync && sync !== '…' && <p className="text-sm text-emerald-700 -mt-3">{sync}</p>}
 
       {sorties && (
         <div className="rounded-2xl bg-gradient-to-r from-violet-600 to-violet-700 text-white p-5 flex flex-wrap items-center gap-6">
@@ -216,7 +199,7 @@ function Sorties() {
         <Chargement />
       ) : sorties.length === 0 ? (
         <Vide>
-          Aucune fiche. « Importer l’existant » crée les fiches de tout ce qui a déjà été livré : nouveautés d’OsteoUpgrade, versions de MyOsteoflow, chapitres animés de l’Académie.
+          Aucune fiche pour l’instant. Dès qu’un contenu sort (chapitre, vidéo, nouveauté de MyOsteoflow, offre), « Nouvelle fiche » le transforme en plan de communication.
         </Vide>
       ) : visibles.length === 0 ? (
         <Vide>Rien avec ces filtres.</Vide>

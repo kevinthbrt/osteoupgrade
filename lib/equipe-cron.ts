@@ -1,8 +1,7 @@
 /**
  * Tâches planifiées de l'espace équipe.
  *
- *   quotidien (chaque matin) : fiches de sortie, tâches et dépenses
- *     récurrentes, échéances, puis la notification du matin pour chacun ;
+ *   quotidien (chaque matin) : tâches et dépenses récurrentes, échéances, puis la notification du matin pour chacun ;
  *   rappels (toutes les 15 minutes) : les publications dont l'heure
  *     arrive ;
  *   recap (le lundi) : la semaine écoulée, par email et en notification.
@@ -12,7 +11,6 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import { sendTransactionalEmail } from '@/lib/mailing'
 import { emailCallout, emailShell, escapeHtml } from '@/lib/customer-tracking'
 import { envoyerPush, membresEquipe } from '@/lib/equipe-server'
-import { synchroniserSorties } from '@/lib/equipe-sorties'
 import { relancesDuJour, tableauDeBord } from '@/lib/equipe-tableau'
 import { ventesDuMois } from '@/lib/equipe-compta'
 import {
@@ -81,25 +79,6 @@ export async function cronQuotidien() {
   const jour = aujourdhuiParis()
   const mois = debutMois(jour)
   const rapport: Record<string, any> = { jour }
-
-  try {
-    const { creees, retirees, misesEnLigne } = await synchroniserSorties()
-    rapport.sorties = { creees: creees.length, retirees, misesEnLigne }
-    // Au-delà de quelques fiches, c'est une première importation : pas de
-    // rafale de notifications.
-    if (creees.length && creees.length <= 5) {
-      for (const s of creees) {
-        await envoyerPush('publication', {
-          title: `Nouvelle sortie à faire connaître`,
-          body: s.title,
-          url: `/equipe/sorties/${s.id}`,
-          tag: `sortie-${s.id}`,
-        })
-      }
-    }
-  } catch (err: any) {
-    rapport.sorties = { erreur: err?.message }
-  }
 
   await recurrences(mois)
 

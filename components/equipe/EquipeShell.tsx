@@ -112,7 +112,7 @@ export default function EquipeShell({ children }: { children: ReactNode }) {
   )
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="espace-equipe min-h-screen bg-slate-50">
       {/* Barre latérale (ordinateur) */}
       <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col border-r border-slate-200 bg-white px-3 py-5 overflow-y-auto">
         <Link href="/equipe" className="flex items-center gap-2.5 px-3 mb-6">

@@ -394,7 +394,7 @@ export default function AdminInboxPage() {
           {/* Liste */}
           <section className={`${selectedId ? 'hidden lg:flex' : 'flex'} w-full lg:w-[400px] xl:w-[440px] shrink-0 flex-col border-r border-slate-200/70 bg-white/70 min-h-0`}>
             {/* Filtres mobiles */}
-            <div className="md:hidden flex gap-1.5 overflow-x-auto px-3 pt-3">
+            <div className="md:hidden flex flex-wrap gap-1.5 px-3 pt-3">
               {VIEWS.slice(0, 5).map((v) => (
                 <button key={v.key} type="button" onClick={() => { setView(v.key); setCategory(null) }} className={`shrink-0 px-3 py-1.5 rounded-full text-xs ${view === v.key ? 'bg-violet-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>
                   {v.label}{counts && (counts as any)[v.key] ? ` ${(counts as any)[v.key]}` : ''}
