@@ -17,7 +17,7 @@ export default function CGUPage() {
           </h1>
 
           <p className="text-gray-600 mb-8">
-            Dernière mise à jour : 13 octobre 2026
+            Dernière mise à jour : 2 décembre 2026
           </p>
 
           <div className="prose prose-blue max-w-none space-y-8">
@@ -200,8 +200,8 @@ export default function CGUPage() {
               </div>
 
               <p className="text-sm text-gray-600 italic">
-                Les prix s&apos;entendent en euros toutes taxes comprises (TTC). Aucune TVA n&apos;est actuellement applicable
-                (régime de franchise en base de TVA, sous réserve de modification).
+                Les prix s&apos;entendent en euros toutes taxes comprises (TTC), TVA au taux en vigueur incluse
+                (20 % à ce jour). OsteoUpgrade est assujettie à la TVA.
               </p>
 
               <h3 className="text-xl font-semibold text-gray-900 mt-6 mb-3">5.2 - Renouvellement automatique</h3>
