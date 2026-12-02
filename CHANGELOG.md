@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitre 10 animé** (« L'examen physique lombaire ») : entrée de Mme Martin, ouverture « Ça a quitté la cuisse » qui montre la centralisation en direct, tri « Que fait la douleur ? », « Que dites-vous ? » sur la vertèbre « déplacée », QCM sur le signe comparable, texte mis en évidence.
 - **Nouveau personnage : Mme Martin**, 45 ans. Elle incarne dans le simulateur les patientes de moins de 50 ans (Léa, Camille, Aurélie, Sandrine, Nadia) : chaque patient simulé a désormais un visage.
 - **Nouveau personnage : Mme Lefèvre**, 78 ans. Elle incarne dans le simulateur les patientes de 50 ans et plus (Colette, Simone, Jacqueline, Martine, Françoise) ; l'en-tête dit désormais « Votre patiente » pour une femme.
 - **Simulateur de consultation refait dans le style animé** : accueil en écran de jeu, fiche du patient avec jauge de questions et étapes, consultation mise en scène dans le cabinet (le patient, incarné par M. Dupont ou Thomas, change d'expression et sa réponse s'écrit dans la bulle), examens en pastilles, conclusion en trois colonnes colorées, débriefing avec trois étoiles, confettis et sons.
