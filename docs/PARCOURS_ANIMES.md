@@ -256,9 +256,15 @@ sections.
     piriforme », tri « Dos ou hanche ? », histoire à choix « Après la
     chute » avec Mme Lefèvre ; points clés précisés).
   Plans `ch19-ouverture` à `ch22-ouverture` en attente (prompts dans
-  `2-a-generer`), ainsi que la planche du nouveau personnage Léa, 15 ans,
-  gymnaste, fille de Mme Martin (`personnage-ado.txt`), prévue pour
-  « L’enfant et l’adolescent », « Le sportif » et la spondylolyse.
+  `2-a-generer`).
+- **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
+  l’adolescent », « Le sportif » et la spondylolyse : planche validée le
+  3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
+  Mac dans `1-references/lea.png`). Ses six attitudes sont à générer une à
+  une sur fond transparent, comme pour Thomas (prompts dans
+  `2-a-generer/lea/`) : `neutre` (par défaut), `douleur`, `raconte`,
+  `reflechit`, `soulage`, `inquiet`. À leur arrivée : les placer dans
+  `public/personnages/lea/` et déclarer `lea` dans `lib/personnages.ts`.
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
