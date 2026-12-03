@@ -58,7 +58,7 @@ Quatre procédés, définis dans `app/globals.css` (`.region-html`) :
 
 À poser à chaque chapitre mis en scène, par une migration qui vérifie que le
 texte lu, une fois les balises retirées, n’a pas changé (modèle :
-`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 18
+`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 22
 (pour les 2 et 3, dans la migration qui anime le chapitre).
 
 ### Le circuit d’une image
@@ -165,6 +165,34 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   « L’extension interdite » avec Mme Lefèvre, tri « Facette, sténose ou
   spondylolyse ? », que_dire « La radiofréquence » avec Mme Martin ; points
   clés complétés), appliquées le 3 décembre 2026.
+- **Lot 1 (chapitres 19 à 22)**, fait d’un trait, appliqué le 3 décembre
+  2026 :
+  - « Instabilité clinique, spondylolyse et spondylolisthésis »
+    (`20261203_lombaire_64_chapitre19_anime.sql` : ouverture « Ça lâche »
+    avec Thomas, QCM « Ce que dit la règle », histoire à choix « Le test
+    négatif » avec Mme Martin, mère d’une gymnaste, que_dire « Ma vertèbre
+    a glissé » avec Mme Lefèvre, tri « Instabilité, lyse ou glissement ? » ;
+    les quatre critères de Hicks nommés, délai de l’adolescent aligné) ;
+  - « Ceinture pelvienne et sacro-iliaque »
+    (`20261203_lombaire_65_chapitre20_anime.sql` : ouverture « Juste là »
+    avec Mme Martin, QCM « Par où commencer ? », vrai-faux « Ce qui porte
+    l’information », calculateur replacé après la grossesse, que_dire « Mon
+    bassin est décalé », histoire à choix « À bascule » avec Thomas ;
+    cluster de Laslett corrigé : deux positifs sur quatre) ;
+  - « Les diagnostics de voisinage »
+    (`20261203_lombaire_66_chapitre21_anime.sql` : ouverture « Sur l’os »
+    avec M. Dupont, histoire à choix « Le traitement d’épreuve », tri
+    « Quel voisin ? », que_dire « Mon psoas » avec Mme Martin ; point clé
+    sur Maigne ramené à une hypothèse, point clé ajouté sur le psoas) ;
+  - « Hanche et fesse : quand la douleur n’est pas lombaire »
+    (`20261203_lombaire_67_chapitre22_anime.sql` : ouverture « Ma
+    sciatique » avec Mme Martin, que_dire « Une piqûre ? », vrai-faux « Le
+    piriforme », tri « Dos ou hanche ? », histoire à choix « Après la
+    chute » avec Mme Lefèvre ; points clés précisés).
+  Plans `ch19-ouverture` à `ch22-ouverture` en attente (prompts dans
+  `2-a-generer`), ainsi que la planche du nouveau personnage Léa, 15 ans,
+  gymnaste, fille de Mme Martin (`personnage-ado.txt`), prévue pour
+  « L’enfant et l’adolescent », « Le sportif » et la spondylolyse.
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
@@ -178,9 +206,11 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : chapitre 19 « Instabilité clinique, spondylolyse et
-  spondylolisthésis » (partie « Répertoire des tableaux cliniques »), puis
-  la suite du parcours dans l’ordre.
+- **Ensuite** : lot 2, chapitres 23 à 26 (« La fracture vertébrale
+  ostéoporotique », « Le rachis lombaire opéré », « Ce que recommandent
+  réellement les guidelines », « Thérapie manuelle lombaire »), par lots
+  de quatre : relecture entre deux lots, prompts des plans donnés d’un
+  coup.
   Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
