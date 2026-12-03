@@ -255,8 +255,8 @@ sections.
     sciatique » avec Mme Martin, que_dire « Une piqûre ? », vrai-faux « Le
     piriforme », tri « Dos ou hanche ? », histoire à choix « Après la
     chute » avec Mme Lefèvre ; points clés précisés).
-  Plans `ch19-ouverture` à `ch22-ouverture` en attente (prompts dans
-  `2-a-generer`).
+  Plans `ch19-ouverture` à `ch22-ouverture` intégrés le 3 décembre
+  (`20261203_lombaire_72_plans_chapitres_19_a_22.sql`).
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
