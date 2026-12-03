@@ -58,7 +58,7 @@ Quatre procédés, définis dans `app/globals.css` (`.region-html`) :
 
 À poser à chaque chapitre mis en scène, par une migration qui vérifie que le
 texte lu, une fois les balises retirées, n’a pas changé (modèle :
-`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 14
+`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 15
 (pour les 2 et 3, dans la migration qui anime le chapitre).
 
 ### Le circuit d’une image
@@ -144,7 +144,13 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   verdict » avec M. Dupont, tri « Quel axe ? », QCM « La ligne qui
   manque », vrai-faux « Comparer ce qui se compare » sur l’EIFEL et
   l’Oswestry, cas pas à pas existant en clôture), appliquée le 3 décembre
-  2026.
+  2026 ; « Radiculopathie et conflit disco-radiculaire »
+  (`20261203_lombaire_56_chapitre15_anime.sql` : ouverture « Jusqu’où ? »
+  avec Mme Martin, tri « Référée, radiculalgie ou radiculopathie ? »,
+  que_dire « Une hernie pareille » avec M. Dupont, histoire à choix « Plus
+  bas » avec Thomas, vrai-faux « Ce que disent les essais », cas guidé
+  existant en clôture), appliquée le 3 décembre 2026. Le plan
+  `ch15-ouverture` est en attente d’image.
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
@@ -158,8 +164,8 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : chapitre 15 « Radiculopathie et conflit disco-radiculaire »
-  (début du « Répertoire des tableaux cliniques »), puis
+- **Ensuite** : chapitre 16 « Sténose lombaire dégénérative » (partie
+  « Répertoire des tableaux cliniques »), puis
   la suite du parcours dans l’ordre.
   Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, intégrer, activer.
