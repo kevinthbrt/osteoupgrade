@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Questionnaires** : l’encart d’avertissement (traduction non officielle, licence) n’apparaît plus dans les chapitres ni dans l’aperçu partagé. Il reste visible dans l’administration.
 - **Chapitres 23 à 26 animés** (lot 2), chacun avec ses visuels interactifs :
   - « La fracture vertébrale ostéoporotique » : ouverture « Le sac de courses » avec Mme Lefèvre, histoire à choix « En attendant le résultat », « Que dites-vous ? » « Je n’ose plus bouger », vrai-faux « Ce qui protège vraiment », tri « Quel niveau ? ». Conduite à tenir en frise, prise en charge en cartes.
   - « Le rachis lombaire opéré » : ouverture « Le mot sur le compte rendu » avec M. Dupont, vrai-faux « Ce qu’on cherche », histoire à choix « La cicatrice » avec Mme Martin, « Que dites-vous ? » « Plus jamais mal ? ». L’ancien et le nouveau nom comparés, l’examen en cartes, les situations qui imposent un avis à cocher.

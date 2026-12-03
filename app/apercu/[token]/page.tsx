@@ -310,15 +310,6 @@ export default async function PageApercu({ params }: { params: { token: string }
                         </span>
                       ))}
                     </span>
-                    {!lien.questionnaire?.traduction_officielle && (
-                      <span className="mt-0.5 block text-xs text-amber-700">
-                        Formulation non officiellement validée
-                        {lien.questionnaire?.licence_statut !== 'libre' &&
-                          lien.questionnaire?.licence_statut !== 'obtenue' &&
-                          `, licence à régler auprès de ${lien.questionnaire?.licence || 'son détenteur'}`}
-                        .
-                      </span>
-                    )}
                   </div>
                 ))}
               </Bloc>

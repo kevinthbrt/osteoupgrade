@@ -3,12 +3,11 @@
 import { useMemo, useState } from 'react'
 import {
   calculer,
-  LIBELLES_LICENCE,
   TONS_NIVEAU,
   type Questionnaire,
   type QuestionnaireItem,
 } from '@/lib/questionnaires'
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Copy, ExternalLink, RotateCcw } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Copy, ExternalLink, RotateCcw } from 'lucide-react'
 
 type Props = {
   questionnaire: Questionnaire
@@ -51,8 +50,6 @@ export default function Passation({ questionnaire, items, replie = false, note }
 
   const repondus = Object.keys(reponses).length
   const complet = repondus === items.length
-  const licenceAsignaler =
-    questionnaire.licence_statut !== 'libre' && questionnaire.licence_statut !== 'obtenue'
 
   const copier = async () => {
     try {
@@ -95,26 +92,6 @@ export default function Passation({ questionnaire, items, replie = false, note }
             <p className="mb-4 rounded-xl bg-white p-3 text-sm text-slate-600">
               {questionnaire.instructions}
             </p>
-          )}
-
-          {(!questionnaire.traduction_officielle || licenceAsignaler) && (
-            <div className="mb-4 flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <div className="space-y-1">
-                {!questionnaire.traduction_officielle && (
-                  <p>
-                    Formulation fidèle à l’instrument, mais ce n’est pas la traduction
-                    officiellement validée. Le score et les seuils sont ceux de la version publiée.
-                  </p>
-                )}
-                {licenceAsignaler && (
-                  <p>
-                    {LIBELLES_LICENCE[questionnaire.licence_statut]}
-                    {questionnaire.licence ? ` auprès de ${questionnaire.licence}` : ''}.
-                  </p>
-                )}
-              </div>
-            </div>
           )}
 
           <div className="space-y-2">
