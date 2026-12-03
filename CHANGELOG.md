@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Visuels interactifs dans les sections** (pilote) : ce qui se voit mieux qu’il ne se lit devient manipulable dans l’encart. Chapitre 3 : calcul de la probabilité après le test selon le rapport de vraisemblance, et mille patients testés pour voir les faux positifs quand la maladie est rare. Chapitre 10 : silhouette où la douleur centralise ou périphérise au fil des répétitions, et l’ordre de l’examen en frise. Chapitre 16 : sténose et artérite comparées critère par critère. Le texte reste accessible derrière « Lire en texte ».
 - **Tests et clusters dans leur section** (chapitres animés) : chaque test ou cluster du chapitre s’affiche dans l’encart de la section qui en parle, sous « À l’examen », avec ses valeurs, la note du chapitre, la réalisation, la vidéo lue sur place et l’intérêt. Les tests d’un cluster se déplient dans la fiche du cluster. Placés pour les chapitres 3 à 22 du parcours lombaire ; ils ne sont plus répétés en bas de page.
 - **Chapitres 19 à 22 animés** (lot 1) :
   - « Instabilité clinique, spondylolyse et spondylolisthésis » : ouverture « Ça lâche » avec Thomas, QCM sur la règle de Hicks, histoire à choix « Le test négatif » (une gymnaste de 14 ans au test unipodal négatif), « Que dites-vous ? » « Ma vertèbre a glissé » avec Mme Lefèvre, tri final. Les quatre critères de la règle de Hicks sont désormais nommés.

@@ -287,6 +287,16 @@
   .region-html mark { animation: none; }
 }
 
+/* Visuels des chapitres animés (components/regions/anime/visuels). */
+.visuel-entre { animation: visuel-entre 0.45s ease-out both; }
+@keyframes visuel-entre {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visuel-entre { animation: none; }
+}
+
 /* Champ de rédaction de la newsletter (components/newsletter/RichText.tsx).
    Tailwind remet les listes et le gras à zéro : sans ces règles, une liste
    écrite dans l'éditeur n'aurait pas de puces alors qu'elle en aura dans

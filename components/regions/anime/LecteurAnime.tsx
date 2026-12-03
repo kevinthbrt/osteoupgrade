@@ -18,6 +18,7 @@ import {
 import { ActiviteContenu, enregistrerTentative, estNotee } from '../ChapterActivities'
 import Personnage, { Bulle, Scene } from './Personnage'
 import FinChapitre from './FinChapitre'
+import CorpsAvecVisuels from './visuels/CorpsAvecVisuels'
 import OutilsSection, { type ClusterLie, type TestLie, type TestOrtho } from './OutilsSection'
 import { jouer, useSons } from '@/lib/sons'
 import { noterJourEtude, POINTS_CHAPITRE, POINTS_EXERCICE, type Badge } from '@/lib/progression'
@@ -354,7 +355,7 @@ function EtapeSection({ section, children }: { section: RegionSection; children?
         </div>
       )}
       {section.title && <h2 className="mb-3 text-xl font-semibold text-slate-900">{section.title}</h2>}
-      <div className="region-html text-slate-700" dangerouslySetInnerHTML={{ __html: section.body_html }} />
+      <CorpsAvecVisuels html={section.body_html} visuels={section.visuels} />
       {children}
     </section>
   )

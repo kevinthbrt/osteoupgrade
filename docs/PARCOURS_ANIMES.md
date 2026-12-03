@@ -80,6 +80,32 @@ les deux chapitres non animés qui ont des tests (« Thérapie manuelle
 lombaire », « Les tests qu’il faut cesser d’utiliser »), à placer quand ils
 seront animés.
 
+### Les visuels interactifs dans les sections
+
+Ce qui se voit mieux qu’il ne se lit (une comparaison point par point, une
+séquence, un calcul, une topographie) devient un visuel interactif dans
+l’encart de la section. La colonne `region_chapter_sections.visuels` (jsonb,
+tableau) les décrit ; le texte en base n’est pas modifié. Chaque visuel
+s’accroche à un bloc du texte (`paragraphe`, index à partir de 0) : il
+s’affiche juste après, ou à sa place avec `remplace: true`, le paragraphe
+restant lisible derrière « Lire en texte ». Composants dans
+`components/regions/anime/visuels/`, types dans `types.ts` :
+
+- `comparatif` : deux colonnes, un critère révélé à chaque clic, un pied
+  pleine largeur ;
+- `frise` : une séquence dévoilée étape par étape, `accent` pour l’étape à
+  retenir ;
+- `echelle_rv` : probabilité avant le test, rapport de vraisemblance,
+  probabilité après, avec le verdict des seuils du chapitre 3 ;
+- `faux_positifs` : mille patients testés, la part de vrais malades parmi
+  les positifs selon la fréquence de la maladie ;
+- `centralisation` : silhouette de dos schématique, la douleur suit les
+  séries de répétitions (centralisation, périphérisation, rien).
+
+Pas d’anatomie fine : des schémas logiques et des silhouettes simples.
+Pilote (`20261203_lombaire_69_visuels_pilote.sql`) : chapitre 3 (sections 1
+et 2), chapitre 10 (sections 2 et 4), chapitre 16 (section 1).
+
 ### Le circuit d’une image
 
 1. Claude écrit le prompt dans `Osteoupgrade PUB/Parcours animés/2-a-generer/`

@@ -1,3 +1,4 @@
+import type { Visuel } from '@/components/regions/anime/visuels/types'
 /**
  * Parcours régionaux : types partagés et libellés d'affichage.
  *
@@ -58,6 +59,8 @@ export type RegionSection = {
   personnage?: string | null
   expression?: string | null
   replique?: string | null
+  /** Visuels interactifs du chapitre animé (components/regions/anime/visuels/types.ts). */
+  visuels?: Visuel[] | null
 }
 
 export type TechniqueApproach =
