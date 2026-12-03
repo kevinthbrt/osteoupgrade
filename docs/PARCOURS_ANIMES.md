@@ -95,8 +95,11 @@ restant lisible derrière « Lire en texte ». Composants dans
   pleine largeur ;
 - `frise` : une séquence dévoilée étape par étape, `accent` pour l’étape à
   retenir ;
-- `echelle_rv` : probabilité avant le test, rapport de vraisemblance,
-  probabilité après, avec le verdict des seuils du chapitre 3 ;
+- `echelle_rv` : un test choisi parmi quelques-uns (valeurs reprises de ses
+  fiches), la probabilité avant le test, et les deux issues côte à côte
+  (RV+ si positif, RV− si négatif), avec le verdict des seuils du chapitre 3.
+  Ne jamais mettre RV+ et RV− sur une même échelle : c’est le résultat qui
+  décide lequel s'applique ;
 - `faux_positifs` : mille patients testés, la part de vrais malades parmi
   les positifs selon la fréquence de la maladie ;
 - `centralisation` : silhouette de dos schématique, la douleur suit les

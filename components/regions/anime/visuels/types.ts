@@ -20,7 +20,13 @@ export type VisuelFrise = Ancre & {
   etapes: { titre: string; texte?: string; accent?: boolean }[]
 }
 
-export type VisuelEchelleRv = Ancre & { type: 'echelle_rv' }
+export type VisuelEchelleRv = Ancre & {
+  type: 'echelle_rv'
+  /** Valeurs reprises des fiches de test de la plateforme. */
+  tests: { nom: string; rv_pos: number; rv_neg: number; note?: string }[]
+  /** Probabilité avant le test au départ, en %. */
+  depart?: number
+}
 
 export type VisuelFauxPositifs = Ancre & {
   type: 'faux_positifs'
