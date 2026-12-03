@@ -2,7 +2,9 @@
 
 import { useState, type ReactNode } from 'react'
 import Centralisation from './Centralisation'
+import Cartes from './Cartes'
 import Comparatif from './Comparatif'
+import Compteur from './Compteur'
 import EchelleRv from './EchelleRv'
 import FauxPositifs from './FauxPositifs'
 import Frise from './Frise'
@@ -14,6 +16,10 @@ function Rendu({ v }: { v: Visuel }) {
       return <Comparatif v={v} />
     case 'frise':
       return <Frise v={v} />
+    case 'cartes':
+      return <Cartes v={v} />
+    case 'compteur':
+      return <Compteur v={v} />
     case 'echelle_rv':
       return <EchelleRv v={v} />
     case 'faux_positifs':
@@ -55,12 +61,21 @@ export default function CorpsAvecVisuels({ html, visuels }: { html: string; visu
   if (!visuels?.length) return <div className="region-html text-slate-700" dangerouslySetInnerHTML={{ __html: html }} />
 
   const morceaux = blocs(html)
+  const dernier = morceaux.length - 1
+  const debut = (v: Visuel) => Math.min(v.paragraphe, dernier)
+  const fin = (v: Visuel) => Math.min(Math.max(v.jusqua ?? v.paragraphe, v.paragraphe), dernier)
+  // Blocs masqués par un visuel qui les remplace.
+  const masque = (i: number) => visuels.some((v) => v.remplace && debut(v) <= i && i <= fin(v))
+
   const sortie: ReactNode[] = []
   morceaux.forEach((b, i) => {
-    const ici = visuels.filter((v) => Math.min(v.paragraphe, morceaux.length - 1) === i)
-    const remplace = ici.some((v) => v.remplace)
-    if (!remplace) sortie.push(<div key={`p${i}`} className="region-html text-slate-700" dangerouslySetInnerHTML={{ __html: b }} />)
-    ici.forEach((v, j) => sortie.push(<BlocVisuel key={`v${i}-${j}`} v={v} texte={v.remplace ? b : undefined} />))
+    if (!masque(i)) sortie.push(<div key={`p${i}`} className="region-html text-slate-700" dangerouslySetInnerHTML={{ __html: b }} />)
+    // Un visuel qui remplace s'affiche à la place de son premier bloc ; sinon après le bloc d'ancrage.
+    visuels.forEach((v, j) => {
+      if (debut(v) !== i) return
+      const texte = v.remplace ? morceaux.slice(debut(v), fin(v) + 1).join('') : undefined
+      sortie.push(<BlocVisuel key={`v${j}`} v={v} texte={texte} />)
+    })
   })
   return <div className="space-y-4">{sortie}</div>
 }

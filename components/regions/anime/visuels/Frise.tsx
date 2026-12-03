@@ -16,7 +16,13 @@ export default function Frise({ v }: { v: VisuelFrise }) {
             {i < vues - 1 && <span className="absolute left-[15px] top-8 h-[calc(100%-12px)] w-0.5 bg-violet-200" aria-hidden />}
             <span
               className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                e.accent ? 'bg-amber-500 text-white' : 'bg-violet-600 text-white'
+                e.ton === 'alerte'
+                  ? 'bg-rose-600 text-white'
+                  : e.ton === 'calme'
+                    ? 'bg-emerald-600 text-white'
+                    : e.accent || e.ton === 'attention'
+                      ? 'bg-amber-500 text-white'
+                      : 'bg-violet-600 text-white'
               }`}
             >
               {i + 1}

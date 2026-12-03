@@ -64,3 +64,10 @@ Chantier en cours : la mise en scène des parcours régionaux avec les
 personnages des vidéos OsteoUpgrade. Avant d'y toucher, lire
 `docs/PARCOURS_ANIMES.md`, section « Reprise du travail » : ligne directrice,
 circuit des images, état d'avancement et prochaines étapes.
+
+À chaque chapitre mis en scène, passer chaque section au crible : ce qui se
+voit mieux qu'il ne se lit (comparaison, séquence, critères à compter,
+notions à distinguer) devient un visuel interactif (colonne
+`region_chapter_sections.visuels`, composants dans
+`components/regions/anime/visuels/`), sans rien ajouter au contenu du
+chapitre.

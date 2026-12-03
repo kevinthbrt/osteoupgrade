@@ -82,32 +82,50 @@ seront animés.
 
 ### Les visuels interactifs dans les sections
 
-Ce qui se voit mieux qu’il ne se lit (une comparaison point par point, une
-séquence, un calcul, une topographie) devient un visuel interactif dans
-l’encart de la section. La colonne `region_chapter_sections.visuels` (jsonb,
-tableau) les décrit ; le texte en base n’est pas modifié. Chaque visuel
-s’accroche à un bloc du texte (`paragraphe`, index à partir de 0) : il
-s’affiche juste après, ou à sa place avec `remplace: true`, le paragraphe
-restant lisible derrière « Lire en texte ». Composants dans
-`components/regions/anime/visuels/`, types dans `types.ts` :
+**Règle de l’équipe : à chaque chapitre mis en scène, passer chaque section
+au crible.** Ce qui se voit mieux qu’il ne se lit (deux tableaux qui se
+ressemblent, une séquence, des critères qui se comptent, des notions à
+distinguer, un calcul) devient un visuel interactif dans l’encart, posé par
+la migration du chapitre. Un gros pavé de texte qui énumère est le signal.
 
-- `comparatif` : deux colonnes, un critère révélé à chaque clic, un pied
-  pleine largeur ;
-- `frise` : une séquence dévoilée étape par étape, `accent` pour l’étape à
-  retenir ;
+La colonne `region_chapter_sections.visuels` (jsonb, tableau) les décrit ; le
+texte en base n’est pas modifié. Chaque visuel s’accroche à un bloc du texte
+(`paragraphe`, index du `<p>` à partir de 0) : il s’affiche juste après, ou à
+sa place avec `remplace: true` (`jusqua` étend le remplacement aux blocs
+suivants, inclus). Le texte remplacé reste lisible derrière « Lire en
+texte ». Composants dans `components/regions/anime/visuels/`, types dans
+`types.ts` :
+
+- `comparatif` : deux colonnes ou plus (`a` et `b`, ou `valeurs`), un
+  critère révélé à chaque clic, un `pied` pleine largeur ; sur mobile, un
+  bloc par critère ;
+- `frise` : une séquence dévoilée étape par étape ; `accent` pour l’étape à
+  retenir, `ton` (`alerte`, `attention`, `calme`) pour des niveaux de
+  gravité ;
+- `cartes` : des cartes à retourner, la question ou le nom devant,
+  l’explication derrière (`emoji` facultatif, `intro` au-dessus) ;
+- `compteur` : des critères à cocher, le verdict suit le nombre coché
+  (`paliers` par `min`), un item `fort` impose `si_fort` à lui seul ;
 - `echelle_rv` : un test choisi parmi quelques-uns (valeurs reprises de ses
   fiches), la probabilité avant le test, et les deux issues côte à côte
   (RV+ si positif, RV− si négatif), avec le verdict des seuils du chapitre 3.
   Ne jamais mettre RV+ et RV− sur une même échelle : c’est le résultat qui
-  décide lequel s'applique ;
+  décide lequel s’applique ;
 - `faux_positifs` : mille patients testés, la part de vrais malades parmi
   les positifs selon la fréquence de la maladie ;
 - `centralisation` : silhouette de dos schématique, la douleur suit les
   séries de répétitions (centralisation, périphérisation, rien).
 
-Pas d’anatomie fine : des schémas logiques et des silhouettes simples.
-Pilote (`20261203_lombaire_69_visuels_pilote.sql`) : chapitre 3 (sections 1
-et 2), chapitre 10 (sections 2 et 4), chapitre 16 (section 1).
+Les textes d’un visuel reprennent le chapitre, sans rien y ajouter qui n’y
+soit pas : un seuil, une valeur ou un conseil absent du texte n’entre pas
+dans un visuel. Pas d’anatomie fine : des schémas logiques et des
+silhouettes simples. Un nouveau type se crée quand aucun des existants ne
+convient, et s’ajoute à cette liste.
+
+Faits : pilote (`20261203_lombaire_69_visuels_pilote.sql`, chapitres 3, 10
+et 16), puis passage au crible des chapitres 1 à 22
+(`20261203_lombaire_71_visuels_chapitres_1_a_22.sql`) : 41 visuels dans 40
+sections.
 
 ### Le circuit d’une image
 
@@ -260,7 +278,8 @@ et 2), chapitre 10 (sections 2 et 4), chapitre 16 (section 1).
   de quatre : relecture entre deux lots, prompts des plans donnés d’un
   coup.
   Pour chaque chapitre : proposer le scénario,
-  écrire les prompts des images manquantes, intégrer, activer.
+  écrire les prompts des images manquantes, passer les sections au crible
+  des visuels interactifs, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
   maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées
   et portent des signes dessinés. Leurs prompts sont dans
@@ -377,8 +396,10 @@ Pour chaque chapitre, dans l’ordre :
    (`docs/AUDIT_PARCOURS_LOMBAIRE.md`) ;
 2. choisir ensemble les scènes : une existante ou une nouvelle ;
 3. lister les images manquantes et fournir les prompts ;
-4. écrire la migration ;
-5. relire en brouillon avant publication.
+4. passer chaque section au crible des visuels interactifs (voir « Les
+   visuels interactifs dans les sections ») ;
+5. écrire la migration ;
+6. relire en brouillon avant publication.
 
 ## Catalogue de scènes
 
