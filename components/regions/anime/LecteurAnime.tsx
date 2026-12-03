@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   Activity,
   AlertTriangle,
@@ -18,6 +18,7 @@ import {
 import { ActiviteContenu, enregistrerTentative, estNotee } from '../ChapterActivities'
 import Personnage, { Bulle, Scene } from './Personnage'
 import FinChapitre from './FinChapitre'
+import OutilsSection, { type ClusterLie, type TestLie, type TestOrtho } from './OutilsSection'
 import { jouer, useSons } from '@/lib/sons'
 import { noterJourEtude, POINTS_CHAPITRE, POINTS_EXERCICE, type Badge } from '@/lib/progression'
 import type { RegionActivity, RegionChapter, RegionSection, SectionCallout } from '@/lib/region-modules'
@@ -36,6 +37,10 @@ type Props = {
   retourParcours: string
   /** Badge gagné en terminant ce chapitre, s'il complète sa partie. */
   badge?: Badge | null
+  /** Tests et clusters du chapitre : ceux qui ont une section s'affichent dans son encart. */
+  tests?: TestLie[]
+  clusters?: ClusterLie[]
+  testsDuCluster?: Record<string, TestOrtho[]>
 }
 
 type Etape =
@@ -98,6 +103,9 @@ export default function LecteurAnime({
   suivant,
   retourParcours,
   badge = null,
+  tests = [],
+  clusters = [],
+  testsDuCluster = {},
 }: Props) {
   const etapes = useMemo(() => construireEtapes(chapter, sections, activities), [chapter, sections, activities])
   const [i, setI] = useState(0)
@@ -173,7 +181,15 @@ export default function LecteurAnime({
 
       <div key={i} className="etape-entre">
         {etape.type === 'intro' && <Intro chapter={chapter} />}
-        {etape.type === 'section' && <EtapeSection section={etape.section} />}
+        {etape.type === 'section' && (
+          <EtapeSection section={etape.section}>
+            <OutilsSection
+              tests={tests.filter((t) => t.section_index === etape.section.order_index)}
+              clusters={clusters.filter((c) => c.section_index === etape.section.order_index)}
+              testsDuCluster={testsDuCluster}
+            />
+          </EtapeSection>
+        )}
         {etape.type === 'activite' && (
           <EtapeActivite
             activity={etape.activity}
@@ -326,7 +342,7 @@ function Intro({ chapter }: { chapter: RegionChapter }) {
   )
 }
 
-function EtapeSection({ section }: { section: RegionSection }) {
+function EtapeSection({ section, children }: { section: RegionSection; children?: ReactNode }) {
   const style = CALLOUTS[section.callout] || CALLOUTS.none
   const Icone = style.icone
   const texte = (
@@ -339,6 +355,7 @@ function EtapeSection({ section }: { section: RegionSection }) {
       )}
       {section.title && <h2 className="mb-3 text-xl font-semibold text-slate-900">{section.title}</h2>}
       <div className="region-html text-slate-700" dangerouslySetInnerHTML={{ __html: section.body_html }} />
+      {children}
     </section>
   )
 

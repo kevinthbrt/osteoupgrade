@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Tests et clusters dans leur section** (chapitres animés) : chaque test ou cluster du chapitre s’affiche dans l’encart de la section qui en parle, sous « À l’examen », avec ses valeurs, la note du chapitre, la réalisation, la vidéo lue sur place et l’intérêt. Les tests d’un cluster se déplient dans la fiche du cluster. Placés pour les chapitres 3 à 22 du parcours lombaire ; ils ne sont plus répétés en bas de page.
 - **Chapitres 19 à 22 animés** (lot 1) :
   - « Instabilité clinique, spondylolyse et spondylolisthésis » : ouverture « Ça lâche » avec Thomas, QCM sur la règle de Hicks, histoire à choix « Le test négatif » (une gymnaste de 14 ans au test unipodal négatif), « Que dites-vous ? » « Ma vertèbre a glissé » avec Mme Lefèvre, tri final. Les quatre critères de la règle de Hicks sont désormais nommés.
   - « Ceinture pelvienne et sacro-iliaque » : ouverture « Juste là » (signe de Fortin), QCM « Par où commencer ? », vrai-faux sur les tests de position, calculateur replacé après la grossesse, « Que dites-vous ? » « Mon bassin est décalé », histoire à choix « À bascule » avec Thomas (une sacro-iliite aux tests positifs). Cluster de Laslett corrigé : deux positifs sur quatre tests.

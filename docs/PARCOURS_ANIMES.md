@@ -61,6 +61,25 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
 `20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 22
 (pour les 2 et 3, dans la migration qui anime le chapitre).
 
+### Les tests et clusters dans leur section
+
+Dans un chapitre animé, un test ou un cluster lié au chapitre
+(`region_chapter_tests`, `region_chapter_clusters`) s’affiche dans l’encart
+de la section qui en parle, sous un intitulé « À l’examen » : une fiche
+dépliable avec les valeurs (Se, Sp, RV), la note du chapitre, la
+réalisation, la vidéo (lue sur place) et l’intérêt. La colonne
+`section_index` porte l’`order_index` de la section ; sans elle, le test
+reste en bas de page. Un test membre d’un cluster placé dans la même section
+s’affiche dans la fiche du cluster, pas à côté
+(`components/regions/anime/OutilsSection.tsx`).
+
+À faire à chaque chapitre animé qui a des tests : les placer dans la
+migration du chapitre. Placement des chapitres 3 à 22 :
+`20261203_lombaire_68_tests_dans_les_sections.sql`. Restent en bas de page
+les deux chapitres non animés qui ont des tests (« Thérapie manuelle
+lombaire », « Les tests qu’il faut cesser d’utiliser »), à placer quand ils
+seront animés.
+
 ### Le circuit d’une image
 
 1. Claude écrit le prompt dans `Osteoupgrade PUB/Parcours animés/2-a-generer/`
