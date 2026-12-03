@@ -620,6 +620,28 @@ celui qui parle.
 Si un personnage découpé posé sur un décor ne rend pas bien dans une scène, on
 la remplace par un plan par réplique.
 
+### Les schémas : quand une image explique mieux que le texte
+
+L’équipe peut générer des schémas pour expliquer une notion (proposition du
+2 décembre 2026). À envisager à chaque chapitre, en plus des plans, dès
+qu’une notion est spatiale ou se suit en étapes : territoires des racines,
+trajet d’une douleur, centralisation, types de hernie, arbre de décision.
+
+Deux sortes de schémas, selon ce qu’ils contiennent :
+
+- **Illustration anatomique ou corporelle** (une jambe et ses territoires, un
+  disque et sa hernie) : générée par l’équipe avec ChatGPT, dans le style des
+  personnages, **sans aucun texte, chiffre ni flèche légendée** (les modèles
+  d’image déforment les lettres). Les légendes, exactes, sont posées par
+  Claude par-dessus, en HTML.
+- **Schéma logique** (étapes, arbre de décision, comparaison) : dessiné par
+  Claude en SVG, pour que chaque mot et chaque chiffre soient justes.
+
+Un schéma se place dans le texte d’une section, à l’endroit qu’il explique
+(`<figure class="schema">` dans `body_html`), avec une légende courte. Les
+images vont dans `public/schemas/`, les prompts dans `2-a-generer/` comme les
+plans (fichier `schema-chN-<sujet>.txt`).
+
 ### Premier chapitre
 
 `20261129_lombaire_22_chapitre1_anime.sql` met en scène « La lombalgie en
