@@ -86,7 +86,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   (points, série, badges), patient du jour. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
 - **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture`,
-  `ch2-ouverture` à `ch14-ouverture`,
+  `ch2-ouverture` à `ch15-ouverture`,
   personnage `scientifique` (`presente`), attitudes `osteo/attention` et
   `dupont/inquiet`.
 - **Chapitres animés** : « Les fausses croyances » (pilote), « La lombalgie
@@ -149,8 +149,7 @@ texte lu, une fois les balises retirées, n’a pas changé (modèle :
   avec Mme Martin, tri « Référée, radiculalgie ou radiculopathie ? »,
   que_dire « Une hernie pareille » avec M. Dupont, histoire à choix « Plus
   bas » avec Thomas, vrai-faux « Ce que disent les essais », cas guidé
-  existant en clôture), appliquée le 3 décembre 2026. Le plan
-  `ch15-ouverture` est en attente d’image.
+  existant en clôture), appliquée le 3 décembre 2026.
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
@@ -620,27 +619,18 @@ celui qui parle.
 Si un personnage découpé posé sur un décor ne rend pas bien dans une scène, on
 la remplace par un plan par réplique.
 
-### Les schémas : quand une image explique mieux que le texte
+### Les schémas : pas d’anatomie générée
 
-L’équipe peut générer des schémas pour expliquer une notion (proposition du
-3 décembre 2026). À envisager à chaque chapitre, en plus des plans, dès
-qu’une notion est spatiale ou se suit en étapes : territoires des racines,
-trajet d’une douleur, centralisation, types de hernie, arbre de décision.
+Essai du 3 décembre 2026 : des illustrations anatomiques générées par ChatGPT
+(territoires des racines, types de hernie). Résultat jugé insuffisant par
+l’équipe : frontières des dermatomes trop nettes, plante mal attribuée,
+structures nerveuses inventées dans le canal. **Décision : aucune
+illustration anatomique générée par IA.** Les images générées restent
+réservées aux personnages, aux décors et aux plans.
 
-Deux sortes de schémas, selon ce qu’ils contiennent :
-
-- **Illustration anatomique ou corporelle** (une jambe et ses territoires, un
-  disque et sa hernie) : générée par l’équipe avec ChatGPT, dans le style des
-  personnages, **sans aucun texte, chiffre ni flèche légendée** (les modèles
-  d’image déforment les lettres). Les légendes, exactes, sont posées par
-  Claude par-dessus, en HTML.
-- **Schéma logique** (étapes, arbre de décision, comparaison) : dessiné par
-  Claude en SVG, pour que chaque mot et chaque chiffre soient justes.
-
-Un schéma se place dans le texte d’une section, à l’endroit qu’il explique
-(`<figure class="schema">` dans `body_html`), avec une légende courte. Les
-images vont dans `public/schemas/`, les prompts dans `2-a-generer/` comme les
-plans (fichier `schema-chN-<sujet>.txt`).
+Si un schéma logique (étapes, arbre de décision, comparaison) peut aider, le
+proposer à l’équipe : il serait dessiné par Claude en SVG, pour que chaque mot
+et chaque chiffre soient justes.
 
 ### Premier chapitre
 
