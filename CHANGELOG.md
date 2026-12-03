@@ -9,6 +9,12 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitres 23 à 26 animés** (lot 2), chacun avec ses visuels interactifs :
+  - « La fracture vertébrale ostéoporotique » : ouverture « Le sac de courses » avec Mme Lefèvre, histoire à choix « En attendant le résultat », « Que dites-vous ? » « Je n’ose plus bouger », vrai-faux « Ce qui protège vraiment », tri « Quel niveau ? ». Conduite à tenir en frise, prise en charge en cartes.
+  - « Le rachis lombaire opéré » : ouverture « Le mot sur le compte rendu » avec M. Dupont, vrai-faux « Ce qu’on cherche », histoire à choix « La cicatrice » avec Mme Martin, « Que dites-vous ? » « Plus jamais mal ? ». L’ancien et le nouveau nom comparés, l’examen en cartes, les situations qui imposent un avis à cocher.
+  - « Ce que recommandent réellement les guidelines » : ouverture « Trois jours au lit » avec Mme Martin, tri « Recommandé ou non ? », « Que dites-vous ? » « La meilleure technique » avec Thomas, histoire à choix « Une bonne traction » avec M. Dupont. Socle commun en cartes, NICE et OMS comparés, trajectoire de la HAS en frise. Le point clé sur le repos au lit reprend le texte : il ralentit la récupération.
+  - « Thérapie manuelle lombaire » : ouverture « Ça a craqué » avec Mme Martin, « Que dites-vous ? » « Remise en place », histoire à choix « À mon âge » avec Mme Lefèvre, QCM « Le SNAG fait mal », tri « Haute vélocité ? ». Règle de Flynn à cocher et placée dans sa section, haute et basse vélocité comparées, SNAG en frise.
+  Texte mis en évidence dans les quatre chapitres.
 - **Léa, 15 ans, gymnaste** (fille de Mme Martin) rejoint les personnages avec six attitudes. Au chapitre 19, c’est elle qui parle de sa douleur dans l’histoire à choix « Le test négatif ».
 - **Plans illustrés des chapitres 19 à 22** : les ouvertures « Ça lâche », « Juste là », « Sur l’os » et « Ma sciatique » se jouent sur leur scène illustrée.
 - **Visuels interactifs dans les chapitres 1 à 22** : chaque section a été passée au crible. 41 visuels au total : tableaux comparatifs (jusqu’à trois colonnes, lisibles sur mobile), frises étape par étape, cartes à retourner, critères à cocher avec leur verdict (ASAS, Hicks, Laslett, trois conditions d’un test neurodynamique, drapeaux rouges de fracture et de tumeur). Le texte d’origine reste derrière « Lire en texte ».

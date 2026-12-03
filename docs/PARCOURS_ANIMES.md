@@ -58,7 +58,7 @@ Quatre procédés, définis dans `app/globals.css` (`.region-html`) :
 
 À poser à chaque chapitre mis en scène, par une migration qui vérifie que le
 texte lu, une fois les balises retirées, n’a pas changé (modèle :
-`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 22
+`20261129_lombaire_23_relief_chapitre1.sql`). Fait pour les chapitres 1 à 26
 (pour les 2 et 3, dans la migration qui anime le chapitre).
 
 ### Les tests et clusters dans leur section
@@ -75,10 +75,10 @@ s’affiche dans la fiche du cluster, pas à côté
 
 À faire à chaque chapitre animé qui a des tests : les placer dans la
 migration du chapitre. Placement des chapitres 3 à 22 :
-`20261203_lombaire_68_tests_dans_les_sections.sql`. Restent en bas de page
-les deux chapitres non animés qui ont des tests (« Thérapie manuelle
-lombaire », « Les tests qu’il faut cesser d’utiliser »), à placer quand ils
-seront animés.
+`20261203_lombaire_68_tests_dans_les_sections.sql`. La règle de Flynn
+(« Thérapie manuelle lombaire ») est placée dans sa section par la migration
+du chapitre. Reste en bas de page « Les tests qu’il faut cesser
+d’utiliser », à placer quand il sera animé.
 
 ### Les visuels interactifs dans les sections
 
@@ -125,7 +125,7 @@ convient, et s’ajoute à cette liste.
 Faits : pilote (`20261203_lombaire_69_visuels_pilote.sql`, chapitres 3, 10
 et 16), puis passage au crible des chapitres 1 à 22
 (`20261203_lombaire_71_visuels_chapitres_1_a_22.sql`) : 41 visuels dans 40
-sections.
+sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
 
 ### Le circuit d’une image
 
@@ -257,6 +257,29 @@ sections.
     chute » avec Mme Lefèvre ; points clés précisés).
   Plans `ch19-ouverture` à `ch22-ouverture` intégrés le 3 décembre
   (`20261203_lombaire_72_plans_chapitres_19_a_22.sql`).
+- **Lot 2, chapitres 23 à 26** (3 décembre), chacun avec ses visuels
+  interactifs :
+  - « La fracture vertébrale ostéoporotique »
+    (`20261203_lombaire_74_chapitre23_anime.sql` : ouverture « Le sac de
+    courses » avec Mme Lefèvre, histoire à choix « En attendant le
+    résultat », que_dire « Je n’ose plus bouger », vrai-faux « Ce qui protège
+    vraiment », tri « Quel niveau ? ») ;
+  - « Le rachis lombaire opéré » (`…_75_chapitre24_anime.sql` : ouverture
+    « Le mot sur le compte rendu » avec M. Dupont, vrai-faux « Ce qu’on
+    cherche », histoire à choix « La cicatrice » avec Mme Martin, QCM
+    existant replacé, que_dire « Plus jamais mal ? ») ;
+  - « Ce que recommandent réellement les guidelines »
+    (`…_76_chapitre25_anime.sql` : ouverture « Trois jours au lit » avec
+    Mme Martin, tri « Recommandé ou non ? », que_dire « La meilleure
+    technique » avec Thomas, histoire à choix « Une bonne traction » avec
+    M. Dupont, vrai-faux existant replacé ; point clé sur le repos au lit
+    aligné sur le texte) ;
+  - « Thérapie manuelle lombaire » (`…_77_chapitre26_anime.sql` :
+    ouverture « Ça a craqué » avec Mme Martin, QCM existant replacé,
+    que_dire « Remise en place », histoire à choix « À mon âge » avec
+    Mme Lefèvre, QCM « Le SNAG fait mal », tri « Haute vélocité ? » ; règle
+    de Flynn placée dans sa section).
+  Prompts des plans `ch23-ouverture` à `ch26-ouverture` dans `2-a-generer/`.
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
@@ -279,9 +302,10 @@ sections.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : lot 2, chapitres 23 à 26 (« La fracture vertébrale
-  ostéoporotique », « Le rachis lombaire opéré », « Ce que recommandent
-  réellement les guidelines », « Thérapie manuelle lombaire »), par lots
+- **Ensuite** : intégrer les plans du lot 2 à leur arrivée, puis le lot 3,
+  chapitres 27 à 30 (« Exercice, McKenzie et contrôle moteur »,
+  « Adjuvants : puncture sèche, neurodynamique et le reste », « Éducation et
+  adaptation au profil », « Grossesse et post-partum »), par lots
   de quatre : relecture entre deux lots, prompts des plans donnés d’un
   coup.
   Pour chaque chapitre : proposer le scénario,
