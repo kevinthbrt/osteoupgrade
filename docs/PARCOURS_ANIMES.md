@@ -260,11 +260,12 @@ sections.
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
-  Mac dans `1-references/lea.png`). Ses six attitudes sont à générer une à
-  une sur fond transparent, comme pour Thomas (prompts dans
-  `2-a-generer/lea/`) : `neutre` (par défaut), `douleur`, `raconte`,
-  `reflechit`, `soulage`, `inquiet`. À leur arrivée : les placer dans
-  `public/personnages/lea/` et déclarer `lea` dans `lib/personnages.ts`.
+  Mac dans `1-references/lea.png`). Six attitudes générées une à une sur
+  fond transparent, comme pour Thomas : `neutre` (par défaut), `raconte`,
+  `douleur`, `reflechit`, `soulage`, `inquiet`, dans
+  `public/personnages/lea/`, déclarées dans `lib/personnages.ts`. Elle tient
+  au chapitre 19 l’histoire à choix « Le test négatif », à la place de sa
+  mère (`20261203_lombaire_73_lea_chapitre19.sql`).
 - **Thomas, 29 ans** (patient jeune, lombalgie inflammatoire) : planche
   gardée comme référence dans `docs/planches/thomas.webp` (et sur le Mac dans
   `1-references/thomas.png`). Attitudes générées une à une sur fond
@@ -703,7 +704,7 @@ Une image livrée est rognée à son contenu, convertie en WebP et placée dans
 Patients prévus, créés au fil des chapitres qui en ont besoin : Thomas
 (29 ans, développeur, lombalgie inflammatoire), Mme Martin
 (45 ans, secrétaire, drapeaux jaunes), Karim (38 ans, bâtiment, travail),
-Léa (26 ans, coureuse), Sophie (enceinte), Hugo (15 ans, gymnaste),
+Léa (15 ans, gymnaste, fille de Mme Martin), Sophie (enceinte),
 Mme Lefèvre (78 ans, ostéoporose), M. Garnier (69 ans, ancien fumeur,
 sténose et anévrisme).
 

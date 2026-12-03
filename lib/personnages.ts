@@ -10,7 +10,7 @@
  * méthode, le patient le vécu, les personnages anatomiques les mécanismes.
  */
 
-export type PersonnageId = 'osteo' | 'dupont' | 'thomas' | 'martin' | 'lefevre' | 'scientifique' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
+export type PersonnageId = 'osteo' | 'dupont' | 'thomas' | 'martin' | 'lea' | 'lefevre' | 'scientifique' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
 
 type Fiche = {
   nom: string
@@ -32,6 +32,14 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
   thomas: {
     nom: 'Thomas',
     role: 'Thomas',
+    defaut: 'neutre',
+    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet'],
+  },
+  // Léa, 15 ans : la gymnaste, fille de Mme Martin (spondylolyse, enfant et
+  // adolescent, sportif).
+  lea: {
+    nom: 'Léa',
+    role: 'Léa',
     defaut: 'neutre',
     expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet'],
   },
@@ -119,6 +127,7 @@ export const REGARDS: Record<string, 'gauche' | 'droite'> = {
   'thomas/douleur': 'droite',
   'lefevre/douleur': 'droite',
   'martin/douleur': 'droite',
+  'lea/douleur': 'droite',
   'scientifique/presente': 'gauche',
 }
 
@@ -158,6 +167,10 @@ const EMOTIONS_PAR_DEFAUT: Record<string, Emotion> = {
   'martin/inquiet': 'sueur',
   'martin/reflechit': 'question',
   'martin/soulage': 'etoiles',
+  'lea/douleur': 'eclair',
+  'lea/inquiet': 'sueur',
+  'lea/reflechit': 'question',
+  'lea/soulage': 'etoiles',
 }
 
 export function emotionPar(id: string, expression?: string | null): Emotion {
