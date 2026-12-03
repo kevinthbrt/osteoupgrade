@@ -623,7 +623,7 @@ la remplace par un plan par réplique.
 ### Les schémas : quand une image explique mieux que le texte
 
 L’équipe peut générer des schémas pour expliquer une notion (proposition du
-2 décembre 2026). À envisager à chaque chapitre, en plus des plans, dès
+3 décembre 2026). À envisager à chaque chapitre, en plus des plans, dès
 qu’une notion est spatiale ou se suit en étapes : territoires des racines,
 trajet d’une douleur, centralisation, types de hernie, arbre de décision.
 
