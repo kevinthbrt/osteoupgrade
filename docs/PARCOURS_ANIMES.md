@@ -301,10 +301,9 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
     de personnage enceinte ; tri « Sans attendre ? », vrai-faux « Ce qu’on
     fait », QCM « Après l’accouchement »).
   Plans `ch27-ouverture` à `ch29-ouverture` intégrés le 4 décembre
-  (`20261204_lombaire_84_plans_chapitres_27_a_30.sql`). Le plan du
-  chapitre 30 montrait Mme Martin : retiré quand Sophie a repris le chapitre,
-  l’ouverture se joue sur le décor du cabinet en attendant le plan avec elle
-  (`2-a-generer/plan-ch30-ouverture.txt`).
+  (`20261204_lombaire_84_plans_chapitres_27_a_30.sql`). Le premier plan du
+  chapitre 30 montrait Mme Martin : remplacé par le plan avec Sophie
+  (`20261204_lombaire_86_plan_chapitre30_sophie.sql`).
 - **Sophie, 32 ans, enceinte de sept mois** (institutrice), pour « Grossesse
   et post-partum » : planche validée le 4 décembre, gardée comme référence
   dans `docs/planches/sophie.webp` (et sur le Mac dans
@@ -340,9 +339,7 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   le lot 4, chapitres 31 à 34 (« L’enfant et l’adolescent », « Le sujet
   âgé », « Le sportif : reprendre et prévenir », « Le travail : maintenir et
   reprendre »), par lots de quatre : relecture entre deux lots, prompts des
-  plans donnés d’un coup. Intégrer le plan du chapitre 30 avec Sophie
-  dès qu’il est généré (repasser l’ouverture en plan, comme la migration 84).
-  Pour chaque chapitre : proposer le scénario,
+  plans donnés d’un coup.   Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, passer les sections au crible
   des visuels interactifs, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
