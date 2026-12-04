@@ -335,11 +335,11 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : intégrer les plans 27 à 30 dès qu’ils sont générés, puis
-  le lot 4, chapitres 31 à 34 (« L’enfant et l’adolescent », « Le sujet
+- **Ensuite** : le lot 4, chapitres 31 à 34 (« L’enfant et l’adolescent », « Le sujet
   âgé », « Le sportif : reprendre et prévenir », « Le travail : maintenir et
   reprendre »), par lots de quatre : relecture entre deux lots, prompts des
-  plans donnés d’un coup.   Pour chaque chapitre : proposer le scénario,
+  plans donnés d’un coup.
+  Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, passer les sections au crible
   des visuels interactifs, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
