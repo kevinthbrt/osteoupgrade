@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Plans illustrés des chapitres 27 à 30** : les ouvertures « Lequel je choisis ? », « La fenêtre », « Le dos fragile » et « C’est normal » se jouent sur leur scène illustrée.
 - **Chapitres 27 à 30 animés** (lot 3), chacun avec ses visuels interactifs :
   - « Exercice, McKenzie et contrôle moteur » : ouverture « Lequel je choisis ? » avec Thomas, histoire à choix « La bonne direction » avec Mme Martin, QCM « Pour qui le gainage ? », « Que dites-vous ? » « Douze exercices » avec M. Dupont, vrai-faux « La douleur autorisée ». Démarche McKenzie et progression du contrôle moteur en frises, extension et flexion comparées, prescription utilisable et douleur acceptable à cocher.
   - « Adjuvants » : ouverture « La fenêtre » avec M. Dupont, QCM « Par où commencer ? », histoire à choix « La ceinture » avec Mme Lefèvre, tri « Fenêtre ou traitement ? ». Sliders et tensioners comparés, adjuvants passifs et refus en cartes, règle des adjuvants en frise.
