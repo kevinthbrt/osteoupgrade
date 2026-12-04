@@ -9,6 +9,12 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitres 27 à 30 animés** (lot 3), chacun avec ses visuels interactifs :
+  - « Exercice, McKenzie et contrôle moteur » : ouverture « Lequel je choisis ? » avec Thomas, histoire à choix « La bonne direction » avec Mme Martin, QCM « Pour qui le gainage ? », « Que dites-vous ? » « Douze exercices » avec M. Dupont, vrai-faux « La douleur autorisée ». Démarche McKenzie et progression du contrôle moteur en frises, extension et flexion comparées, prescription utilisable et douleur acceptable à cocher.
+  - « Adjuvants » : ouverture « La fenêtre » avec M. Dupont, QCM « Par où commencer ? », histoire à choix « La ceinture » avec Mme Lefèvre, tri « Fenêtre ou traitement ? ». Sliders et tensioners comparés, adjuvants passifs et refus en cartes, règle des adjuvants en frise.
+  - « Éducation et adaptation au profil » : ouverture « Le dos fragile » avec M. Dupont, tris « À dire ou à supprimer ? » et « Quoi faire ? », vrai-faux « RESTORE », « Que dites-vous ? » « Combien de séances ? » avec Mme Martin. Formulations de remplacement, tableau clinique et thérapie fonctionnelle cognitive en cartes, niveau de risque et cadrage des séances en frises. Le deuxième point clé ne cite plus de phrases absentes du texte.
+  - « Grossesse et post-partum » : ouverture « C’est normal », où Mme Martin parle de sa belle-fille enceinte, tri « Sans attendre ? », vrai-faux « Ce qu’on fait », QCM « Après l’accouchement ». Signes d’alerte en frise, prise en charge en cartes.
+  Texte mis en évidence dans les quatre chapitres.
 - **Plans illustrés des chapitres 23 à 26** : les ouvertures « Le sac de courses », « Le mot sur le compte rendu », « Trois jours au lit » et « Ça a craqué » se jouent sur leur scène illustrée.
 - **Questionnaires** : l’encart d’avertissement (traduction non officielle, licence) n’apparaît plus dans les chapitres ni dans l’aperçu partagé. Il reste visible dans l’administration.
 - **Chapitres 23 à 26 animés** (lot 2), chacun avec ses visuels interactifs :

@@ -281,6 +281,27 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
     de Flynn placée dans sa section).
   Plans `ch23-ouverture` à `ch26-ouverture` intégrés le 4 décembre
   (`20261204_lombaire_79_plans_chapitres_23_a_26.sql`).
+- **Lot 3, chapitres 27 à 30** (4 décembre), chacun avec ses visuels
+  interactifs :
+  - « Exercice, McKenzie et contrôle moteur »
+    (`20261204_lombaire_80_chapitre27_anime.sql` : ouverture « Lequel je
+    choisis ? » avec Thomas, histoire à choix « La bonne direction » avec
+    Mme Martin, QCM « Pour qui le gainage ? », que_dire « Douze exercices »
+    avec M. Dupont, vrai-faux « La douleur autorisée ») ;
+  - « Adjuvants » (`…_81_chapitre28_anime.sql` : ouverture « La fenêtre »
+    avec M. Dupont, QCM « Par où commencer ? », histoire à choix « La
+    ceinture » avec Mme Lefèvre, tri « Fenêtre ou traitement ? ») ;
+  - « Éducation et adaptation au profil » (`…_82_chapitre29_anime.sql` :
+    ouverture « Le dos fragile » avec M. Dupont, tris « À dire ou à
+    supprimer ? » et « Quoi faire ? », vrai-faux « RESTORE », que_dire
+    « Combien de séances ? » avec Mme Martin ; le deuxième point clé ne
+    cite plus de phrases absentes du texte) ;
+  - « Grossesse et post-partum » (`…_83_chapitre30_anime.sql` : ouverture
+    « C’est normal », où Mme Martin parle de sa belle-fille enceinte, faute
+    de personnage enceinte ; tri « Sans attendre ? », vrai-faux « Ce qu’on
+    fait », QCM « Après l’accouchement »).
+  Prompts des plans `plan-ch27-ouverture` à `plan-ch30-ouverture` déposés
+  sur le Mac dans `2-a-generer/`.
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
@@ -303,12 +324,12 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : le lot 3,
-  chapitres 27 à 30 (« Exercice, McKenzie et contrôle moteur »,
-  « Adjuvants : puncture sèche, neurodynamique et le reste », « Éducation et
-  adaptation au profil », « Grossesse et post-partum »), par lots
-  de quatre : relecture entre deux lots, prompts des plans donnés d’un
-  coup.
+- **Ensuite** : intégrer les plans 27 à 30 dès qu’ils sont générés, puis
+  le lot 4, chapitres 31 à 34 (« L’enfant et l’adolescent », « Le sujet
+  âgé », « Le sportif : reprendre et prévenir », « Le travail : maintenir et
+  reprendre »), par lots de quatre : relecture entre deux lots, prompts des
+  plans donnés d’un coup. Une patiente enceinte (Sophie) reste à créer si
+  l’on veut la mettre en scène directement.
   Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, passer les sections au crible
   des visuels interactifs, intégrer, activer.
