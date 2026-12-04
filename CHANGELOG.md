@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Plans illustrés des chapitres 23 à 26** : les ouvertures « Le sac de courses », « Le mot sur le compte rendu », « Trois jours au lit » et « Ça a craqué » se jouent sur leur scène illustrée.
 - **Questionnaires** : l’encart d’avertissement (traduction non officielle, licence) n’apparaît plus dans les chapitres ni dans l’aperçu partagé. Il reste visible dans l’administration.
 - **Chapitres 23 à 26 animés** (lot 2), chacun avec ses visuels interactifs :
   - « La fracture vertébrale ostéoporotique » : ouverture « Le sac de courses » avec Mme Lefèvre, histoire à choix « En attendant le résultat », « Que dites-vous ? » « Je n’ose plus bouger », vrai-faux « Ce qui protège vraiment », tri « Quel niveau ? ». Conduite à tenir en frise, prise en charge en cartes.

@@ -279,7 +279,8 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
     que_dire « Remise en place », histoire à choix « À mon âge » avec
     Mme Lefèvre, QCM « Le SNAG fait mal », tri « Haute vélocité ? » ; règle
     de Flynn placée dans sa section).
-  Prompts des plans `ch23-ouverture` à `ch26-ouverture` dans `2-a-generer/`.
+  Plans `ch23-ouverture` à `ch26-ouverture` intégrés le 4 décembre
+  (`20261204_lombaire_79_plans_chapitres_23_a_26.sql`).
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
@@ -302,7 +303,7 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : intégrer les plans du lot 2 à leur arrivée, puis le lot 3,
+- **Ensuite** : le lot 3,
   chapitres 27 à 30 (« Exercice, McKenzie et contrôle moteur »,
   « Adjuvants : puncture sèche, neurodynamique et le reste », « Éducation et
   adaptation au profil », « Grossesse et post-partum »), par lots
