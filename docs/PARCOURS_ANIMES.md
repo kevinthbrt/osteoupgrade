@@ -313,6 +313,27 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   droite de l’écran. Elle raconte l’ouverture « C’est normal » et tient
   deux sections du chapitre 30 ; Mme Martin garde « Après l’accouchement »
   (`20261204_lombaire_85_sophie_chapitre30.sql`).
+- **Lot 4, chapitres 31 à 34** (4 décembre), chacun avec ses visuels
+  interactifs :
+  - « L’enfant et l’adolescent » (`20261204_lombaire_87_chapitre31_anime.sql` :
+    ouverture « Le cartable » avec Léa et Mme Martin, tris « Avis médical ? »
+    et « Quel tableau ? », histoire à choix « Les consignes » ; correction
+    sur la scoliose idiopathique, qui n’est pas toujours indolore, d’après
+    Ramirez, JBJS 1997, et point clé aligné) ;
+  - « Le sujet âgé » (`…_88_chapitre32_anime.sql` : ouverture « L’usure » avec
+    Mme Lefèvre, vrai-faux « Ce que l’âge change », QCM « Avant de traiter »,
+    que_dire « Quel exercice ? ») ;
+  - « Le sportif : reprendre et prévenir » (`…_89_chapitre33_anime.sql` :
+    ouverture « Combien de semaines ? » avec Léa, QCM « Le lendemain », tri
+    « Qu’est-ce qu’on cherche ? », vrai-faux « Prévenir », que_dire « Le
+    gainage à part » avec Thomas) ;
+  - « Le travail : maintenir et reprendre » (`…_90_chapitre34_anime.sql` :
+    ouverture « Un mois d’arrêt » avec Mme Martin, que_dire « Mon travail
+    m’abîme » avec Thomas, tri « Quel dispositif ? », vrai-faux « Ce qui
+    prévient » ; seuils des visites vérifiés sur le code du travail, version
+    de juin 2026).
+  Prompts des plans `plan-ch31-ouverture` à `plan-ch34-ouverture` déposés
+  sur le Mac dans `2-a-generer/`.
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
@@ -335,10 +356,13 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : le lot 4, chapitres 31 à 34 (« L’enfant et l’adolescent », « Le sujet
-  âgé », « Le sportif : reprendre et prévenir », « Le travail : maintenir et
-  reprendre »), par lots de quatre : relecture entre deux lots, prompts des
-  plans donnés d’un coup.
+- **Ensuite** : intégrer les plans 31 à 34 dès qu’ils sont générés, puis
+  le lot 5 : les chapitres encore statiques, « Les tests qu’il faut cesser
+  d’utiliser » (35), « Pourquoi tout semble marcher » (37), « Ce que le
+  médecin propose » (38) et « L’imagerie lombaire » (39). Restent ensuite
+  « Réorienter » (40), les cas cliniques (41) et l’arbre de décision (42).
+  Par lots de quatre : relecture entre deux lots, prompts des plans donnés
+  d’un coup.
   Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, passer les sections au crible
   des visuels interactifs, intégrer, activer.

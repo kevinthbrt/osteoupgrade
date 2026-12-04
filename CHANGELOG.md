@@ -9,6 +9,12 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitres 31 à 34 animés** (lot 4), chacun avec ses visuels interactifs :
+  - « L’enfant et l’adolescent » : ouverture « Le cartable » avec Léa et sa mère, tris « Avis médical ? » et « Quel tableau ? », histoire à choix « Les consignes ». Adolescent et jeune enfant comparés, signes d’alerte à cocher, tableaux et conduite en cartes. Le texte sur la scoliose idiopathique est corrigé : une douleur modérée y est fréquente (près d’un adolescent sur quatre au diagnostic), c’est la douleur marquée, nocturne ou atypique qui fait chercher une lésion.
+  - « Le sujet âgé » : ouverture « L’usure » avec Mme Lefèvre, vrai-faux « Ce que l’âge change », QCM « Avant de traiter », « Que dites-vous ? » « Quel exercice ? ». Causes plus probables, traitements à demander et adaptations en cartes, socle d’exercice à cocher, les deux discours comparés.
+  - « Le sportif : reprendre et prévenir » : ouverture « Combien de semaines ? » avec Léa, QCM « Le lendemain », tri « Qu’est-ce qu’on cherche ? », vrai-faux « Prévenir », « Que dites-vous ? » « Le gainage à part » avec Thomas. Critères de reprise à cocher, étapes en frise, tableaux d’alerte et prévention en cartes.
+  - « Le travail : maintenir et reprendre » : ouverture « Un mois d’arrêt » avec Mme Martin, « Que dites-vous ? » « Mon travail m’abîme » avec Thomas, tri « Quel dispositif ? », vrai-faux « Ce qui prévient ». Rester ou s’arrêter comparés, gestes du thérapeute, dispositifs et prévention en cartes.
+  Texte mis en évidence dans les quatre chapitres.
 - **Sophie, 32 ans, enceinte de sept mois**, rejoint les personnages avec six attitudes. Elle reprend le chapitre « Grossesse et post-partum » : c’est elle qui raconte l’ouverture « C’est normal » et qui tient deux sections ; Mme Martin garde l’après-accouchement.
 - **Plans illustrés des chapitres 27 à 30** : les ouvertures « Lequel je choisis ? », « La fenêtre », « Le dos fragile » et « C’est normal » (avec Sophie) se jouent sur leur scène illustrée.
 - **Chapitres 27 à 30 animés** (lot 3), chacun avec ses visuels interactifs :
