@@ -10,7 +10,7 @@
  * méthode, le patient le vécu, les personnages anatomiques les mécanismes.
  */
 
-export type PersonnageId = 'osteo' | 'dupont' | 'thomas' | 'martin' | 'lea' | 'lefevre' | 'scientifique' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
+export type PersonnageId = 'osteo' | 'dupont' | 'thomas' | 'martin' | 'lea' | 'sophie' | 'lefevre' | 'scientifique' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
 
 type Fiche = {
   nom: string
@@ -40,6 +40,13 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
   lea: {
     nom: 'Léa',
     role: 'Léa',
+    defaut: 'neutre',
+    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet'],
+  },
+  // Sophie, 32 ans, enceinte de sept mois : grossesse et post-partum.
+  sophie: {
+    nom: 'Sophie',
+    role: 'Sophie',
     defaut: 'neutre',
     expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet'],
   },
@@ -128,6 +135,12 @@ export const REGARDS: Record<string, 'gauche' | 'droite'> = {
   'lefevre/douleur': 'droite',
   'martin/douleur': 'droite',
   'lea/douleur': 'droite',
+  'sophie/neutre': 'droite',
+  'sophie/raconte': 'droite',
+  'sophie/douleur': 'droite',
+  'sophie/reflechit': 'droite',
+  'sophie/soulage': 'droite',
+  'sophie/inquiet': 'droite',
   'scientifique/presente': 'gauche',
 }
 
@@ -171,6 +184,10 @@ const EMOTIONS_PAR_DEFAUT: Record<string, Emotion> = {
   'lea/inquiet': 'sueur',
   'lea/reflechit': 'question',
   'lea/soulage': 'etoiles',
+  'sophie/douleur': 'eclair',
+  'sophie/inquiet': 'sueur',
+  'sophie/reflechit': 'question',
+  'sophie/soulage': 'etoiles',
 }
 
 export function emotionPar(id: string, expression?: string | null): Emotion {

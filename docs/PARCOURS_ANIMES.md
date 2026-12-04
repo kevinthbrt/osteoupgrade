@@ -300,18 +300,20 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
     « C’est normal », où Mme Martin parle de sa belle-fille enceinte, faute
     de personnage enceinte ; tri « Sans attendre ? », vrai-faux « Ce qu’on
     fait », QCM « Après l’accouchement »).
-  Plans `ch27-ouverture` à `ch30-ouverture` intégrés le 4 décembre
-  (`20261204_lombaire_84_plans_chapitres_27_a_30.sql`). Celui du chapitre 30
-  montre encore Mme Martin et son téléphone : à refaire avec Sophie.
+  Plans `ch27-ouverture` à `ch29-ouverture` intégrés le 4 décembre
+  (`20261204_lombaire_84_plans_chapitres_27_a_30.sql`). Le plan du
+  chapitre 30 montrait Mme Martin : retiré quand Sophie a repris le chapitre,
+  l’ouverture se joue sur le décor du cabinet en attendant le plan avec elle
+  (`2-a-generer/plan-ch30-ouverture.txt`).
 - **Sophie, 32 ans, enceinte de sept mois** (institutrice), pour « Grossesse
   et post-partum » : planche validée le 4 décembre, gardée comme référence
   dans `docs/planches/sophie.webp` (et sur le Mac dans
-  `1-references/sophie.png`). Ses six attitudes (`neutre`, `raconte`,
-  `douleur`, `reflechit`, `soulage`, `inquiet`) et le plan du chapitre 30
-  avec elle sont à générer (`2-a-generer/casting/` et
-  `plan-ch30-ouverture.txt`). Une fois livrées, elle reprend l’ouverture et
-  les sections du chapitre 30 ; Mme Martin garde l’après-accouchement, comme
-  souvenir de ses propres grossesses.
+  `1-references/sophie.png`). Six attitudes sur fond transparent :
+  `neutre` (par défaut), `raconte`, `douleur`, `reflechit`, `soulage`,
+  `inquiet`, dans `public/personnages/sophie/`, toutes tournées vers la
+  droite de l’écran. Elle raconte l’ouverture « C’est normal » et tient
+  deux sections du chapitre 30 ; Mme Martin garde « Après l’accouchement »
+  (`20261204_lombaire_85_sophie_chapitre30.sql`).
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
@@ -338,8 +340,8 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   le lot 4, chapitres 31 à 34 (« L’enfant et l’adolescent », « Le sujet
   âgé », « Le sportif : reprendre et prévenir », « Le travail : maintenir et
   reprendre »), par lots de quatre : relecture entre deux lots, prompts des
-  plans donnés d’un coup. Intégrer Sophie au chapitre 30 dès que ses
-  attitudes sont livrées.
+  plans donnés d’un coup. Intégrer le plan du chapitre 30 avec Sophie
+  dès qu’il est généré (repasser l’ouverture en plan, comme la migration 84).
   Pour chaque chapitre : proposer le scénario,
   écrire les prompts des images manquantes, passer les sections au crible
   des visuels interactifs, intégrer, activer.
