@@ -332,8 +332,9 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
     m’abîme » avec Thomas, tri « Quel dispositif ? », vrai-faux « Ce qui
     prévient » ; seuils des visites vérifiés sur le code du travail, version
     de juin 2026).
-  Prompts des plans `plan-ch31-ouverture` à `plan-ch34-ouverture` déposés
-  sur le Mac dans `2-a-generer/`.
+  Plans `ch31-ouverture` à `ch34-ouverture` intégrés le 6 décembre
+  (`20261204_lombaire_91_plans_chapitres_31_a_34.sql`) ; au chapitre 31,
+  Léa et sa mère sont toutes deux à gauche.
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
@@ -356,8 +357,7 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : intégrer les plans 31 à 34 dès qu’ils sont générés, puis
-  le lot 5 : les chapitres encore statiques, « Les tests qu’il faut cesser
+- **Ensuite** : le lot 5 : les chapitres encore statiques, « Les tests qu’il faut cesser
   d’utiliser » (35), « Pourquoi tout semble marcher » (37), « Ce que le
   médecin propose » (38) et « L’imagerie lombaire » (39). Restent ensuite
   « Réorienter » (40), les cas cliniques (41) et l’arbre de décision (42).

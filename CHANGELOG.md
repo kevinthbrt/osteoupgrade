@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Plans illustrés des chapitres 31 à 34** : les ouvertures « Le cartable » (Léa et sa mère), « L’usure », « Combien de semaines ? » et « Un mois d’arrêt » se jouent sur leur scène illustrée.
 - **Chapitres 31 à 34 animés** (lot 4), chacun avec ses visuels interactifs :
   - « L’enfant et l’adolescent » : ouverture « Le cartable » avec Léa et sa mère, tris « Avis médical ? » et « Quel tableau ? », histoire à choix « Les consignes ». Adolescent et jeune enfant comparés, signes d’alerte à cocher, tableaux et conduite en cartes. Le texte sur la scoliose idiopathique est corrigé : une douleur modérée y est fréquente (près d’un adolescent sur quatre au diagnostic), c’est la douleur marquée, nocturne ou atypique qui fait chercher une lésion.
   - « Le sujet âgé » : ouverture « L’usure » avec Mme Lefèvre, vrai-faux « Ce que l’âge change », QCM « Avant de traiter », « Que dites-vous ? » « Quel exercice ? ». Causes plus probables, traitements à demander et adaptations en cartes, socle d’exercice à cocher, les deux discours comparés.
