@@ -365,7 +365,8 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   avec Thomas, histoire à choix « Demain, sans faute ? » avec Mme Martin,
   tris « Quel niveau ? » et « Constat ou impression ? », que_dire « Vous me
   laissez tomber ? » avec M. Dupont ; les trois modèles de courrier
-  décortiqués en tableau). Prompt `plan-ch40-ouverture` déposé sur le Mac.
+  décortiqués en tableau). Plan `ch40-ouverture` intégré
+  (`20261206_lombaire_102_plan_chapitre40.sql`).
   Décision prise ensuite : le chapitre « Cas cliniques intégratifs » est
   retiré, ses six cas ayant chacun un jumeau au simulateur
   (`…_99_retrait_cas_cliniques.sql`) ; l’arbre de décision devient le
@@ -405,8 +406,8 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : la mise en scène du chapitre « L’arbre de décision » (40),
-  le plan `ch40-ouverture` de « Réorienter » une fois l’image reçue, et la
+- **Ensuite** : la mise en scène du chapitre « L’arbre de décision » (40)
+  et la
   migration de nettoyage de l’ancien arbre et des anciens champs du
   simulateur après fusion.
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés
