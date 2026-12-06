@@ -335,6 +335,31 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   Plans `ch31-ouverture` à `ch34-ouverture` intégrés le 6 décembre
   (`20261204_lombaire_91_plans_chapitres_31_a_34.sql`) ; au chapitre 31,
   Léa et sa mère sont toutes deux à gauche.
+- **Lot 5, le 6 décembre** : chapitres 35, 37, 38 et 39 animés, avec leurs
+  visuels interactifs :
+  - « Les tests qu’il faut cesser d’utiliser »
+    (`20261206_lombaire_92_chapitre35_anime.sql` : ouverture « Le bassin de
+    travers » avec Thomas, le QCM existant « Le test des pouces », vrai-faux
+    « La même famille », tri « À garder, à abandonner », que_dire « Remis en
+    place » avec M. Dupont ; translation sacro-iliaque corrigée d’après
+    Sturesson 1989 : moins d’un millimètre en moyenne, et non un à deux) ;
+  - « Pourquoi tout semble marcher » (`…_93_chapitre37_anime.sql` :
+    ouverture « Deux séances » avec M. Dupont, le QCM existant, tri « Quel
+    biais ? », histoire à choix « Une séance de plus ? » avec Mme Martin,
+    vrai-faux « Ce que ça ne dit pas ») ;
+  - « Ce que le médecin propose » (`…_94_chapitre38_anime.sql` : ouverture
+    « Je dors debout » avec M. Dupont, vrai-faux « Ce que disent les
+    essais », tri « Quelle intervention ? », QCM « Après l’infiltration »,
+    que_dire « Ça va me soulager ? » avec Mme Martin ; l’essai du MRC sur
+    l’arthrodèse corrigé : « guère mieux » que la réadaptation, et non « pas
+    mieux ») ;
+  - « L’imagerie lombaire » (`…_95_chapitre39_anime.sql` : ouverture « Pour
+    être sûr » avec Thomas, tri « Imagerie ou pas ? », vrai-faux « L’IRM qui
+    rassure ? », tri « Banal ou informatif ? », le QCM existant, histoire à
+    choix « Le compte rendu » avec Mme Martin).
+  Prompts des plans `plan-ch35-ouverture`, `plan-ch37-ouverture`,
+  `plan-ch38-ouverture` et `plan-ch39-ouverture` déposés sur le Mac dans
+  `2-a-generer/`.
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
@@ -357,15 +382,13 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : le lot 5, soit les chapitres encore statiques « Les tests
-  qu’il faut cesser d’utiliser » (35), « Pourquoi tout semble marcher » (37), « Ce que le
-  médecin propose » (38) et « L’imagerie lombaire » (39). Restent ensuite
-  « Réorienter » (40), les cas cliniques (41) et l’arbre de décision (42).
+- **Ensuite** : intégrer les plans 35, 37, 38 et 39 dès qu’ils sont
+  générés, puis les trois derniers chapitres : « Réorienter » (40), les cas
+  cliniques (41) et l’arbre de décision (42).
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés
-  d’un coup.
-  Pour chaque chapitre : proposer le scénario,
-  écrire les prompts des images manquantes, passer les sections au crible
-  des visuels interactifs, intégrer, activer.
+  d’un coup. Pour chaque chapitre : proposer le scénario, écrire les prompts
+  des images manquantes, passer les sections au crible des visuels
+  interactifs, intégrer, activer.
 - **Remplacement des premières découpes** : les 20 images de la première
   maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées
   et portent des signes dessinés. Leurs prompts sont dans

@@ -9,6 +9,12 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitres 35, 37, 38 et 39 animés** (lot 5), chacun avec ses visuels interactifs :
+  - « Les tests qu’il faut cesser d’utiliser » : ouverture « Le bassin de travers » avec Thomas, vrai-faux « La même famille », tri « À garder, à abandonner », « Que dites-vous ? » « Remis en place » avec M. Dupont. Les trois obstacles et les autres tests en cartes, l’expérience de Tullberg et la boucle qui se confirme en frises, ce qui remplace ces tests comparé. La translation sacro-iliaque est corrigée : moins d’un millimètre en moyenne, et non un à deux.
+  - « Pourquoi tout semble marcher » : ouverture « Deux séances » avec M. Dupont, tri « Quel biais ? », histoire à choix « Une séance de plus ? » avec Mme Martin, vrai-faux « Ce que ça ne dit pas ». Pourquoi le patient va mieux en frise, l’effet et le mécanisme comparés, les trois garde-fous en cartes.
+  - « Ce que le médecin propose » : ouverture « Je dors debout » avec M. Dupont, vrai-faux « Ce que disent les essais », tri « Quelle intervention ? », QCM « Après l’infiltration », « Que dites-vous ? » « Ça va me soulager ? » avec Mme Martin. Médicaments et chirurgie en tableaux, infiltrations et prise en charge en cartes. L’essai du MRC est corrigé : l’arthrodèse n’a fait « guère mieux » que la réadaptation intensive.
+  - « L’imagerie lombaire » : ouverture « Pour être sûr » avec Thomas, tris « Imagerie ou pas ? » et « Banal ou informatif ? », vrai-faux « L’IRM qui rassure ? », histoire à choix « Le compte rendu » avec Mme Martin. Indications à cocher, imagé tôt ou pas comparés, réponse en trois temps et reprise de l’IRM en frises.
+  Texte mis en évidence dans les quatre chapitres.
 - **Plans illustrés des chapitres 31 à 34** : les ouvertures « Le cartable » (Léa et sa mère), « L’usure », « Combien de semaines ? » et « Un mois d’arrêt » se jouent sur leur scène illustrée.
 - **Chapitres 31 à 34 animés** (lot 4), chacun avec ses visuels interactifs :
   - « L’enfant et l’adolescent » : ouverture « Le cartable » avec Léa et sa mère, tris « Avis médical ? » et « Quel tableau ? », histoire à choix « Les consignes ». Adolescent et jeune enfant comparés, signes d’alerte à cocher, tableaux et conduite en cartes. Le texte sur la scoliose idiopathique est corrigé : une douleur modérée y est fréquente (près d’un adolescent sur quatre au diagnostic), c’est la douleur marquée, nocturne ou atypique qui fait chercher une lésion.
