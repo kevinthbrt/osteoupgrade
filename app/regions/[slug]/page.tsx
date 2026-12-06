@@ -420,7 +420,7 @@ export default function RegionModulePage() {
                       <p className={`text-lg font-bold ${simulateurOuvert ? 'text-white' : 'text-slate-700'}`}>Simulateur de consultation</p>
                       <p className={`mt-0.5 text-sm ${simulateurOuvert ? 'text-slate-300' : 'text-slate-500'}`}>
                         {simulateurOuvert
-                          ? 'Un patient tiré au sort, votre anamnèse, vos examens, votre conclusion. Corrigée sur l’arbre de décision du parcours.'
+                          ? 'Un patient tiré au sort, votre anamnèse, vos examens, votre conclusion sur les quatre axes, corrigée axe par axe.'
                           : `Vos premiers patients vous attendent à la fin du parcours. Encore ${restants} chapitre${restants > 1 ? 's' : ''} à terminer.`}
                       </p>
                       {!simulateurOuvert && (

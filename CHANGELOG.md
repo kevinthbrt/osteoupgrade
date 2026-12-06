@@ -7,8 +7,14 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Non publié]
 
+### Retiré
+
+- **Chapitre « Cas cliniques intégratifs »** du parcours lombaire : ses six cas faisaient doublon avec le simulateur. L’arbre de décision devient le chapitre 40.
+
 ### Ajouté
 
+- **Simulateur de consultation sans IA** : le patient répond aux questions choisies dans un catalogue de 35, en cinq thèmes, avec des réponses écrites pour chacun des 20 cas. La conclusion se pose pas à pas sur les quatre axes de l’arbre de décision et se corrige axe par axe, avec l’explication, le lien vers le chapitre, les questions et examens clés oubliés et le piège du cas. Plus aucun coût ni temps d’attente, et des réponses identiques d’une consultation à l’autre.
+- **Arbre de décision en quatre axes** : sécurité, mécanisme, profil et première intention, risque, puis les tableaux qui affinent la conduite. Il se déroule pas à pas jusqu’à une conclusion en quatre lignes, ou se lit en carte complète.
 - **Chapitre « Réorienter : qui, quand, comment » animé** : ouverture « Un plateau » avec Thomas, histoire à choix « Demain, sans faute ? » avec Mme Martin, tris « Quel niveau ? » et « Constat ou impression ? », « Que dites-vous ? » « Vous me laissez tomber ? » avec M. Dupont. Signes du jour même et des quelques jours à cocher, avis programmé et courrier en cartes, les trois modèles de courrier décortiqués, les deux façons de l’annoncer comparées. Texte mis en évidence.
 - **Plans illustrés des chapitres 35, 37, 38 et 39** : les ouvertures « Le bassin de travers », « Deux séances », « Je dors debout » et « Pour être sûr » se jouent sur leur scène illustrée.
 - **Chapitres 35, 37, 38 et 39 animés** (lot 5), chacun avec ses visuels interactifs :

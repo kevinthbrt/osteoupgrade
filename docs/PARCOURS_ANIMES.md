@@ -366,8 +366,23 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   tris « Quel niveau ? » et « Constat ou impression ? », que_dire « Vous me
   laissez tomber ? » avec M. Dupont ; les trois modèles de courrier
   décortiqués en tableau). Prompt `plan-ch40-ouverture` déposé sur le Mac.
-  Les cas cliniques (41) et l’arbre (42) attendent une décision : les six
-  cas du chapitre 41 ont chacun un jumeau au simulateur.
+  Décision prise ensuite : le chapitre « Cas cliniques intégratifs » est
+  retiré, ses six cas ayant chacun un jumeau au simulateur
+  (`…_99_retrait_cas_cliniques.sql`) ; l’arbre de décision devient le
+  chapitre 40 (numérotation de 0 à 40).
+- **Arbre en quatre axes, le 6 décembre** (`…_100_arbre_quatre_axes.sql`) :
+  l’arbre est reconstruit sur les axes du parcours (sécurité, mécanisme,
+  profil et première intention, risque), suivis des tableaux qui affinent
+  la conduite (sténose, ceinture pelvienne, charnière, clunéaux). L’ancien
+  arbre n’avait pas d’axe 4, plaçait les tableaux avant le profil et
+  obligeait à choisir entre extension et manipulation. Le nouvel arbre vit
+  dans `payload.grille`, à côté de l’ancien (`racine`, `noeuds`) que lit
+  encore la version en production : une migration de nettoyage le
+  retirera après fusion. Composant `components/regions/GrilleDecision.tsx` :
+  déroulé pas à pas avec une conclusion en quatre lignes, ou carte
+  complète par bandes d’axe, chaque question renvoyant à son chapitre.
+- **Simulateur sans IA, le 6 décembre** (`…_101_simulateur_sans_ia.sql`) :
+  voir « Le simulateur de consultation ».
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
@@ -390,8 +405,10 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : les cas cliniques (41) et l’arbre de décision (42), une
-  fois l’approche validée.
+- **Ensuite** : la mise en scène du chapitre « L’arbre de décision » (40),
+  le plan `ch40-ouverture` de « Réorienter » une fois l’image reçue, et la
+  migration de nettoyage de l’ancien arbre et des anciens champs du
+  simulateur après fusion.
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés
   d’un coup. Pour chaque chapitre : proposer le scénario, écrire les prompts
   des images manquantes, passer les sections au crible des visuels
@@ -746,15 +763,33 @@ deux ne sont pas encore reliés.
 
 ## Le simulateur de consultation
 
-Même style que les chapitres (`app/regions/[slug]/simulateur/page.tsx`) :
-accueil en écran de jeu (trois étapes, la guide et M. Dupont), fiche du
-patient avec jauge de questions et étapes (interroger, examiner, conclure),
-consultation mise en scène dans le cabinet (le patient change d’expression,
-sa dernière réponse s’écrit dans la bulle, l’historique se déplie),
-examens en pastilles et résultats en fiches, conclusion en trois colonnes
-colorées (urgence, réorienter, prendre en charge), débriefing avec trois
-étoiles (bonne conclusion, aucun examen décisif oublié, aucune urgence
-manquée), confettis et sons.
+Sans modèle de langage depuis le 6 décembre : il ne coûte rien à l’usage,
+répond instantanément, et deux praticiens qui posent les mêmes questions
+obtiennent les mêmes réponses.
+
+- **Interroger** : 35 questions en cinq thèmes (histoire, douleur, drapeaux
+  rouges, antécédents, vie et vécu), catalogue `QUESTIONS` de
+  `lib/region-simulation.ts`. Chaque cas écrit ses réponses dans la colonne
+  `reponses` (tirées de son dossier, colonne `secret`) ; à défaut, la
+  réponse ordinaire du catalogue. Le patient change d’expression selon la
+  question, une question déjà posée est simplement répétée, et « Ce que le
+  patient vous a dit » range les réponses par thème.
+- **Examiner** : inchangé, résultat du cas ou résultat normal du catalogue.
+- **Conclure** : pas à pas sur les axes de l’arbre de décision, dont les
+  options sont lues dans `payload.grille` (jamais recopiées). Une sortie à
+  l’axe 1 clôt la conclusion ; la première intention (choix multiple) se
+  pose avec le profil de modulation.
+- **Corriger** : `lib/simulation-correction.ts`, fonctions pures. Chaque
+  cas porte `expected.axes` (réponses acceptées par axe, la première fait
+  référence ; pour la première intention `{requis, exclus}`),
+  `expected.explications` (le pourquoi de chaque axe) et
+  `expected.questions_cles`. Débriefing axe par axe avec lien vers le
+  chapitre, questions clés et examens décisifs oubliés, ce qui signait le
+  tableau, le piège. Trois étoiles : bonne décision à l’axe 1, tous les
+  axes justes, rien de clé oublié.
+
+Les anciens champs (`expected.issue`, `secret`) restent en base tant que la
+version en production les lit.
 
 Les patients simulés gardent leur prénom ; un personnage les incarne
 (`acteurDuPatient`) : M. Dupont pour les hommes de 50 ans et plus, Thomas

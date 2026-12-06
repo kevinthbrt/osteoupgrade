@@ -1,17 +1,14 @@
 /**
- * Simulateur de consultation : catalogue des examens.
+ * Simulateur de consultation : catalogue des questions et des examens.
  *
- * Deux principes gouvernent ce fichier.
+ * Le simulateur ne fait appel à aucun modèle. Une question posée ou un examen
+ * réalisé donne toujours la même réponse : celle que le cas a écrite pour ce
+ * code, ou à défaut la réponse ordinaire du catalogue ci-dessous. C'est ce qui
+ * rend la consultation reproductible et la correction exacte.
  *
- * D'abord, un examen donne toujours le même résultat. Le modèle joue le patient
- * pendant l'anamnèse, il ne décide jamais du résultat d'un test : celui-ci est
- * lu dans le cas, et à défaut c'est le résultat normal ci-dessous qui est
- * renvoyé. Sans cela, le même test répété donnerait des réponses différentes et
- * la conclusion ne serait plus corrigeable.
- *
- * Ensuite, le résultat normal appartient au catalogue, pas au cas. Un cas ne
- * décrit donc que ce qu'il a d'anormal, ce qui le garde lisible et évite
- * qu'un oubli produise un « sans particularité » invraisemblable.
+ * La réponse ordinaire appartient au catalogue, pas au cas. Un cas ne décrit
+ * donc que ce qu'il a de particulier, ce qui le garde lisible et évite qu'un
+ * oubli produise une réponse invraisemblable.
  */
 
 export type ExamGroup =
@@ -265,24 +262,133 @@ export const EXAM_BY_CODE: Record<string, Exam> = Object.fromEntries(
   EXAMS.map((exam) => [exam.code, exam])
 )
 
-/** Une conclusion proposée au praticien, reprise des feuilles de l'arbre. */
-export type SimulationConclusion = {
-  cle: string
-  titre: string
-  ton: 'urgence' | 'orienter' | 'traiter'
+// --- Anamnèse ---------------------------------------------------------------
+
+export type ThemeQuestion = 'Histoire' | 'Douleur' | 'Drapeaux rouges' | 'Antécédents' | 'Vie et vécu'
+
+/** Ce que le visage du patient montre pendant qu'il répond. */
+export type ExpressionReponse = 'raconte' | 'douleur' | 'reflechit' | 'inquiet'
+
+export type Question = {
+  code: string
+  theme: ThemeQuestion
+  /** La question telle que le praticien la pose. */
+  label: string
+  expression: ExpressionReponse
+  /**
+   * Ce que répond un patient quand le cas ne dit rien de particulier. Absente
+   * pour les questions dont la réponse appartient forcément au cas.
+   */
+  normal?: string
+}
+
+export const QUESTIONS: Question[] = [
+  // --- Histoire -------------------------------------------------------------
+  { code: 'q_debut', theme: 'Histoire', label: 'Comment est-ce que cela a commencé ?', expression: 'raconte' },
+  { code: 'q_duree', theme: 'Histoire', label: 'Depuis combien de temps, et comment cela évolue-t-il ?', expression: 'raconte' },
+  { code: 'q_episodes', theme: 'Histoire', label: 'Avez-vous déjà eu des épisodes semblables ?', expression: 'reflechit', normal: 'Non, pas comme ça.' },
+  { code: 'q_entre_crises', theme: 'Histoire', label: 'Entre deux épisodes, comment vous sentez-vous ?', expression: 'reflechit', normal: 'Rien de particulier.' },
+  { code: 'q_deja', theme: 'Histoire', label: 'Qu’avez-vous déjà essayé, et avec quel résultat ?', expression: 'raconte', normal: 'Pas grand-chose, j’attendais que ça passe.' },
+
+  // --- Douleur ----------------------------------------------------------------
+  { code: 'q_ou', theme: 'Douleur', label: 'Où avez-vous mal, exactement ?', expression: 'douleur' },
+  { code: 'q_jambe', theme: 'Douleur', label: 'La douleur descend-elle dans une jambe ? Jusqu’où ?', expression: 'douleur', normal: 'Non, ça reste dans le dos.' },
+  { code: 'q_fourmis', theme: 'Douleur', label: 'Avez-vous des fourmillements ou des zones engourdies ?', expression: 'reflechit', normal: 'Non, pas de fourmillements, rien d’engourdi.' },
+  { code: 'q_intensite', theme: 'Douleur', label: 'Sur 10, combien ?', expression: 'douleur' },
+  { code: 'q_comment', theme: 'Douleur', label: 'À quoi ressemble la douleur ?', expression: 'douleur', normal: 'Ça tire, ça serre, surtout quand je bouge.' },
+  { code: 'q_aggrave', theme: 'Douleur', label: 'Qu’est-ce qui déclenche ou aggrave la douleur ?', expression: 'douleur' },
+  { code: 'q_soulage', theme: 'Douleur', label: 'Qu’est-ce qui la soulage ?', expression: 'raconte' },
+  { code: 'q_nuit', theme: 'Douleur', label: 'Et la nuit ?', expression: 'reflechit', normal: 'La nuit, je dors à peu près normalement.' },
+  { code: 'q_matin', theme: 'Douleur', label: 'Comment êtes-vous le matin, au réveil ?', expression: 'reflechit', normal: 'Un peu raide au réveil, ça se dérouille en quelques minutes.' },
+  { code: 'q_marche', theme: 'Douleur', label: 'Combien de temps pouvez-vous marcher ? Et comment cela cède-t-il ?', expression: 'raconte', normal: 'Je marche sans problème, sans limite.' },
+  { code: 'q_toux', theme: 'Douleur', label: 'La toux ou l’éternuement réveillent-ils la douleur ?', expression: 'reflechit', normal: 'Non, pas spécialement.' },
+
+  // --- Drapeaux rouges ----------------------------------------------------------
+  { code: 'q_general', theme: 'Drapeaux rouges', label: 'Fièvre, sueurs, perte de poids, fatigue inhabituelle ?', expression: 'reflechit', normal: 'Non, ni fièvre, ni sueurs, ni perte de poids. À part le dos, je me sens bien.' },
+  { code: 'q_cancer', theme: 'Drapeaux rouges', label: 'Avez-vous déjà eu un cancer ?', expression: 'reflechit', normal: 'Non, jamais.' },
+  { code: 'q_trauma', theme: 'Drapeaux rouges', label: 'Une chute, un choc ?', expression: 'reflechit', normal: 'Non, pas de chute ni de choc.' },
+  { code: 'q_urines', theme: 'Drapeaux rouges', label: 'Pour uriner ou aller à la selle, quelque chose a-t-il changé ?', expression: 'reflechit', normal: 'Non, rien n’a changé de ce côté-là.' },
+  { code: 'q_selle', theme: 'Drapeaux rouges', label: 'Une sensation d’engourdissement entre les cuisses ou autour de l’anus ?', expression: 'reflechit', normal: 'Non, rien de tel.' },
+  { code: 'q_faiblesse', theme: 'Drapeaux rouges', label: 'Une faiblesse dans une jambe, un pied qui accroche ?', expression: 'reflechit', normal: 'Non, je n’ai pas remarqué de faiblesse.' },
+  { code: 'q_traitements', theme: 'Drapeaux rouges', label: 'Quels médicaments prenez-vous ?', expression: 'reflechit', normal: 'Je ne prends aucun traitement régulier.' },
+  { code: 'q_autres', theme: 'Drapeaux rouges', label: 'Des problèmes aux yeux, à la peau, aux intestins, aux talons ?', expression: 'reflechit', normal: 'Non, rien de tout ça.' },
+  { code: 'q_ventre', theme: 'Drapeaux rouges', label: 'Des nausées, des douleurs de ventre, un lien avec les repas ?', expression: 'reflechit', normal: 'Non, le ventre va bien.' },
+
+  // --- Antécédents ----------------------------------------------------------------
+  { code: 'q_antecedents', theme: 'Antécédents', label: 'Quels sont vos antécédents médicaux ?', expression: 'reflechit', normal: 'Rien de particulier.' },
+  { code: 'q_famille', theme: 'Antécédents', label: 'Y a-t-il des maladies dans votre famille ?', expression: 'reflechit', normal: 'Rien que je sache.' },
+  { code: 'q_examens', theme: 'Antécédents', label: 'Avez-vous fait des examens, une imagerie ?', expression: 'raconte', normal: 'Non, aucun examen.' },
+
+  // --- Vie et vécu ------------------------------------------------------------------
+  { code: 'q_travail', theme: 'Vie et vécu', label: 'Quel est votre travail, et comment cela se passe-t-il ?', expression: 'raconte' },
+  { code: 'q_activite', theme: 'Vie et vécu', label: 'Quelle activité physique faites-vous ?', expression: 'raconte', normal: 'Rien de régulier en ce moment.' },
+  { code: 'q_pense', theme: 'Vie et vécu', label: 'Qu’est-ce que vous pensez avoir ?', expression: 'inquiet' },
+  { code: 'q_peur', theme: 'Vie et vécu', label: 'Qu’est-ce qui vous inquiète ?', expression: 'inquiet', normal: 'Pas spécialement. Je voudrais juste que ça passe.' },
+  { code: 'q_peur_mouvement', theme: 'Vie et vécu', label: 'Y a-t-il des mouvements que vous évitez ?', expression: 'inquiet', normal: 'Non, j’essaie de bouger normalement.' },
+  { code: 'q_moral', theme: 'Vie et vécu', label: 'Comment vont le moral, le sommeil, la fatigue ?', expression: 'reflechit', normal: 'Ça va. Je dors bien, le moral est bon.' },
+  { code: 'q_attente', theme: 'Vie et vécu', label: 'Qu’attendez-vous de cette consultation ?', expression: 'raconte' },
+]
+
+export const THEMES_QUESTIONS: ThemeQuestion[] = ['Histoire', 'Douleur', 'Drapeaux rouges', 'Antécédents', 'Vie et vécu']
+
+export const QUESTION_BY_CODE: Record<string, Question> = Object.fromEntries(
+  QUESTIONS.map((question) => [question.code, question])
+)
+
+// --- Conclusion et correction ---------------------------------------------------
+
+/**
+ * Les axes de la conclusion, dans l'ordre où le praticien les pose. Ce sont
+ * ceux de l'arbre de décision du parcours : les options de chaque axe sont lues
+ * dans l'arbre, pas recopiées ici.
+ */
+export type AxeConclusion = 'securite' | 'mecanisme' | 'profil' | 'intention' | 'risque' | 'tableau'
+
+export const AXES_CONCLUSION: AxeConclusion[] = ['securite', 'mecanisme', 'profil', 'intention', 'risque', 'tableau']
+
+/** Option « aucun tableau particulier » de l'axe Affiner, absente de l'arbre. */
+export const AUCUN_TABLEAU = 'aucun'
+
+export type OptionConclusion = { cle: string; titre: string; ton?: 'urgence' | 'orienter' | 'traiter' }
+
+export type ChoixConclusion = {
+  securite: string
+  mecanisme?: string
+  profil?: string
+  intention?: string[]
+  risque?: string
+  tableau?: string
 }
 
 export type SimulationExam = { code: string; libelle: string; resultat: string }
 
-export type SimulationTurn = { role: 'praticien' | 'patient'; texte: string }
+export type SimulationTurn = { role: 'praticien' | 'patient'; texte: string; code?: string }
+
+export type VerdictAxe = {
+  axe: AxeConclusion
+  titre: string
+  chapitre?: string
+  juste: boolean
+  choisi: OptionConclusion[]
+  attendu: OptionConclusion[]
+  /** Pour la première intention : ce qu'il ne fallait pas proposer. */
+  exclu?: OptionConclusion[]
+  explication: string | null
+}
 
 export type SimulationVerdict = {
-  juste: boolean
-  tonJuste: boolean
-  choisi: SimulationConclusion | null
-  attendu: SimulationConclusion | null
+  version: 2
   tableau: string
+  /** La sortie de l'axe 1 est juste : la décision qui protège le patient. */
+  securiteJuste: boolean
+  /** Une urgence attendue et manquée : l'erreur la plus grave. */
+  urgenceManquee: boolean
+  axes: VerdictAxe[]
+  justes: number
+  total: number
+  questionsManquees: { code: string; libelle: string }[]
   examensManques: { code: string; libelle: string }[]
-  commentaire: string
-  debrief: string | null
+  elements: string[]
+  piege: string | null
+  enseignement: string | null
 }
