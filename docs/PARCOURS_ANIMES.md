@@ -357,9 +357,9 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
     être sûr » avec Thomas, tri « Imagerie ou pas ? », vrai-faux « L’IRM qui
     rassure ? », tri « Banal ou informatif ? », le QCM existant, histoire à
     choix « Le compte rendu » avec Mme Martin).
-  Prompts des plans `plan-ch35-ouverture`, `plan-ch37-ouverture`,
-  `plan-ch38-ouverture` et `plan-ch39-ouverture` déposés sur le Mac dans
-  `2-a-generer/`.
+  Plans `ch35-ouverture`, `ch37-ouverture` et `ch39-ouverture` intégrés le
+  6 décembre (`20261206_lombaire_96_plans_chapitres_35_37_39.sql`). Le prompt
+  `plan-ch38-ouverture` attend encore dans `2-a-generer/` sur le Mac.
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
@@ -382,8 +382,8 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : intégrer les plans 35, 37, 38 et 39 dès qu’ils sont
-  générés, puis les trois derniers chapitres : « Réorienter » (40), les cas
+- **Ensuite** : intégrer le plan du chapitre 38 dès qu’il est
+  généré, puis les trois derniers chapitres : « Réorienter » (40), les cas
   cliniques (41) et l’arbre de décision (42).
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés
   d’un coup. Pour chaque chapitre : proposer le scénario, écrire les prompts

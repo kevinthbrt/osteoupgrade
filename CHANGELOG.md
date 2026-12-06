@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Plans illustrés des chapitres 35, 37 et 39** : les ouvertures « Le bassin de travers », « Deux séances » et « Pour être sûr » se jouent sur leur scène illustrée.
 - **Chapitres 35, 37, 38 et 39 animés** (lot 5), chacun avec ses visuels interactifs :
   - « Les tests qu’il faut cesser d’utiliser » : ouverture « Le bassin de travers » avec Thomas, vrai-faux « La même famille », tri « À garder, à abandonner », « Que dites-vous ? » « Remis en place » avec M. Dupont. Les trois obstacles et les autres tests en cartes, l’expérience de Tullberg et la boucle qui se confirme en frises, ce qui remplace ces tests comparé. La translation sacro-iliaque est corrigée : moins d’un millimètre en moyenne, et non un à deux.
   - « Pourquoi tout semble marcher » : ouverture « Deux séances » avec M. Dupont, tri « Quel biais ? », histoire à choix « Une séance de plus ? » avec Mme Martin, vrai-faux « Ce que ça ne dit pas ». Pourquoi le patient va mieux en frise, l’effet et le mécanisme comparés, les trois garde-fous en cartes.
