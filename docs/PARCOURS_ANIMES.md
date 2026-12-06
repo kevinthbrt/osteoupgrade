@@ -360,6 +360,14 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   Plans `ch35-ouverture` à `ch39-ouverture` intégrés le 6 décembre
   (`20261206_lombaire_96_plans_chapitres_35_37_39.sql`, puis
   `20261206_lombaire_97_plan_chapitre38.sql`).
+- **Lot 6, le 6 décembre** : « Réorienter : qui, quand, comment »
+  (`20261206_lombaire_98_chapitre40_anime.sql` : ouverture « Un plateau »
+  avec Thomas, histoire à choix « Demain, sans faute ? » avec Mme Martin,
+  tris « Quel niveau ? » et « Constat ou impression ? », que_dire « Vous me
+  laissez tomber ? » avec M. Dupont ; les trois modèles de courrier
+  décortiqués en tableau). Prompt `plan-ch40-ouverture` déposé sur le Mac.
+  Les cas cliniques (41) et l’arbre (42) attendent une décision : les six
+  cas du chapitre 41 ont chacun un jumeau au simulateur.
 - **Léa, 15 ans** (gymnaste, fille de Mme Martin), prévue pour « L’enfant et
   l’adolescent », « Le sportif » et la spondylolyse : planche validée le
   3 décembre, gardée comme référence dans `docs/planches/lea.webp` (et sur le
@@ -382,8 +390,8 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : les trois derniers chapitres : « Réorienter » (40), les cas
-  cliniques (41) et l’arbre de décision (42).
+- **Ensuite** : les cas cliniques (41) et l’arbre de décision (42), une
+  fois l’approche validée.
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés
   d’un coup. Pour chaque chapitre : proposer le scénario, écrire les prompts
   des images manquantes, passer les sections au crible des visuels

@@ -9,6 +9,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Chapitre « Réorienter : qui, quand, comment » animé** : ouverture « Un plateau » avec Thomas, histoire à choix « Demain, sans faute ? » avec Mme Martin, tris « Quel niveau ? » et « Constat ou impression ? », « Que dites-vous ? » « Vous me laissez tomber ? » avec M. Dupont. Signes du jour même et des quelques jours à cocher, avis programmé et courrier en cartes, les trois modèles de courrier décortiqués, les deux façons de l’annoncer comparées. Texte mis en évidence.
 - **Plans illustrés des chapitres 35, 37, 38 et 39** : les ouvertures « Le bassin de travers », « Deux séances », « Je dors debout » et « Pour être sûr » se jouent sur leur scène illustrée.
 - **Chapitres 35, 37, 38 et 39 animés** (lot 5), chacun avec ses visuels interactifs :
   - « Les tests qu’il faut cesser d’utiliser » : ouverture « Le bassin de travers » avec Thomas, vrai-faux « La même famille », tri « À garder, à abandonner », « Que dites-vous ? » « Remis en place » avec M. Dupont. Les trois obstacles et les autres tests en cartes, l’expérience de Tullberg et la boucle qui se confirme en frises, ce qui remplace ces tests comparé. La translation sacro-iliaque est corrigée : moins d’un millimètre en moyenne, et non un à deux.
