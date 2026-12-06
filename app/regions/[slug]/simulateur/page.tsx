@@ -221,6 +221,10 @@ export default function SimulateurPage() {
   const acteur = acteurDuPatient(presentation)
   const questionsPosees = Object.keys(reponses).length
   const questionCourante = courante ? QUESTION_BY_CODE[courante] : null
+  // Pendant la consultation, tout tient dans la hauteur de l'écran sur grand
+  // écran : chaque panneau défile en lui-même, le bouton Conclure reste en vue.
+  const enConsultation = Boolean(sessionId && presentation && !verdict)
+  const pret = questionsPosees >= 3 && examens.length >= 1
 
   if (chargement) {
     return (
@@ -234,7 +238,13 @@ export default function SimulateurPage() {
 
   return (
     <AuthLayout>
-      <div className="mx-auto max-w-6xl space-y-5">
+      <div
+        className={`mx-auto max-w-6xl ${
+          enConsultation
+            ? 'flex flex-col gap-4 pb-24 lg:h-[calc(100dvh-4rem)] lg:min-h-[620px] lg:pb-0'
+            : 'space-y-5'
+        }`}
+      >
         <div className="flex items-center justify-between gap-3">
           <Link
             href={`/regions/${slug}`}
@@ -271,6 +281,7 @@ export default function SimulateurPage() {
               examens={examens.length}
               etape={verdict ? 3 : examens.length > 0 ? 2 : 1}
               onConclure={verdict ? null : () => setConclusionOuverte(true)}
+              pret={pret}
             />
 
             {verdict ? (
@@ -285,11 +296,11 @@ export default function SimulateurPage() {
                 chargement={demarrage}
               />
             ) : (
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+              <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_380px]">
                 {/* L'interrogatoire : le patient en scène, et les questions par thème. */}
-                <section className="min-w-0 space-y-3">
-                  <Scene decor="cabinet" className="px-4 pb-0 pt-4 sm:px-6">
-                    <div className="grid min-h-[250px] grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:min-h-[290px]">
+                <section className="flex min-w-0 flex-col gap-3 lg:min-h-0">
+                  <Scene decor="cabinet" className="shrink-0 px-4 pb-0 pt-4 sm:px-6">
+                    <div className="grid min-h-[230px] grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:min-h-[260px] lg:min-h-[180px]">
                       <div className="space-y-2 self-start pt-2">
                         {questionCourante && (
                           <p className="ml-auto w-fit max-w-md rounded-2xl rounded-br-sm bg-violet-600 px-3.5 py-2 text-xs font-medium text-white shadow-sm">
@@ -311,7 +322,7 @@ export default function SimulateurPage() {
                           </Bulle>
                         )}
                       </div>
-                      <div className="flex h-52 w-32 items-end justify-center sm:h-64 sm:w-40">
+                      <div className="flex h-52 w-32 items-end justify-center sm:h-60 sm:w-40 lg:h-44 lg:w-28">
                         {acteur ? (
                           <Personnage
                             id={acteur}
@@ -329,8 +340,8 @@ export default function SimulateurPage() {
                     </div>
                   </Scene>
 
-                  <div className="rounded-2xl border border-slate-200 bg-white">
-                    <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
+                  <div className="flex flex-col rounded-2xl border border-slate-200 bg-white lg:min-h-0 lg:flex-1">
+                    <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-5 py-2.5">
                       <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-700">
                         <MessageCircle className="h-4 w-4 text-violet-500" />
                         Interrogatoire
@@ -339,7 +350,7 @@ export default function SimulateurPage() {
                         {questionsPosees} posée{questionsPosees > 1 ? 's' : ''}
                       </span>
                     </div>
-                    <div className="flex gap-1.5 overflow-x-auto px-4 pt-3" role="tablist">
+                    <div className="flex shrink-0 gap-1.5 overflow-x-auto px-4 pt-3" role="tablist">
                       {THEMES_QUESTIONS.map((t) => {
                         const total = QUESTIONS.filter((q) => q.theme === t).length
                         const faites = QUESTIONS.filter((q) => q.theme === t && reponses[q.code]).length
@@ -362,7 +373,7 @@ export default function SimulateurPage() {
                         )
                       })}
                     </div>
-                    <ul className="grid gap-1.5 p-4 sm:grid-cols-2">
+                    <ul className="grid content-start gap-1.5 p-4 sm:grid-cols-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
                       {QUESTIONS.filter((q) => q.theme === theme).map((q) => {
                         const posee = Boolean(reponses[q.code])
                         const active = courante === q.code
@@ -395,13 +406,17 @@ export default function SimulateurPage() {
                     </ul>
                   </div>
 
-                  {questionsPosees > 0 && <Dossier reponses={reponses} onVoir={setCourante} />}
+                  {questionsPosees > 0 && (
+                    <div className="shrink-0">
+                      <Dossier reponses={reponses} onVoir={setCourante} />
+                    </div>
+                  )}
                 </section>
 
                 {/* L'examen clinique : chaque test fait est coché, son résultat s'empile. */}
-                <section className="min-w-0 space-y-4">
-                  <div className="rounded-2xl border border-slate-200 bg-white">
-                    <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+                <section className="flex min-w-0 flex-col gap-3 lg:min-h-0">
+                  <div className="flex flex-col rounded-2xl border border-slate-200 bg-white lg:min-h-0 lg:flex-1">
+                    <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-2.5">
                       <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-700">
                         <ClipboardList className="h-4 w-4 text-violet-500" />
                         Examen clinique
@@ -410,7 +425,7 @@ export default function SimulateurPage() {
                         {examens.length} fait{examens.length > 1 ? 's' : ''}
                       </span>
                     </div>
-                    <div className="max-h-[48vh] space-y-4 overflow-y-auto p-4">
+                    <div className="max-h-[48vh] space-y-4 overflow-y-auto p-4 lg:max-h-none lg:min-h-0 lg:flex-1">
                       {EXAM_GROUPS.map((groupe) => (
                         <div key={groupe}>
                           <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-slate-400">{groupe}</p>
@@ -446,12 +461,13 @@ export default function SimulateurPage() {
                   </div>
 
                   {examens.length > 0 && (
-                    <div className="space-y-2">
+                    <div className="space-y-2 lg:max-h-[45%] lg:shrink-0 lg:overflow-y-auto">
                       <h2 className="flex items-center gap-2 px-1 text-sm font-semibold text-slate-700">
                         <ClipboardCheck className="h-4 w-4 text-violet-500" />
                         Vos résultats
                       </h2>
-                      {examens.map((examen) => (
+                      {/* Le dernier résultat en tête : il reste visible sans défiler. */}
+                      {[...examens].reverse().map((examen) => (
                         <div key={examen.code} className="bulle-entre rounded-2xl border-l-4 border-violet-400 bg-white p-4 shadow-sm">
                           <p className="text-sm font-semibold text-slate-800">{examen.libelle}</p>
                           <p className="mt-0.5 text-sm text-slate-600">{examen.resultat}</p>
@@ -463,6 +479,12 @@ export default function SimulateurPage() {
               </div>
             )}
           </>
+        )}
+
+        {enConsultation && !conclusionOuverte && (
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 py-3 pl-4 pr-20 backdrop-blur lg:hidden">
+            <BoutonConclure onClick={() => setConclusionOuverte(true)} pret={pret} large />
+          </div>
         )}
 
         {conclusionOuverte && options && (
@@ -522,7 +544,7 @@ function Dossier({ reponses, onVoir }: { reponses: Record<string, string>; onVoi
         type="button"
         onClick={() => setOuvert((o) => !o)}
         aria-expanded={ouvert}
-        className="flex w-full items-center justify-between px-5 py-3 text-sm font-semibold text-slate-700"
+        className="flex w-full items-center justify-between px-5 py-2.5 text-sm font-semibold text-slate-700"
       >
         <span className="flex items-center gap-2">
           <BookOpen className="h-4 w-4 text-violet-500" />
@@ -531,7 +553,7 @@ function Dossier({ reponses, onVoir }: { reponses: Record<string, string>; onVoi
         <ArrowRight className={`h-4 w-4 text-slate-400 transition-transform ${ouvert ? 'rotate-90' : ''}`} />
       </button>
       {ouvert && (
-        <div className="max-h-[50vh] space-y-4 overflow-y-auto border-t border-slate-100 p-4">
+        <div className="max-h-[50vh] space-y-4 overflow-y-auto border-t border-slate-100 p-4 lg:max-h-[28vh]">
           {THEMES_QUESTIONS.map((theme) => {
             const items = QUESTIONS.filter((q) => q.theme === theme && reponses[q.code])
             if (!items.length) return null
@@ -555,6 +577,26 @@ function Dossier({ reponses, onVoir }: { reponses: Record<string, string>; onVoi
   )
 }
 
+/** Le bouton qui ouvre la conclusion : violet plein, et qui pulse quand le dossier est assez fourni. */
+function BoutonConclure({ onClick, pret, large = false }: { onClick: () => void; pret: boolean; large?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`group relative inline-flex items-center justify-center gap-2 rounded-2xl bg-violet-600 bg-gradient-to-r from-violet-500 to-violet-700 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-violet-900/30 ring-2 ring-violet-300/60 transition-transform hover:-translate-y-0.5 ${
+        large ? 'w-full' : ''
+      }`}
+    >
+      {pret && (
+        <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-2xl bg-violet-400/30 [animation-duration:2.4s]" />
+      )}
+      <ShieldAlert className="relative h-4 w-4" />
+      <span className="relative">Conclure la consultation</span>
+      <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+    </button>
+  )
+}
+
 function FichePatient({
   presentation,
   acteur,
@@ -562,6 +604,7 @@ function FichePatient({
   examens,
   etape,
   onConclure,
+  pret = false,
 }: {
   presentation: Presentation
   acteur: PersonnageId | null
@@ -569,57 +612,53 @@ function FichePatient({
   examens: number
   etape: 1 | 2 | 3
   onConclure: (() => void) | null
+  pret?: boolean
 }) {
   return (
-    <header className="relative overflow-hidden rounded-3xl bg-slate-950 p-5 text-white shadow-xl sm:p-6">
+    <header className="relative shrink-0 overflow-hidden rounded-3xl bg-slate-950 px-5 py-4 text-white shadow-xl">
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-60 w-60 rounded-full bg-violet-600/40 blur-3xl" />
-      <div className="relative flex flex-wrap items-center gap-5">
-        <Vignette acteur={acteur} prenom={presentation.prenom} taille="h-16 w-16 ring-4 ring-white/15" />
-        <div className="min-w-0 flex-1">
+      <div className="relative flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Vignette acteur={acteur} prenom={presentation.prenom} taille="h-12 w-12 ring-4 ring-white/15" />
+        <div className="min-w-0 shrink-0">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-violet-300">
             {(presentation.sexe || '').toLowerCase().startsWith('f') ? 'Votre patiente' : 'Votre patient'}
           </p>
-          <h1 className="text-xl font-bold">
+          <h1 className="text-lg font-bold leading-tight">
             {presentation.prenom}, {presentation.age} ans
           </h1>
-          <p className="text-sm text-slate-300">{presentation.profession}</p>
+          <p className="text-xs text-slate-300">{presentation.profession}</p>
         </div>
-        {onConclure && (
-          <button
-            type="button"
-            onClick={onConclure}
-            className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 shadow-lg transition-transform hover:-translate-y-0.5"
-          >
-            <ShieldAlert className="h-4 w-4 text-violet-600" />
-            Conclure la consultation
-          </button>
-        )}
+        <div className="min-w-0 flex-1 basis-72 rounded-2xl bg-white/10 px-4 py-2.5 ring-1 ring-white/10">
+          <p className="text-sm">
+            <span className="font-semibold text-violet-200">Motif : </span>
+            {presentation.motif}
+          </p>
+          {presentation.contexte && <p className="mt-0.5 text-xs italic text-slate-300">{presentation.contexte}</p>}
+        </div>
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 xl:w-auto xl:flex-col xl:items-end">
+          <ol className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+            {[
+              `Interroger${questions ? ` (${questions})` : ''}`,
+              `Examiner${examens ? ` (${examens})` : ''}`,
+              'Conclure',
+            ].map((libelle, i) => (
+              <li
+                key={i}
+                className={`rounded-full px-2.5 py-1 ${
+                  i + 1 < etape ? 'bg-emerald-500/20 text-emerald-200' : i + 1 === etape ? 'bg-violet-500 text-white' : 'bg-white/10 text-slate-400'
+                }`}
+              >
+                {i + 1}. {libelle}
+              </li>
+            ))}
+          </ol>
+          {onConclure && (
+            <div className="hidden lg:block">
+              <BoutonConclure onClick={onConclure} pret={pret} />
+            </div>
+          )}
+        </div>
       </div>
-
-      <div className="relative mt-4 rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
-        <p className="text-sm">
-          <span className="font-semibold text-violet-200">Motif : </span>
-          {presentation.motif}
-        </p>
-        {presentation.contexte && <p className="mt-1 text-sm italic text-slate-300">{presentation.contexte}</p>}
-      </div>
-
-      <ol className="relative mt-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-        {[
-          `Interroger${questions ? ` (${questions})` : ''}`,
-          `Examiner${examens ? ` (${examens})` : ''}`,
-          'Conclure',
-        ].map((libelle, i) => (
-          <li
-            key={i}
-            className={`rounded-full px-2.5 py-1 ${
-              i + 1 < etape ? 'bg-emerald-500/20 text-emerald-200' : i + 1 === etape ? 'bg-violet-500 text-white' : 'bg-white/10 text-slate-400'
-            }`}
-          >
-            {i + 1}. {libelle}
-          </li>
-        ))}
-      </ol>
     </header>
   )
 }
