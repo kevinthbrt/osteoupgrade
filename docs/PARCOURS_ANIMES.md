@@ -357,8 +357,8 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : le lot 5 : les chapitres encore statiques, « Les tests qu’il faut cesser
-  d’utiliser » (35), « Pourquoi tout semble marcher » (37), « Ce que le
+- **Ensuite** : le lot 5, soit les chapitres encore statiques « Les tests
+  qu’il faut cesser d’utiliser » (35), « Pourquoi tout semble marcher » (37), « Ce que le
   médecin propose » (38) et « L’imagerie lombaire » (39). Restent ensuite
   « Réorienter » (40), les cas cliniques (41) et l’arbre de décision (42).
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés
