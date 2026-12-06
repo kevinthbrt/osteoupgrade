@@ -3,10 +3,12 @@
 import { useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import ArbreDecisionVisuel from './ArbreDecisionVisuel'
+import GrilleDecision from './GrilleDecision'
 import SceneDialogue from './anime/SceneDialogue'
 import QueDire from './anime/QueDire'
 import TrouverNiveau from './anime/TrouverNiveau'
 import {
+  consigneActivite,
   likelihoodRatios,
   posteriorProbability,
   type ArbreNoeud,
@@ -82,7 +84,7 @@ export default function ChapterActivities({ activities, userId, solved }: Props)
               {activity.title && (
                 <h3 className="font-semibold text-slate-900">{activity.title}</h3>
               )}
-              {activity.prompt && <p className="mt-1.5 text-sm text-slate-700">{activity.prompt}</p>}
+              {consigneActivite(activity) && <p className="mt-1.5 text-sm text-slate-700">{consigneActivite(activity)}</p>}
 
               <div className="mt-4">
                 <ActiviteContenu activity={activity} onResolved={(ok) => record(activity.id, ok)} />
@@ -674,6 +676,13 @@ function Probabilite({ activity }: { activity: RegionActivity }) {
  * précis, où l'intérêt est au contraire de ne voir qu'une question à la fois.
  */
 function Arbre({ activity }: { activity: RegionActivity }) {
+  const grille = (activity.payload as ArbrePayload | null)?.grille
+  if (grille) return <GrilleDecision grille={grille} />
+  return <ArbreAncien activity={activity} />
+}
+
+/** L'arbre d'avant les quatre axes, lu tant qu'aucune grille n'est en base. */
+function ArbreAncien({ activity }: { activity: RegionActivity }) {
   const [mode, setMode] = useState<'schema' | 'pas_a_pas'>('schema')
 
   return (

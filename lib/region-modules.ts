@@ -246,6 +246,73 @@ export type ArbreNoeud =
 export type ArbrePayload = {
   racine: string
   noeuds: Record<string, ArbreNoeud>
+  /** L'arbre réorganisé sur les quatre axes, prioritaire quand il est présent. */
+  grille?: GrillePayload
+}
+
+/**
+ * Arbre de décision organisé sur les quatre axes de « Croiser les axes ».
+ *
+ * Trois sortes de nœuds. Une question oriente vers le nœud suivant. Un constat
+ * est une ligne de la conclusion : on le lit, puis on continue vers `suite`.
+ * Une conclusion arrête le raisonnement : ce sont les orientations du tri de
+ * sécurité, après lesquelles tout le reste est sans objet. La synthèse, enfin,
+ * rassemble les constats du chemin suivi en quatre lignes.
+ */
+export type GrilleAxeCle = 'securite' | 'mecanisme' | 'profil' | 'intention' | 'risque' | 'tableau'
+
+export type GrilleAxe = {
+  cle: GrilleAxeCle
+  /** Numéro de l'axe dans la grille ; absent pour ce qui n'est pas un axe. */
+  numero?: number
+  /** Une étape rattachée à un axe, comme la première intention au profil. */
+  rattache?: GrilleAxeCle
+  titre: string
+  question: string
+  chapitre?: string
+}
+
+export type GrilleNoeud =
+  | {
+      type: 'question'
+      axe: GrilleAxeCle
+      chapitre?: string
+      texte: string
+      options: { label: string; vers: string }[]
+    }
+  | {
+      type: 'constat'
+      axe: GrilleAxeCle
+      titre: string
+      conduite: string
+      pourquoi?: string
+      suite: string
+    }
+  | {
+      type: 'conclusion'
+      axe: GrilleAxeCle
+      ton: 'urgence' | 'orienter' | 'traiter'
+      titre: string
+      conduite: string
+      pourquoi?: string
+    }
+  | { type: 'synthese'; titre: string; texte: string }
+
+export type GrillePayload = {
+  version: 2
+  racine: string
+  axes: GrilleAxe[]
+  noeuds: Record<string, GrilleNoeud>
+  consigne?: string
+  explication?: string
+}
+
+/**
+ * La consigne affichée au-dessus d'une activité. L'arbre en quatre axes porte
+ * la sienne, rangée avec lui tant que l'ancien arbre reste en base.
+ */
+export function consigneActivite(activity: { prompt?: string | null; payload?: any }): string | null {
+  return activity.payload?.grille?.consigne ?? activity.prompt ?? null
 }
 
 export type RegionActivity = {

@@ -22,7 +22,7 @@ import CorpsAvecVisuels from './visuels/CorpsAvecVisuels'
 import OutilsSection, { type ClusterLie, type TestLie, type TestOrtho } from './OutilsSection'
 import { jouer, useSons } from '@/lib/sons'
 import { noterJourEtude, POINTS_CHAPITRE, POINTS_EXERCICE, type Badge } from '@/lib/progression'
-import type { RegionActivity, RegionChapter, RegionSection, SectionCallout } from '@/lib/region-modules'
+import { consigneActivite, type RegionActivity, type RegionChapter, type RegionSection, type SectionCallout } from '@/lib/region-modules'
 
 type Lien = { href: string; titre: string }
 
@@ -400,7 +400,7 @@ function EtapeActivite({
         </span>
       )}
       {activity.title && <h2 className="text-lg font-semibold text-slate-900">{activity.title}</h2>}
-      {activity.prompt && <p className="mt-1.5 text-sm text-slate-700">{activity.prompt}</p>}
+      {consigneActivite(activity) && <p className="mt-1.5 text-sm text-slate-700">{consigneActivite(activity)}</p>}
       <div className="mt-4">
         <ActiviteContenu activity={activity} onResolved={onResolved} onSuite={onSuite} />
       </div>
