@@ -10,6 +10,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Corrigé
 
 - **Espace équipe, notifications** : les heures de silence ne s'appliquaient jamais (l'heure de Paris était mal lue) ; les notifications partent désormais en urgence haute, sans quoi Android et iOS pouvaient les retarder ou les abandonner ; un journal des notifications (Réglages, « Dernières notifications ») montre pour chaque alerte et chaque appareil si elle est partie, a été refusée ou retenue par un réglage.
+- **Espace équipe, priorités** : une tâche étoilée reste prioritaire jusqu'à ce qu'elle soit faite, au lieu de disparaître des priorités le lundi suivant. Plus de navigation par semaine ; au-delà de trois priorités ouvertes, un avertissement invite à faire le tri.
 - **Espace équipe, « Planifier »** : le plan de diffusion d'un contenu à annoncer échouait à cause de la même lecture de l'heure.
 
 ---

@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { AlertTriangle, Minus, Plus, Repeat, Star, Trash2 } from 'lucide-react'
 import {
   aujourdhuiParis,
-  lundiDe,
   PRODUIT_LABELS,
   PRODUITS,
   TACHE_STATUT_LABELS,
@@ -17,8 +16,8 @@ import { api, Avatar, Bouton, champ, ChoixPersonne, Commentaires, Modale, Pastil
 /**
  * Une tâche, partout pareille : sur la page Tâches comme dans les priorités
  * de l'Accueil. Une case à cocher, un avancement (« 13 / 43 chapitres »)
- * qu'on fait progresser d'un geste, une étoile pour la mettre en priorité
- * cette semaine.
+ * qu'on fait progresser d'un geste, une étoile pour la rendre prioritaire
+ * (sans date : elle le reste jusqu'à ce qu'on la coche).
  */
 
 export type Tache = Record<string, any>
@@ -27,7 +26,7 @@ export type Tache = Record<string, any>
 export const actionsTache = {
   cocher: (t: Tache, fait: boolean) => api(`/api/equipe/taches/${t.id}`, { method: 'PATCH', body: { status: fait ? 'terminee' : t.progress_current ? 'en_cours' : 'a_faire' } }),
   avancer: (t: Tache, valeur: number) => api(`/api/equipe/taches/${t.id}`, { method: 'PATCH', body: { progress_current: valeur } }),
-  etoile: (t: Tache, semaine: string | null) => api(`/api/equipe/taches/${t.id}`, { method: 'PATCH', body: { priorite_semaine: semaine } }),
+  etoile: (t: Tache, prioritaire: boolean) => api(`/api/equipe/taches/${t.id}`, { method: 'PATCH', body: { prioritaire } }),
   blocage: (t: Tache, texte: string) => api(`/api/equipe/taches/${t.id}`, { method: 'PATCH', body: { blocage: texte } }),
 }
 
@@ -40,7 +39,6 @@ export function apresAvancement(t: Tache, valeur: number): Tache {
 export function LigneTache({
   tache: t,
   membres,
-  semaine,
   avecPersonne,
   modifiable = true,
   onChange,
@@ -48,8 +46,6 @@ export function LigneTache({
 }: {
   tache: Tache
   membres: any[]
-  /** Lundi de la semaine en cours, pour l'étoile « prioritaire ». */
-  semaine: string
   avecPersonne?: boolean
   /** Faux : la tâche de l'autre, visible mais l'étoile et le blocage restent à lui. */
   modifiable?: boolean
@@ -59,7 +55,7 @@ export function LigneTache({
   const fait = t.status === 'terminee'
   const jour = aujourdhuiParis()
   const retard = !fait && t.due_date && t.due_date < jour
-  const prioritaire = t.priorite_semaine === semaine
+  const prioritaire = Boolean(t.prioritaire)
   const total = t.progress_total as number | null
   const courant = (t.progress_current as number | null) ?? 0
   const pct = total ? Math.min(100, Math.round((courant / total) * 100)) : 0
@@ -75,9 +71,8 @@ export function LigneTache({
     await actionsTache.avancer(t, valeur)
   }
   const etoile = async () => {
-    const valeur = prioritaire ? null : semaine
-    onChange({ ...t, priorite_semaine: valeur })
-    await actionsTache.etoile(t, valeur)
+    onChange({ ...t, prioritaire: !prioritaire })
+    await actionsTache.etoile(t, !prioritaire)
   }
 
   return (
@@ -140,8 +135,8 @@ export function LigneTache({
         onClick={etoile}
         disabled={!modifiable}
         className={`shrink-0 p-1 -m-1 rounded-lg ${prioritaire ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'} disabled:cursor-default disabled:hover:text-slate-300`}
-        aria-label={prioritaire ? 'Retirer des priorités de la semaine' : 'Prioritaire cette semaine'}
-        title={prioritaire ? 'Prioritaire cette semaine' : 'Mettre dans les priorités de la semaine'}
+        aria-label={prioritaire ? 'Retirer des priorités' : 'Rendre prioritaire'}
+        title={prioritaire ? 'Prioritaire (cliquer pour retirer)' : 'Rendre prioritaire'}
       >
         <Star className="h-5 w-5" fill={prioritaire ? 'currentColor' : 'none'} />
       </button>
@@ -154,7 +149,6 @@ export function FicheTache({ tache, membres, onFermer, onChange }: { tache: Tach
   const [t, setT] = useState<Tache>(tache)
   const nouvelle = !tache.id
   const [occupe, setOccupe] = useState(false)
-  const semaine = lundiDe(aujourdhuiParis())
   const [avecAvancement, setAvecAvancement] = useState(Boolean(tache.progress_total))
 
   async function enregistrer() {
@@ -187,13 +181,13 @@ export function FicheTache({ tache, membres, onFermer, onChange }: { tache: Tach
         <label className="flex items-center gap-3 rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-slate-800 cursor-pointer">
           <input
             type="checkbox"
-            checked={t.priorite_semaine === semaine}
-            onChange={(e) => setT({ ...t, priorite_semaine: e.target.checked ? semaine : null })}
+            checked={Boolean(t.prioritaire)}
+            onChange={(e) => setT({ ...t, prioritaire: e.target.checked })}
             className="h-5 w-5 rounded accent-amber-500"
           />
           <Star className="h-4 w-4 text-amber-500" fill="currentColor" />
-          Prioritaire cette semaine
-          <span className="text-xs text-slate-500 ml-auto hidden sm:inline">apparaît dans les priorités</span>
+          Prioritaire
+          <span className="text-xs text-slate-500 ml-auto hidden sm:inline">jusqu’à ce qu’elle soit faite</span>
         </label>
 
         <div className="rounded-xl border border-slate-200 p-3 space-y-2">

@@ -192,7 +192,13 @@ export async function cronRecap() {
     supabaseAdmin.from('equipe_publications').select('title, channel').eq('status', 'publie').gte('published_at', debutIso).lt('published_at', finIso),
     supabaseAdmin.from('equipe_idees').select('title').gte('created_at', debutIso).lt('created_at', finIso),
     supabaseAdmin.from('equipe_sorties').select('title').gte('released_at', debut).lt('released_at', fin),
-    supabaseAdmin.from('equipe_taches').select('assignee_id, title, status, blocage, progress_current, progress_total, progress_label').eq('priorite_semaine', debut).order('created_at'),
+    // Priorités : celles terminées pendant la semaine écoulée, et celles encore ouvertes.
+    supabaseAdmin
+      .from('equipe_taches')
+      .select('assignee_id, title, status, blocage, progress_current, progress_total, progress_label, completed_at')
+      .eq('prioritaire', true)
+      .or(`status.neq.terminee,and(completed_at.gte.${debutIso},completed_at.lt.${finIso})`)
+      .order('created_at'),
     supabaseAdmin.from('profiles').select('id', { count: 'exact', head: true }).gte('trial_used_at', debutIso).lt('trial_used_at', finIso),
     supabaseAdmin.from('admin_customer_overview').select('id', { count: 'exact', head: true }).gte('first_subscribed_at', debutIso).lt('first_subscribed_at', finIso),
     ventesDuMois(mois),
@@ -208,9 +214,9 @@ export async function cronRecap() {
       const avancement = (p: any) => (p.progress_total ? ` (${p.progress_current ?? 0} / ${p.progress_total}${p.progress_label ? ` ${escapeHtml(p.progress_label)}` : ''})` : '')
       const prioHtml = prio.length
         ? prio.map((p: any) => `${p.status === 'terminee' ? '✅' : '⬜'} ${escapeHtml(p.title)}${avancement(p)}${p.blocage && p.status !== 'terminee' ? ` <em style="color:#6b7280;">(bloqué : ${escapeHtml(p.blocage)})</em>` : ''}`).join('<br>')
-        : '<span style="color:#6b7280;">Pas de priorités posées.</span>'
+        : '<span style="color:#6b7280;">Aucune tâche étoilée.</span>'
       return `<h3 style="margin: 24px 0 4px; font-size: 16px; color: #111827;">${escapeHtml(prenomDe(m))}</h3>
-<p style="margin: 0 0 4px; font-size: 14px;"><strong>Priorités de la semaine</strong><br>${prioHtml}</p>
+<p style="margin: 0 0 4px; font-size: 14px;"><strong>Priorités</strong><br>${prioHtml}</p>
 <p style="margin: 8px 0 0; font-size: 14px;"><strong>${faites.length} tâche${faites.length > 1 ? 's' : ''} terminée${faites.length > 1 ? 's' : ''}</strong></p>${liste(faites.slice(0, 8))}`
     })
     .join('')
@@ -255,10 +261,10 @@ ${parPersonne}
   })
 
   // Lundi : on rappelle de poser ses priorités si ce n'est pas fait.
-  const { data: dejaPosees } = await supabaseAdmin.from('equipe_taches').select('assignee_id').eq('priorite_semaine', fin)
+  const { data: dejaPosees } = await supabaseAdmin.from('equipe_taches').select('assignee_id').eq('prioritaire', true).neq('status', 'terminee')
   const sans = membres.filter((m) => !(dejaPosees || []).some((p: any) => p.assignee_id === m.id)).map((m) => m.id)
   if (sans.length) {
-    await envoyerPush('tache', { title: 'Vos trois priorités de la semaine', body: 'Deux minutes pour les poser avant le point du lundi.', url: '/equipe#priorites', tag: 'priorites' }, { a: sans })
+    await envoyerPush('tache', { title: 'Aucune priorité en cours', body: 'Étoilez les deux ou trois tâches qui comptent le plus, avant le point du lundi.', url: '/equipe#priorites', tag: 'priorites' }, { a: sans })
   }
   return { envoyes, semaine: debut, mois: ajouterMois(mois, 0) }
 }

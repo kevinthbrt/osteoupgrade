@@ -3,7 +3,7 @@
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, Plus, Repeat, Trash2 } from 'lucide-react'
-import { ajouterMois, aujourdhuiParis, debutMois, libelleMois, lundiDe, prenomDe } from '@/lib/equipe'
+import { ajouterMois, aujourdhuiParis, debutMois, libelleMois, prenomDe } from '@/lib/equipe'
 import { api, Avatar, Bouton, Carte, Chargement, EnTete, useMembres } from '@/components/equipe/ui'
 import { FicheTache, LigneTache, type Tache } from '@/components/equipe/taches'
 
@@ -24,7 +24,6 @@ function Taches() {
   const [ouverte, setOuverte] = useState<Tache | null>(null)
   const [rapide, setRapide] = useState<Record<string, string>>({})
   const [faitesOuvertes, setFaitesOuvertes] = useState<Record<string, boolean>>({})
-  const semaine = lundiDe(aujourdhuiParis())
   const jour = aujourdhuiParis()
 
   const charger = useCallback(() => {
@@ -66,7 +65,7 @@ function Taches() {
   }, [membres, moi])
 
   const tri = (a: Tache, b: Tache) => {
-    const poids = (t: Tache) => (t.due_date && t.due_date < jour ? 0 : t.priorite_semaine === semaine ? 1 : t.status === 'en_cours' ? 2 : 3)
+    const poids = (t: Tache) => (t.due_date && t.due_date < jour ? 0 : t.prioritaire ? 1 : t.status === 'en_cours' ? 2 : 3)
     return poids(a) - poids(b) || String(a.due_date || '9').localeCompare(String(b.due_date || '9'))
   }
 
@@ -131,7 +130,6 @@ function Taches() {
                       key={t.id}
                       tache={t}
                       membres={membres}
-                      semaine={semaine}
                       modifiable={s.moiMeme || !s.assignee}
                       onChange={maj}
                       onOuvrir={setOuverte}
@@ -158,7 +156,7 @@ function Taches() {
                       {ouvert && (
                         <div className="space-y-2 opacity-80">
                           {faites.map((t) => (
-                            <LigneTache key={t.id} tache={t} membres={membres} semaine={semaine} modifiable={s.moiMeme || !s.assignee} onChange={maj} onOuvrir={setOuverte} />
+                            <LigneTache key={t.id} tache={t} membres={membres} modifiable={s.moiMeme || !s.assignee} onChange={maj} onOuvrir={setOuverte} />
                           ))}
                         </div>
                       )}
