@@ -226,9 +226,16 @@ export function aujourdhuiParis(d = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: PARIS }).format(d)
 }
 
-/** Heure (0 à 23) à Paris. */
+/**
+ * Heure (0 à 23) à Paris. On lit la partie « hour » plutôt que la chaîne
+ * formatée : en français, celle-ci vaut « 09 h », que Number() ne sait pas
+ * lire (ce qui rendait les heures de silence inopérantes).
+ */
 export function heureParis(d = new Date()): number {
-  return Number(new Intl.DateTimeFormat('fr-FR', { timeZone: PARIS, hour: 'numeric', hour12: false }).format(d)) % 24
+  const partie = new Intl.DateTimeFormat('en-GB', { timeZone: PARIS, hour: '2-digit', hourCycle: 'h23' })
+    .formatToParts(d)
+    .find((p) => p.type === 'hour')
+  return Number(partie?.value ?? 0) % 24
 }
 
 /** Premier jour du mois (AAAA-MM-01) d'une date AAAA-MM-JJ. */

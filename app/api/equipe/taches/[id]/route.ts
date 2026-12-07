@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { erreur, exigerAdmin, envoyerPush, prenomAdmin } from '@/lib/equipe-server'
-import { lundiDe, PRODUITS, TACHE_STATUTS, TACHE_STATUT_LABELS, type TacheStatut } from '@/lib/equipe'
+import { PRODUITS, TACHE_STATUTS, TACHE_STATUT_LABELS, type TacheStatut } from '@/lib/equipe'
 import { champsAvancement } from '@/lib/equipe-taches'
 
 export const dynamic = 'force-dynamic'
@@ -21,7 +21,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   for (const k of MODIFIABLES) if (k in b) maj[k] = b[k] === '' ? null : b[k]
   if ('status' in maj && !TACHE_STATUTS.includes(maj.status)) return erreur('Statut inconnu')
   if ('product' in maj && maj.product && !PRODUITS.includes(maj.product)) return erreur('Produit inconnu')
-  if ('priorite_semaine' in b) maj.priorite_semaine = b.priorite_semaine ? lundiDe(b.priorite_semaine) : null
+  if ('prioritaire' in b) maj.prioritaire = Boolean(b.prioritaire)
   Object.assign(maj, champsAvancement(b))
   // Avancer une tâche, c'est l'avoir commencée ; atteindre le total, c'est
   // l'avoir finie (on peut toujours la rouvrir).

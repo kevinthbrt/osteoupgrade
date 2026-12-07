@@ -98,6 +98,14 @@ VAPID_PRIVATE_KEY=...
 VAPID_SUBJECT=mailto:contact@osteo-upgrade.fr
 ```
 
+Chaque tentative d'envoi est inscrite dans `equipe_push_journal` (un appareil,
+une issue : envoyée, refusée, appareil désabonné, catégorie coupée, heure de
+silence, aucun appareil, clés absentes), visible dans **Réglages →
+Dernières notifications** et purgée après 30 jours. « Envoyée » veut dire
+acceptée par Apple ou Google : si rien ne s'affiche, la cause est sur le
+téléphone. Les notifications partent en urgence « high » : en « normal »,
+Android en économie d'énergie et iOS peuvent les retarder ou les abandonner.
+
 Générer la paire une fois : `npx web-push generate-vapid-keys`. Changer de
 clés invalide tous les abonnements (il faut réactiver sur chaque appareil).
 
@@ -144,16 +152,18 @@ tout passe par la clé service-role derrière `currentAdmin()`.
 
 ## Tâches et priorités
 
-Une priorité de la semaine **est** une tâche, marquée d'une étoile pour ce
-lundi (`equipe_taches.priorite_semaine`). Il n'y a qu'une ligne : la cocher
-dans les priorités la termine dans les tâches, et l'inverse. Les priorités de
-l'Accueil affichent les tâches étoilées des deux personnes ; « Nouvelle
-priorité » y crée une tâche déjà étoilée. Trois par personne sont conseillées
-(simple avertissement au-delà).
+Une priorité **est** une tâche marquée d'une étoile (`equipe_taches.prioritaire`),
+**sans date** : elle reste prioritaire jusqu'à ce qu'elle soit cochée ou qu'on
+retire l'étoile. Une première version liait l'étoile à une semaine
+(`priorite_semaine`, conservée mais inutilisée) : une tâche non finie
+disparaissait alors des priorités le lundi suivant.
+
+Les priorités de l'Accueil affichent, pour chacun, ses tâches étoilées
+ouvertes et celles terminées depuis lundi (barrées). « Nouvelle priorité » y
+crée une tâche déjà étoilée. Au-delà de trois priorités ouvertes, un
+avertissement invite à retirer des étoiles : si tout est prioritaire, plus rien
+ne l'est.
 
 L'avancement (`progress_current` / `progress_total`, unité dans
 `progress_label`) se règle dans la fiche de la tâche et avance d'un clic
 (+1). Avancer passe la tâche « en cours » ; atteindre le total la termine.
-
-La table `equipe_priorites` n'est plus utilisée ; ses lignes ont été copiées
-en tâches par `20261203_taches_avancement_priorites.sql`.

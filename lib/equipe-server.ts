@@ -94,17 +94,70 @@ function dansHeuresDeSilence(pref: { quiet_start: number | null; quiet_end: numb
  * coupées et les heures de silence de chacun ; `urgent` ignore les heures
  * de silence (jamais les catégories coupées). Ne lève jamais d'erreur.
  */
+/** Nom court d'un appareil, pour le journal (« iPhone », « Android », « Chrome »…). */
+function nomAppareil(userAgent: string | null | undefined, endpoint: string): string {
+  const ua = userAgent || ''
+  if (/iPhone/.test(ua)) return 'iPhone'
+  if (/iPad/.test(ua)) return 'iPad'
+  if (/Android/.test(ua)) return 'Android'
+  if (/Edg\//.test(ua)) return 'Edge'
+  if (/Firefox/.test(ua)) return 'Firefox'
+  if (/Chrome/.test(ua)) return 'Chrome'
+  if (/Safari/.test(ua)) return 'Safari'
+  return endpoint.includes('apple') ? 'Apple' : 'Navigateur'
+}
+
+type LigneJournal = {
+  categorie: string
+  titre: string
+  profile_id: string | null
+  appareil: string | null
+  issue: 'envoyee' | 'refusee' | 'expiree' | 'categorie_coupee' | 'silence' | 'aucun_appareil' | 'cles_absentes'
+  detail: string | null
+}
+
+async function journaliser(lignes: LigneJournal[]) {
+  if (!lignes.length) return
+  try {
+    await supabaseAdmin.from('equipe_push_journal').insert(lignes)
+  } catch (err) {
+    console.error('Journal des notifications:', err)
+  }
+  const resume = lignes.map((l) => `${l.appareil ?? '?'}:${l.issue}${l.detail ? `(${l.detail})` : ''}`).join(' ')
+  console.log(`[push] ${l0(lignes).categorie} « ${l0(lignes).titre} » ${resume}`)
+}
+const l0 = (l: LigneJournal[]) => l[0]
+
+/**
+ * Envoie une notification aux administrateurs. Respecte les catégories
+ * coupées et les heures de silence de chacun ; `urgent` ignore les heures
+ * de silence (jamais les catégories coupées). Ne lève jamais d'erreur.
+ *
+ * Chaque tentative est inscrite au journal (`equipe_push_journal`, visible
+ * dans Réglages) : envoyée, refusée par le téléphone, retenue par un
+ * réglage. C'est ce qui permet de répondre à « je n'ai rien reçu ».
+ */
 export async function envoyerPush(
   categorie: NotifCategorie,
   payload: PushPayload,
   options: { a?: string[]; sauf?: string | null; urgent?: boolean } = {}
 ): Promise<number> {
+  const journal: LigneJournal[] = []
+  const ligne = (profile_id: string | null, appareil: string | null, issue: LigneJournal['issue'], detail: string | null = null) =>
+    journal.push({ categorie, titre: payload.title.slice(0, 200), profile_id, appareil, issue, detail })
   try {
-    if (!vapid()) return 0
-    let requete = supabaseAdmin.from('equipe_push_subscriptions').select('id, profile_id, endpoint, p256dh, auth')
+    if (!vapid()) {
+      ligne(null, null, 'cles_absentes')
+      return 0
+    }
+    let requete = supabaseAdmin.from('equipe_push_subscriptions').select('id, profile_id, endpoint, p256dh, auth, user_agent')
     if (options.a?.length) requete = requete.in('profile_id', options.a)
     const { data: abonnements } = await requete
-    if (!abonnements?.length) return 0
+    const vises = (abonnements || []).filter((s: any) => !(options.sauf && s.profile_id === options.sauf))
+    if (!vises.length) {
+      ligne(options.a?.length === 1 ? options.a[0] : null, null, 'aucun_appareil')
+      return 0
+    }
 
     const { data: prefs } = await supabaseAdmin
       .from('equipe_preferences')
@@ -120,25 +173,32 @@ export async function envoyerPush(
 
     let envoyes = 0
     await Promise.all(
-      abonnements.map(async (s: any) => {
-        if (options.sauf && s.profile_id === options.sauf) return
+      vises.map(async (s: any) => {
+        const appareil = nomAppareil(s.user_agent, s.endpoint)
         // Sans préférences enregistrées : réglages par défaut de la page
         // Réglages (inscriptions coupées, silence de 21 h à 8 h).
         const pref = (prefsPar.get(s.profile_id) as any) ?? PREFS_DEFAUT
-        if (pref?.muted_categories?.includes(categorie)) return
-        if (!options.urgent && dansHeuresDeSilence(pref)) return
+        if (pref?.muted_categories?.includes(categorie)) return ligne(s.profile_id, appareil, 'categorie_coupee')
+        if (!options.urgent && dansHeuresDeSilence(pref)) return ligne(s.profile_id, appareil, 'silence')
         try {
-          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, corps, {
+          // Urgence « high » : sans elle, Android (économie d'énergie) et iOS
+          // peuvent retarder longtemps, voire abandonner, une notification
+          // jugée non urgente. Toutes celles-ci sont faites pour être vues.
+          const res = await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, corps, {
             TTL: 60 * 60 * 12,
+            urgency: 'high',
           })
           envoyes++
+          ligne(s.profile_id, appareil, 'envoyee', String(res?.statusCode ?? ''))
           await supabaseAdmin.from('equipe_push_subscriptions').update({ last_used_at: new Date().toISOString() }).eq('id', s.id)
         } catch (err: any) {
           // 404 / 410 : l'abonnement n'existe plus (navigateur réinstallé,
           // permission retirée). On le retire pour ne plus réessayer.
           if (err?.statusCode === 404 || err?.statusCode === 410) {
+            ligne(s.profile_id, appareil, 'expiree', String(err.statusCode))
             await supabaseAdmin.from('equipe_push_subscriptions').delete().eq('id', s.id)
           } else {
+            ligne(s.profile_id, appareil, 'refusee', `${err?.statusCode ?? ''} ${String(err?.body || err?.message || '').slice(0, 160)}`.trim())
             console.error('Push équipe en échec:', err?.statusCode, err?.body || err?.message)
           }
         }
@@ -148,6 +208,8 @@ export async function envoyerPush(
   } catch (err) {
     console.error('envoyerPush:', err)
     return 0
+  } finally {
+    await journaliser(journal)
   }
 }
 

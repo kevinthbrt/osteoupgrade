@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { erreur, exigerAdmin, envoyerPush, prenomAdmin } from '@/lib/equipe-server'
-import { aujourdhuiParis, ajouterJours, debutMois, lienSuivi, PLAN_DIFFUSION, slugifier } from '@/lib/equipe'
+import { aujourdhuiParis, ajouterJours, debutMois, heureParis, lienSuivi, PLAN_DIFFUSION, slugifier } from '@/lib/equipe'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,9 +10,7 @@ const SITE = process.env.NEXT_PUBLIC_APP_URL || 'https://www.osteo-upgrade.fr'
 /** Heure de Paris → instant UTC (gère l'heure d'été sans bibliothèque). */
 function instantParis(jour: string, heure: number): string {
   const essai = new Date(`${jour}T${String(heure).padStart(2, '0')}:00:00Z`)
-  const parisHeure = Number(
-    new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: 'numeric', hour12: false }).format(essai)
-  ) % 24
+  const parisHeure = heureParis(essai)
   const decalage = parisHeure - heure
   return new Date(essai.getTime() - decalage * 3600 * 1000).toISOString()
 }

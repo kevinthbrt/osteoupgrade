@@ -17,14 +17,17 @@ export async function GET(request: Request) {
   const url = new URL(request.url)
   const champs = '*, idee:equipe_idees(id, title), sortie:equipe_sorties(id, title)'
 
-  // ?semaine=AAAA-MM-JJ : les priorités de la semaine, c'est-à-dire les
-  // tâches marquées prioritaires pour ce lundi, quel que soit leur mois.
-  const semaine = url.searchParams.get('semaine')
-  if (semaine) {
+  // ?prioritaires=1 : les priorités, c'est-à-dire les tâches étoilées, quel
+  // que soit leur mois. Toutes celles qui restent à faire, plus celles
+  // terminées depuis lundi (pour voir ce qui a avancé cette semaine).
+  if (url.searchParams.get('prioritaires')) {
+    const lundi = `${lundiDe(aujourdhuiParis())}T00:00:00`
     const { data, error } = await supabaseAdmin
       .from('equipe_taches')
       .select(champs)
-      .eq('priorite_semaine', lundiDe(semaine))
+      .eq('prioritaire', true)
+      .is('recurrence', null)
+      .or(`status.neq.terminee,completed_at.gte.${new Date(lundi).toISOString()}`)
       .order('created_at')
     if (error) return erreur(error.message, 500)
     return NextResponse.json({ taches: data || [] })
@@ -65,7 +68,7 @@ export async function POST(request: Request) {
     publication_id: b.publication_id || null,
     recurrence: b.recurrence === 'mensuelle' ? 'mensuelle' : null,
     recurrence_day: b.recurrence === 'mensuelle' ? Math.min(28, Math.max(1, Number(b.recurrence_day) || 1)) : null,
-    priorite_semaine: b.priorite_semaine ? lundiDe(b.priorite_semaine) : null,
+    prioritaire: Boolean(b.prioritaire),
     blocage: b.blocage || null,
     ...champsAvancement(b),
     created_by: admin.id,

@@ -55,7 +55,7 @@ export async function tableauDeBord(moi: string | null) {
       .lte('month', mois)
       .order('due_date', { ascending: true, nullsFirst: false }),
     // Priorités de la semaine : les tâches marquées prioritaires pour ce lundi.
-    supabaseAdmin.from('equipe_taches').select('id, title, status, assignee_id, blocage, progress_current, progress_total, progress_label').eq('priorite_semaine', semaine).order('created_at'),
+    supabaseAdmin.from('equipe_taches').select('id, title, status, assignee_id, blocage, progress_current, progress_total, progress_label').eq('prioritaire', true).neq('status', 'terminee').order('created_at'),
     supabaseAdmin
       .from('equipe_publications')
       .select('id, title, channel, format, scheduled_at, status, assignee_id, sortie_id')
