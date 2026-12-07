@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Check, RotateCcw, X } from 'lucide-react'
 import type { Emotion } from '@/lib/personnages'
 import { jouer } from '@/lib/sons'
 import Personnage, { Bulle, Scene } from './Personnage'
+import { melangerStable } from '@/lib/melange'
 
 export type QueDireOption = {
   /** Ce que le praticien dit. */
@@ -38,13 +39,16 @@ export type QueDirePayload = {
  */
 export default function QueDire({
   payload,
+  graine,
   onResolved,
 }: {
   payload: QueDirePayload
+  /** Identifiant de l'exercice : fixe l'ordre des réponses. */
+  graine?: string
   onResolved: (ok: boolean) => void
 }) {
   const patient = payload?.personnage || 'dupont'
-  const options = payload?.options || []
+  const options = useMemo(() => melangerStable(payload?.options || [], graine || ''), [payload, graine])
   const [choix, setChoix] = useState<number | null>(null)
   const [essais, setEssais] = useState(0)
 

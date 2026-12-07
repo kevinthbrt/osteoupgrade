@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { melangerStable } from '@/lib/melange'
 import ArbreDecisionVisuel from './ArbreDecisionVisuel'
 import GrilleDecision from './GrilleDecision'
 import SceneDialogue from './anime/SceneDialogue'
@@ -155,7 +156,7 @@ export function ActiviteContenu({
     case 'scene':
       return <SceneDialogue payload={activity.payload} onSuite={onSuite} />
     case 'que_dire':
-      return <QueDire payload={activity.payload} onResolved={onResolved} />
+      return <QueDire payload={activity.payload} graine={activity.id} onResolved={onResolved} />
     case 'trouver_niveau':
       return <TrouverNiveau payload={activity.payload} onResolved={onResolved} />
     default:
@@ -192,7 +193,10 @@ function Feedback({ correct, text }: { correct: boolean; text?: string }) {
 }
 
 function Qcm({ activity, onResolved }: { activity: RegionActivity; onResolved: (ok: boolean) => void }) {
-  const options: any[] = activity.payload?.options || []
+  const options: any[] = useMemo(
+    () => melangerStable(activity.payload?.options || [], activity.id),
+    [activity.payload, activity.id]
+  )
   const multiple: boolean = Boolean(activity.payload?.multiple)
   const [picked, setPicked] = useState<number[]>([])
   const [checked, setChecked] = useState(false)
@@ -475,7 +479,14 @@ function TriDrapeaux({ activity, onResolved }: { activity: RegionActivity; onRes
 }
 
 function CasEtape({ activity, onResolved }: { activity: RegionActivity; onResolved: (ok: boolean) => void }) {
-  const steps: any[] = activity.payload?.steps || []
+  const steps: any[] = useMemo(
+    () =>
+      (activity.payload?.steps || []).map((s: any, i: number) => ({
+        ...s,
+        options: melangerStable(s?.options || [], `${activity.id}:${i}`),
+      })),
+    [activity.payload, activity.id]
+  )
   const [current, setCurrent] = useState(0)
   const [picked, setPicked] = useState<Record<number, number>>({})
   const [mistakes, setMistakes] = useState(0)
