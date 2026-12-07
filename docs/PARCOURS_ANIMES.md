@@ -406,8 +406,16 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   (`20261129_lombaire_27_traits_union.sql`), de même que les apostrophes
   droites (`20261130_lombaire_42_apostrophes.sql`). À surveiller dans tout
   nouveau texte.
-- **Ensuite** : la mise en scène du chapitre « L’arbre de décision » (40)
-  et la
+- **« L’arbre de décision complet » animé, le 7 décembre**
+  (`…_103_chapitre_arbre_anime.sql`) : ouverture « Le nom du tissu » avec
+  M. Dupont, histoire à choix « Le filet » avec Thomas (un embranchement
+  auquel on ne sait pas répondre : il manque un élément d’examen), tri « Ça
+  décide ? » ; visuels : les deux usages de l’arbre comparés, les trois
+  embranchements qu’on saute en cartes. L’arbre reste l’exercice final. Le
+  premier point clé disait « sécurité, mécanisme, tableau, profil » : il
+  reprend l’ordre de la grille (sécurité, mécanisme, profil, risque, le
+  tableau affinant ensuite). Prompt `plan-arbre-ouverture` déposé sur le Mac.
+- **Ensuite** : le plan `arbre-ouverture` une fois l’image reçue, et la
   migration de nettoyage de l’ancien arbre et des anciens champs du
   simulateur après fusion.
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés
