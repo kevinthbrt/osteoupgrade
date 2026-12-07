@@ -101,6 +101,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Modifié
 
 - **Parcours lombaire, littérature à jour** : RESTORE (thérapie fonctionnelle cognitive), TARGET et STarT MSK (limites de la stratification), Bailey 2020 (sciatique qui dure), infiltrations épidurales (Cochrane 2020), MINT (radiofréquence), PACE (paracétamol). Chaque essai a été vérifié à la source.
+- **Exercices du parcours lombaire, réponses rééquilibrées** : la bonne réponse était la plus longue dans 69 questions sur 84, et en position B dans presque toutes les questions à trois choix. L’ordre des réponses est désormais mélangé de façon stable par question (`lib/melange.ts`), et la longueur des réponses est équilibrée (migration `lombaire_110`) : mauvaises réponses rendues plausibles en gardant l’erreur que corrige le retour, bonnes réponses resserrées sans toucher aux formulations reprises du chapitre.
 - **Nouvelle partie « Situations particulières »** dans `PART_ORDER` (`lib/region-modules.ts`), affichée après « Traiter ».
 
 ### Corrigé
