@@ -21,12 +21,12 @@ type Fiche = {
 }
 
 export const PERSONNAGES: Record<PersonnageId, Fiche> = {
-  osteo: { nom: 'Votre guide', role: 'Votre guide', defaut: 'sourire', expressions: ['sourire', 'debout', 'attention'] },
+  osteo: { nom: 'Votre guide', role: 'Votre guide', defaut: 'sourire', expressions: ['sourire', 'debout', 'attention', 'urgences'] },
   dupont: {
     nom: 'M. Dupont',
     role: 'M. Dupont',
     defaut: 'neutre',
-    expressions: ['neutre', 'douleur', 'raconte', 'reflechit', 'soulage', 'inquiet'],
+    expressions: ['neutre', 'douleur', 'raconte', 'reflechit', 'soulage', 'inquiet', 'caddie'],
   },
   // Thomas, 29 ans : le patient jeune (lombalgie inflammatoire).
   thomas: {
@@ -130,6 +130,8 @@ export const REGARDS: Record<string, 'gauche' | 'droite'> = {
   'disque/hernie': 'droite',
   'osteo/sourire': 'droite',
   'osteo/debout': 'gauche',
+  'osteo/urgences': 'droite',
+  'dupont/caddie': 'droite',
   'dupont/douleur': 'droite',
   'dupont/inquiet': 'droite',
   'thomas/douleur': 'droite',
