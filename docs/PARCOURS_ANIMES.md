@@ -149,7 +149,7 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
 
 - **Fait** : lecteur pas à pas, personnages, décors, plans, scènes à choix,
   « Que dites-vous au patient ? », « Trouvez le niveau », sons, progression
-  (points, série, badges), patient du jour. Chapitre pilote animé : « Les
+  (points, série, badges), entraînement au simulateur. Chapitre pilote animé : « Les
   fausses croyances ». Patient renommé M. Dupont (`dupont`).
 - **Livré** : décors `cabinet` et `salle-attente`, plans `ch1-ouverture`,
   `ch2-ouverture` à `ch18-ouverture`,
@@ -807,13 +807,39 @@ qu’elles n’avaient pas d’actrice. Désormais Mme Lefèvre (78 ans, `lefevr
 joue les patientes de 50 ans et plus, Mme Martin (45 ans, `martin`) les plus
 jeunes ; planches de référence dans `docs/planches/`.
 
-## Patient du jour
+## Entraînement au simulateur
 
-Une carte sur le tableau de bord ouvre le simulateur avec `?jour=1`. Le serveur
-tire alors un cas qui dépend de la date (heure de Paris) et du parcours, pas de
-l’utilisateur : le même patient pour tous dans la journée, un autre le
-lendemain. Le patient suivant redevient aléatoire. La carte ne propose qu’un
-parcours que l’utilisateur a entièrement terminé.
+Une carte du tableau de bord invite à pratiquer : elle apparaît quand un
+parcours est entièrement terminé (le simulateur en est l’épreuve finale) et
+affiche le nombre de patients que l’utilisateur n’a pas encore reçus
+(`GET /api/regions/simulateur?module=…`). Le simulateur tire déjà en priorité
+les cas jamais vus.
+
+L’ancien « patient du jour » (le même cas pour tous dans la journée) a été
+retiré le 7 décembre 2026 : il ne proposait rien de neuf par rapport au
+simulateur, et la promesse d’un patient par jour ne se tenait qu’en recyclant
+les 20 cas.
+
+## Suivi d’utilisation
+
+Page `/admin/regions/suivi` (lien depuis `/admin` et `/admin/regions`), route
+`/api/admin/regions/suivi`. Administrateurs exclus par défaut.
+
+- **En haut, sur la période choisie** : apprenants actifs et nouveaux,
+  chapitres terminés et lus, réussite du premier coup aux exercices,
+  consultations simulées et score moyen ; apprenants actifs par jour sur
+  90 jours.
+- **Sur tout l’historique** : chapitre par chapitre (lecteurs, terminés,
+  achèvement, ceux qui sont en cours et l’étape médiane où ils se sont
+  arrêtés, réussite aux exercices), les exercices qui bloquent, le simulateur
+  cas par cas (score, premier axe juste), les apprenants.
+- **Sources** : `region_chapter_lectures` (ouverture et étape la plus
+  avancée, via `noter_lecture_chapitre`), `region_activity_attempts` (avec
+  `essais` et `juste_premier_essai`, via `noter_tentative`), puis
+  `region_chapter_progress`, `region_simulation_sessions` et
+  `region_study_days`. Migration `20261207_academie_suivi_utilisation.sql`.
+  Les lectures et les essais ne sont comptés que depuis le 7 décembre 2026 :
+  avant, seul le dernier état d’un exercice était gardé.
 
 ## Cas final de partie
 

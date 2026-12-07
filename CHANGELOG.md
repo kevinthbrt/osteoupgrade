@@ -9,10 +9,13 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Retiré
 
+- **Patient du jour** : le même cas pour tous dans la journée n’apportait rien de plus que le simulateur. Remplacé par la carte d’entraînement.
 - **Chapitre « Cas cliniques intégratifs »** du parcours lombaire : ses six cas faisaient doublon avec le simulateur. L’arbre de décision devient le chapitre 40.
 
 ### Ajouté
 
+- **Suivi d’utilisation de l’Académie** (`/admin/regions/suivi`) : apprenants actifs, chapitres lus et terminés, réussite du premier coup aux exercices, consultations simulées, activité par jour ; chapitre par chapitre, l’achèvement et l’étape où l’on s’arrête ; les exercices qui bloquent ; le simulateur cas par cas ; la liste des apprenants. Les ouvertures de chapitre et le nombre d’essais par exercice sont désormais enregistrés.
+- **Carte « Entraînez-vous » sur le tableau de bord** : elle remplace le patient du jour et affiche les patients du simulateur pas encore reçus.
 - **Chapitre « L’arbre de décision complet » animé** : ouverture « Le nom du tissu » avec M. Dupont, histoire à choix « Le filet » avec Thomas, tri « Ça décide ? », les deux usages de l’arbre comparés, les embranchements qu’on saute en cartes, texte mis en évidence. L’arbre reste l’exercice final. Le premier point clé reprend l’ordre des quatre axes de la grille. Plan illustré pour l’ouverture.
 - **Simulateur : tout sur un écran** : sur ordinateur, la consultation tient dans la hauteur de l’écran (questions, examens et résultats défilent chacun dans leur panneau) et le bouton « Conclure la consultation », violet plein, reste toujours en vue dans l’en-tête. Sur mobile, il est fixé en bas de l’écran. Le dernier résultat d’examen s’affiche en tête.
 - **Simulateur de consultation sans IA** : le patient répond aux questions choisies dans un catalogue de 35, en cinq thèmes, avec des réponses écrites pour chacun des 20 cas. La conclusion se pose pas à pas sur les quatre axes de l’arbre de décision et se corrige axe par axe, avec l’explication, le lien vers le chapitre, les questions et examens clés oubliés et le piège du cas. Plus aucun coût ni temps d’attente, et des réponses identiques d’une consultation à l’autre.

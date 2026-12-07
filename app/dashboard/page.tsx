@@ -52,8 +52,10 @@ export default function Dashboard() {
   const [referralData, setReferralData] = useState<{ code: string | null; referrals_count: number; available_earnings: number } | null>(null)
   const [codeCopied, setCodeCopied] = useState(false)
   const [parcoursPublies, setParcoursPublies] = useState(0)
-  // Le parcours qui propose le patient du jour : le premier accessible.
-  const [parcoursDuJour, setParcoursDuJour] = useState<{ slug: string; title: string; is_free_access: boolean } | null>(null)
+  // Le parcours dont le simulateur est ouvert (le premier terminé), et combien
+  // de ses patients restent à découvrir.
+  const [parcoursSimulateur, setParcoursSimulateur] = useState<{ slug: string; title: string; is_free_access: boolean } | null>(null)
+  const [patients, setPatients] = useState<{ total: number; vus: number } | null>(null)
   const [stats, setStats] = useState({
     level: 1, totalXp: 0, currentStreak: 0, unlockedAchievements: 0,
     weekLogins: 0, weekElearning: 0, weekPractice: 0, weekTesting: 0,
@@ -89,8 +91,9 @@ export default function Dashboard() {
 
       // La RLS ne laisse voir les brouillons qu'aux administrateurs : un
       // abonné ne reçoit ici que des parcours publiés. Le simulateur étant
-      // l'épreuve finale d'un parcours, le patient du jour vient du premier
-      // parcours entièrement terminé (n'importe lequel pour un administrateur).
+      // l'épreuve finale d'un parcours, la carte d'entraînement propose celui
+      // du premier parcours entièrement terminé (n'importe lequel pour un
+      // administrateur).
       const { data: parcoursVisibles } = await supabase
         .from('region_modules')
         .select('id, slug, title, is_free_access')
@@ -113,7 +116,13 @@ export default function Dashboard() {
           return siens.length > 0 && siens.every((c: any) => termines.has(c.id))
         })
       }
-      setParcoursDuJour(retenu ? { slug: retenu.slug, title: retenu.title, is_free_access: retenu.is_free_access } : null)
+      setParcoursSimulateur(retenu ? { slug: retenu.slug, title: retenu.title, is_free_access: retenu.is_free_access } : null)
+      if (retenu) {
+        fetch(`/api/regions/simulateur?module=${encodeURIComponent(retenu.slug)}`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => d && typeof d.total === 'number' && setPatients({ total: d.total, vus: d.vus }))
+          .catch(() => {})
+      }
 
       const { data: gs } = await supabase.from('user_gamification_stats').select('*').eq('user_id', user.id).single()
       if (gs) {
@@ -303,24 +312,47 @@ export default function Dashboard() {
           <div className="pointer-events-none absolute top-1/2 right-1/3 w-64 h-64 bg-cyan-300/30 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '5s', animationDelay: '3s' }} />
           <div className="pointer-events-none absolute bottom-1/3 left-1/2 w-56 h-56 bg-blue-300/25 rounded-full blur-2xl animate-pulse" style={{ animationDuration: '9s', animationDelay: '0.5s' }} />
 
-          {/* Patient du jour : le même pour tous, un nouveau chaque jour. */}
-          {parcoursDuJour && (hasOsteoupgrade(profile) || profile?.role === 'admin' || parcoursDuJour.is_free_access) && (
+          {/* Entraînement au simulateur : une invitation à pratiquer, avec les
+              patients qui restent à découvrir. */}
+          {parcoursSimulateur && (hasOsteoupgrade(profile) || profile?.role === 'admin' || parcoursSimulateur.is_free_access) && (
             <div className="relative overflow-hidden rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 via-white to-violet-50 p-5 shadow-sm">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={imagePersonnage('dupont', 'douleur')} alt="" className="h-28 w-auto self-center perso-repos" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Le patient du jour</p>
-                  <p className="mt-1 font-bold text-slate-900">Un patient vous attend en consultation.</p>
-                  <p className="mt-0.5 text-sm text-slate-600">
-                    Parcours {parcoursDuJour.title.toLowerCase().startsWith('région') ? parcoursDuJour.title.toLowerCase() : `« ${parcoursDuJour.title} »`} : menez l’anamnèse, choisissez vos examens, concluez. Le même patient pour tous aujourd’hui, un autre demain.
+                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Entraînez-vous</p>
+                  <p className="mt-1 font-bold text-slate-900">
+                    {patients && patients.total > 0
+                      ? patients.vus < patients.total
+                        ? `${patients.total - patients.vus} patient${patients.total - patients.vus > 1 ? 's' : ''} que vous n’avez pas encore reçu${patients.total - patients.vus > 1 ? 's' : ''}`
+                        : `Vous avez reçu les ${patients.total} patients du parcours`
+                      : 'Un patient vous attend en consultation.'}
                   </p>
+                  <p className="mt-0.5 text-sm text-slate-600">
+                    Simulateur {parcoursSimulateur.title.toLowerCase().startsWith('région') ? `du parcours ${parcoursSimulateur.title.toLowerCase()}` : `du parcours « ${parcoursSimulateur.title} »`} :{' '}
+                    {patients && patients.total > 0 && patients.vus >= patients.total
+                      ? 'refaites une consultation pour ancrer les bons réflexes.'
+                      : 'menez l’anamnèse, choisissez vos examens, concluez sur les quatre axes.'}
+                  </p>
+                  {patients && patients.total > 0 && (
+                    <div className="mt-2 flex items-center gap-2">
+                      <div className="h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-violet-100">
+                        <div
+                          className="h-full rounded-full bg-violet-500"
+                          style={{ width: `${Math.round((Math.min(patients.vus, patients.total) / patients.total) * 100)}%` }}
+                        />
+                      </div>
+                      <span className="text-xs font-semibold tabular-nums text-violet-700">
+                        {Math.min(patients.vus, patients.total)}/{patients.total}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <button
-                  onClick={() => router.push(`/regions/${parcoursDuJour.slug}/simulateur?jour=1`)}
+                  onClick={() => router.push(`/regions/${parcoursSimulateur.slug}/simulateur`)}
                   className="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-violet-700"
                 >
-                  Le recevoir <ArrowRight className="h-4 w-4" />
+                  Recevoir un patient <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             </div>

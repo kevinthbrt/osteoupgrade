@@ -90,8 +90,6 @@ export default function SimulateurPage() {
 
   const [chargement, setChargement] = useState(true)
   const [userId, setUserId] = useState<string | null>(null)
-  // Arrivé depuis la carte « Patient du jour » du tableau de bord.
-  const [duJour, setDuJour] = useState(false)
   const [demarrage, setDemarrage] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -119,7 +117,6 @@ export default function SimulateurPage() {
         return
       }
       setUserId(payload.user.id)
-      setDuJour(new URLSearchParams(window.location.search).get('jour') === '1')
       setChargement(false)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -145,11 +142,9 @@ export default function SimulateurPage() {
     setDemarrage(true)
     setErreur(null)
     try {
-      const data = await appeler({ action: 'start', module: slug, jour: duJour })
+      const data = await appeler({ action: 'start', module: slug })
       void noterJourEtude(userId)
       jouer('clic')
-      // Le patient suivant est tiré au hasard, comme d'habitude.
-      setDuJour(false)
       setSessionId(data.sessionId)
       setPresentation(data.presentation)
       setOptions(data.options)
@@ -270,7 +265,7 @@ export default function SimulateurPage() {
           </div>
         )}
 
-        {!sessionId && <Accueil onStart={demarrer} loading={demarrage} duJour={duJour} />}
+        {!sessionId && <Accueil onStart={demarrer} loading={demarrage} />}
 
         {sessionId && presentation && (
           <>
@@ -663,7 +658,7 @@ function FichePatient({
   )
 }
 
-function Accueil({ onStart, loading, duJour }: { onStart: () => void; loading: boolean; duJour: boolean }) {
+function Accueil({ onStart, loading }: { onStart: () => void; loading: boolean }) {
   const etapes = [
     { icone: MessageCircle, titre: 'Interroger', texte: 'Choisissez vos questions. Le patient ne dit que ce qu’on lui demande.' },
     { icone: ClipboardList, titre: 'Examiner', texte: 'Choisissez vos tests. Le même test donne toujours le même résultat.' },
@@ -675,12 +670,6 @@ function Accueil({ onStart, loading, duJour }: { onStart: () => void; loading: b
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-fuchsia-500/20 blur-3xl" />
       <div className="relative grid gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_260px] md:items-end">
         <div>
-          {duJour && (
-            <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-200 ring-1 ring-amber-300/30">
-              <Star className="h-3.5 w-3.5" />
-              Le patient du jour : le même pour tous aujourd’hui
-            </span>
-          )}
           <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-violet-300">
             <Stethoscope className="h-4 w-4" />
             Épreuve finale
@@ -710,7 +699,7 @@ function Accueil({ onStart, loading, duJour }: { onStart: () => void; loading: b
             className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-violet-600 bg-gradient-to-r from-violet-500 to-fuchsia-500 px-6 py-3.5 font-semibold text-white shadow-lg shadow-violet-900/40 transition-transform hover:-translate-y-0.5 disabled:opacity-50"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4 fill-current" />}
-            {duJour ? 'Recevoir le patient du jour' : 'Recevoir un patient'}
+            Recevoir un patient
           </button>
         </div>
         <div className="hidden items-end justify-center gap-1 md:flex">

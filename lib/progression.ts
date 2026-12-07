@@ -57,6 +57,27 @@ export async function noterJourEtude(userId: string | null) {
 }
 
 /**
+ * Suivi d'utilisation pour l'administration : ouverture d'un chapitre et
+ * étape la plus avancée atteinte dans le lecteur (`region_chapter_lectures`).
+ * Un échec n'interrompt rien.
+ */
+export async function noterLecture(
+  chapterId: string,
+  { etape, etapes, ouverture = false }: { etape?: number; etapes?: number; ouverture?: boolean } = {}
+) {
+  try {
+    await supabase.rpc('noter_lecture_chapitre', {
+      p_chapter: chapterId,
+      p_etape: etape ?? null,
+      p_etapes: etapes ?? null,
+      p_ouverture: ouverture,
+    })
+  } catch (error) {
+    console.error('Lecture non enregistrée:', error)
+  }
+}
+
+/**
  * Nombre de jours consécutifs d'étude. La série court encore si le dernier jour
  * est hier : elle ne se casse qu'à la fin d'une journée sans étude.
  */

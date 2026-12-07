@@ -49,6 +49,38 @@ async function grilleDuParcours(moduleId: string): Promise<GrillePayload | null>
   return (activites || []).map((a: any) => a.payload?.grille).find(Boolean) || null
 }
 
+/**
+ * Pour la carte d'entraînement du tableau de bord : combien de cas compte le
+ * parcours, et combien l'utilisateur en a déjà reçu.
+ */
+export async function GET(request: Request) {
+  const supabase = createRouteHandlerClient({ cookies })
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  const slug = new URL(request.url).searchParams.get('module') || ''
+  const { data: moduleRow } = await supabaseAdmin.from('region_modules').select('id').eq('slug', slug).maybeSingle()
+  if (!moduleRow) return NextResponse.json({ error: 'Parcours introuvable' }, { status: 404 })
+
+  const { data: cas } = await supabaseAdmin
+    .from('region_simulation_cases')
+    .select('id')
+    .eq('module_id', moduleRow.id)
+    .eq('status', 'published')
+  const ids = (cas || []).map((c: any) => c.id)
+  if (!ids.length) return NextResponse.json({ total: 0, vus: 0 })
+
+  const { data: sessions } = await supabaseAdmin
+    .from('region_simulation_sessions')
+    .select('case_id')
+    .eq('user_id', user.id)
+    .in('case_id', ids)
+
+  return NextResponse.json({ total: ids.length, vus: new Set((sessions || []).map((s: any) => s.case_id)).size })
+}
+
 export async function POST(request: Request) {
   const supabase = createRouteHandlerClient({ cookies })
   const {
@@ -95,20 +127,6 @@ async function chargerSession(userId: string, sessionId: string) {
 
   if (!cas) return null
   return { session, cas: cas as Cas }
-}
-
-/**
- * Le patient du jour : le même pour tous les utilisateurs d'un parcours, toute
- * la journée (heure de Paris), puis un autre le lendemain. Le tirage dépend de
- * la date et du parcours, pas de l'utilisateur : on peut en parler entre
- * collègues.
- */
-function patientDuJour<T extends { slug: string }>(cas: T[], module: string): T {
-  const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date())
-  const tries = [...cas].sort((a, b) => a.slug.localeCompare(b.slug))
-  let h = 0
-  for (const c of `${jour}:${module}`) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return tries[h % tries.length]
 }
 
 /** Nombre de chapitres du parcours que l'utilisateur n'a pas encore terminés. */
@@ -192,8 +210,7 @@ async function demarrer(userId: string, corps: any) {
   const vus = new Set((passees || []).map((s: any) => s.case_id))
   const jamaisVus = disponibles.filter((c: any) => !vus.has(c.id))
   const bassin = jamaisVus.length ? jamaisVus : disponibles
-  const duJour = Boolean(corps?.jour)
-  const tire = duJour ? patientDuJour(disponibles, moduleRow.slug) : bassin[Math.floor(Math.random() * bassin.length)]
+  const tire = bassin[Math.floor(Math.random() * bassin.length)]
 
   const { data: session, error } = await supabaseAdmin
     .from('region_simulation_sessions')
@@ -205,7 +222,6 @@ async function demarrer(userId: string, corps: any) {
 
   return NextResponse.json({
     sessionId: session.id,
-    duJour,
     presentation: tire.presentation,
     ...optionsDeLaGrille(grille),
   })

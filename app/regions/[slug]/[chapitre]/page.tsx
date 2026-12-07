@@ -8,7 +8,7 @@ import FreeContentGate from '@/components/FreeContentGate'
 import ChapterActivities from '@/components/regions/ChapterActivities'
 import LecteurAnime from '@/components/regions/anime/LecteurAnime'
 import type { TestOrtho } from '@/components/regions/anime/OutilsSection'
-import { BADGES_PARTIES, partiesTerminees, type Badge } from '@/lib/progression'
+import { BADGES_PARTIES, noterLecture, partiesTerminees, type Badge } from '@/lib/progression'
 import Passation from '@/components/questionnaires/Passation'
 import type { Questionnaire, QuestionnaireItem } from '@/lib/questionnaires'
 import { supabase } from '@/lib/supabase'
@@ -184,6 +184,7 @@ export default function RegionChapterPage() {
       const current = list.find((c) => c.slug === chapterSlug) || null
       setChapter(current)
       if (!current) return
+      void noterLecture(current.id, { ouverture: true })
 
       const [
         sectionRes,

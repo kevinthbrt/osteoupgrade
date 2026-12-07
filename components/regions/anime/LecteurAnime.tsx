@@ -21,7 +21,7 @@ import FinChapitre from './FinChapitre'
 import CorpsAvecVisuels from './visuels/CorpsAvecVisuels'
 import OutilsSection, { type ClusterLie, type TestLie, type TestOrtho } from './OutilsSection'
 import { jouer, useSons } from '@/lib/sons'
-import { noterJourEtude, POINTS_CHAPITRE, POINTS_EXERCICE, type Badge } from '@/lib/progression'
+import { noterJourEtude, noterLecture, POINTS_CHAPITRE, POINTS_EXERCICE, type Badge } from '@/lib/progression'
 import { consigneActivite, type RegionActivity, type RegionChapter, type RegionSection, type SectionCallout } from '@/lib/region-modules'
 
 type Lien = { href: string; titre: string }
@@ -115,6 +115,8 @@ export default function LecteurAnime({
   )
   const haut = useRef<HTMLDivElement>(null)
   const premierRendu = useRef(true)
+  // Étape la plus avancée déjà signalée au suivi : on n'écrit qu'en progressant.
+  const etapeNotee = useRef(-1)
 
   // Reprendre là où l'on s'était arrêté. Le stockage peut être indisponible
   // (navigation privée) : on repart alors du début, sans erreur.
@@ -135,6 +137,13 @@ export default function LecteurAnime({
     }
     haut.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [i, chapter.id])
+
+  // Suivi d'utilisation : jusqu'où le chapitre a été lu (étapes comptées à partir de 1).
+  useEffect(() => {
+    if (!userId || i <= etapeNotee.current) return
+    etapeNotee.current = i
+    void noterLecture(chapter.id, { etape: i + 1, etapes: etapes.length })
+  }, [i, chapter.id, etapes.length, userId])
 
   const etape = etapes[i]
 

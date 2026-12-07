@@ -249,6 +249,9 @@ export default function AdminRegionsPage() {
             chapitres est géré par migration : cette page pilote ce qui change souvent, la
             visibilité et les vidéos.
           </p>
+          <Link href="/admin/regions/suivi" className="mt-2 inline-block text-sm font-medium text-violet-700 hover:text-violet-900">
+            Voir le suivi d’utilisation
+          </Link>
         </header>
 
         <section>

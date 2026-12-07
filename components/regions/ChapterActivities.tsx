@@ -98,13 +98,17 @@ export default function ChapterActivities({ activities, userId, solved }: Props)
 }
 
 /**
- * Enregistre le dernier état d'une activité. L'exercice reste jouable même si
- * l'enregistrement échoue : ne rien interrompre pour une progression non
- * sauvegardée.
+ * Enregistre le dernier état d'une activité, et compte les essais pour le
+ * suivi d'utilisation (`noter_tentative` garde aussi le résultat du premier).
+ * Si la fonction manque, on retombe sur l'enregistrement du seul dernier état.
+ * L'exercice reste jouable même si l'enregistrement échoue : ne rien
+ * interrompre pour une progression non sauvegardée.
  */
 export async function enregistrerTentative(userId: string | null, activityId: string, isCorrect: boolean) {
   if (!userId) return
   try {
+    const { error } = await supabase.rpc('noter_tentative', { p_activity: activityId, p_correct: isCorrect })
+    if (!error) return
     await supabase
       .from('region_activity_attempts')
       .upsert(

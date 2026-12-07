@@ -121,6 +121,14 @@ export default function AdminPage() {
       href: '/admin/regions',
     },
     {
+      title: 'Suivi de l’Académie',
+      description: 'Qui utilise les parcours, où l’on décroche, les exercices qui bloquent, le simulateur',
+      icon: GraduationCap,
+      iconColor: 'text-violet-600',
+      iconBg: 'bg-violet-100',
+      href: '/admin/regions/suivi',
+    },
+    {
       title: 'Questionnaires',
       description: 'Suivi des licences et formulation des items des questionnaires cliniques',
       icon: ClipboardList,
