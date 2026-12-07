@@ -83,23 +83,41 @@ function Bloc({ bloc }: { bloc: BlocFiche }) {
     case 'tableau':
       return (
         <section className="break-inside-avoid">
-          {bloc.titre && <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-900">{bloc.titre}</h3>}
+          {bloc.titre && (
+            <h3 className={`mb-2 text-sm font-bold uppercase tracking-wide text-slate-900 ${bloc.saisie ? 'print:mb-1 print:text-xs' : ''}`}>
+              {bloc.titre}
+            </h3>
+          )}
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
-            <table className="w-full min-w-[520px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="bg-slate-900 text-white print:bg-slate-200 print:text-slate-900">
-                  {bloc.colonnes.map((c, i) => (
-                    <th key={i} className="px-3 py-2 text-xs font-semibold uppercase tracking-wide">
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
+            <table
+              className={`w-full border-collapse text-left text-sm ${bloc.saisie ? 'min-w-[600px] print:min-w-0 print:text-[11px]' : 'min-w-[520px]'}`}
+            >
+              {bloc.colonnes.some((c) => c) && (
+                <thead>
+                  <tr className="bg-slate-900 text-white print:bg-slate-200 print:text-slate-900">
+                    {bloc.colonnes.map((c, i) => (
+                      <th
+                        key={i}
+                        className={`px-3 text-xs font-semibold uppercase tracking-wide ${bloc.saisie ? 'py-2 print:py-1 print:text-[10px]' : 'py-2'}`}
+                      >
+                        {c}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+              )}
               <tbody>
                 {bloc.lignes.map((ligne, i) => (
-                  <tr key={i} className="border-t border-slate-200 odd:bg-white even:bg-slate-50">
+                  <tr key={i} className={`border-t border-slate-200 ${bloc.saisie ? 'bg-white' : 'odd:bg-white even:bg-slate-50'}`}>
                     {ligne.map((cellule, j) => (
-                      <td key={j} className={`px-3 py-2 align-top leading-snug text-slate-700 ${j === 0 ? 'font-semibold text-slate-900' : ''}`}>
+                      <td
+                        key={j}
+                        className={`px-3 align-top leading-snug text-slate-700 ${j === 0 ? 'font-semibold text-slate-900' : ''} ${
+                          bloc.saisie
+                            ? 'h-10 whitespace-pre-wrap border-l border-slate-200 py-2.5 first:border-l-0 print:h-7 print:px-2 print:py-1'
+                            : 'py-2'
+                        }`}
+                      >
                         <TexteRiche texte={cellule} />
                       </td>
                     ))}
@@ -109,7 +127,7 @@ function Bloc({ bloc }: { bloc: BlocFiche }) {
             </table>
           </div>
           {bloc.note && (
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+            <p className={`mt-1.5 text-xs leading-relaxed text-slate-500 ${bloc.saisie ? 'print:mt-0.5 print:text-[10px] print:leading-snug' : ''}`}>
               <TexteRiche texte={bloc.note} />
             </p>
           )}
@@ -130,7 +148,7 @@ function Bloc({ bloc }: { bloc: BlocFiche }) {
 
 export default function BlocsFiche({ blocs }: { blocs: BlocFiche[] }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 print:space-y-3">
       {blocs.map((bloc, i) => (
         <Bloc key={i} bloc={bloc} />
       ))}

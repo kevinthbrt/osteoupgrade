@@ -41,11 +41,13 @@ export default function FichePage() {
 
   const [id, expression] = (fiche.personnage || '').split('/')
   const image = fiche.personnage ? imagePersonnage(id, expression) : null
+  // Une fiche à remplir s'imprime sans son pied de page, pour tenir sur un recto-verso.
+  const aRemplir = fiche.blocs.some((b) => b.type === 'tableau' && b.saisie)
   const misAJour = new Date(fiche.updated_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
     <AuthLayout>
-      <article className="fiche-memoire mx-auto max-w-4xl space-y-5">
+      <article className="fiche-memoire mx-auto max-w-4xl space-y-5 print:space-y-3">
         <div className="flex items-center justify-between gap-3 print:hidden">
           <Link
             href={`/regions/${donnees.module.slug}/fiches`}
@@ -64,23 +66,23 @@ export default function FichePage() {
           </button>
         </div>
 
-        <header className="flex items-center gap-5 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+        <header className="flex items-center gap-5 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 print:rounded-xl print:p-3">
           {image && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={image} alt="" className="h-24 w-auto shrink-0 object-contain sm:h-28" />
+            <img src={image} alt="" className="h-24 w-auto shrink-0 object-contain sm:h-28 print:h-14" />
           )}
           <div className="min-w-0">
             <p className={`text-xs font-bold uppercase tracking-widest ${fiche.kind === 'antiseche' ? 'text-amber-600' : 'text-violet-600'}`}>
               {LIBELLE_TYPE[fiche.kind]} · {donnees.module.title}
             </p>
-            <h1 className="mt-1 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">{fiche.title}</h1>
+            <h1 className="mt-1 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl print:text-xl">{fiche.title}</h1>
             {fiche.subtitle && <p className="mt-1 text-slate-600">{fiche.subtitle}</p>}
           </div>
         </header>
 
         <BlocsFiche blocs={fiche.blocs} />
 
-        <footer className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm break-inside-avoid">
+        <footer className={`space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm break-inside-avoid ${aRemplir ? 'print:hidden' : ''}`}>
           {fiche.chapitres.length > 0 && (
             <div>
               <p className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-900">

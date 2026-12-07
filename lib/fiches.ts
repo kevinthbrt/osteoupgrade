@@ -14,7 +14,15 @@ export type BlocFiche =
   | { type: 'essentiel'; texte: string }
   | { type: 'liste'; titre: string; items: string[]; ton?: Ton }
   | { type: 'encart'; titre: string; ton: Ton; texte?: string; items?: string[] }
-  | { type: 'tableau'; titre?: string; colonnes: string[]; lignes: string[][]; note?: string }
+  | {
+      type: 'tableau'
+      titre?: string
+      colonnes: string[]
+      lignes: string[][]
+      note?: string
+      /** Grille à remplir à la main : lignes hautes, cases vides quadrillées. */
+      saisie?: boolean
+    }
   | { type: 'colonnes'; blocs: BlocFiche[] }
 
 export type Fiche = {
