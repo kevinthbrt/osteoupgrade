@@ -1,5 +1,11 @@
 import { AlertTriangle, CheckCircle2, Info, Lightbulb, ShieldAlert, Sparkles } from 'lucide-react'
 import type { BlocFiche, Ton } from '@/lib/fiches'
+import Barres from '@/components/regions/anime/visuels/Barres'
+import Cartes from '@/components/regions/anime/visuels/Cartes'
+import Comparatif from '@/components/regions/anime/visuels/Comparatif'
+import Compteur from '@/components/regions/anime/visuels/Compteur'
+import Frise from '@/components/regions/anime/visuels/Frise'
+import type { VisuelLibre } from '@/components/regions/anime/visuels/types'
 
 /** Gras en `**...**`, le reste en texte brut (aucun HTML interprété). */
 export function TexteRiche({ texte }: { texte: string }) {
@@ -41,6 +47,25 @@ function Puces({ items, puce }: { items: string[]; puce: string }) {
       ))}
     </ul>
   )
+}
+
+/** Les visuels utiles dans une fiche, affichés en entier. */
+function Visuel({ v }: { v: VisuelLibre }) {
+  const ancre = { paragraphe: 0 }
+  switch (v.type) {
+    case 'barres':
+      return <Barres v={v} />
+    case 'compteur':
+      return <Compteur v={{ ...v, ...ancre }} />
+    case 'frise':
+      return <Frise v={v} complet />
+    case 'comparatif':
+      return <Comparatif v={v} complet />
+    case 'cartes':
+      return <Cartes v={{ ...v, ...ancre }} />
+    default:
+      return null
+  }
 }
 
 function Bloc({ bloc }: { bloc: BlocFiche }) {
@@ -128,6 +153,18 @@ function Bloc({ bloc }: { bloc: BlocFiche }) {
           </div>
           {bloc.note && (
             <p className={`mt-1.5 text-xs leading-relaxed text-slate-500 ${bloc.saisie ? 'print:mt-0.5 print:text-[10px] print:leading-snug' : ''}`}>
+              <TexteRiche texte={bloc.note} />
+            </p>
+          )}
+        </section>
+      )
+    case 'visuel':
+      return (
+        <section className="break-inside-avoid">
+          {bloc.titre && <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-900">{bloc.titre}</h3>}
+          <Visuel v={bloc.visuel} />
+          {bloc.note && (
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
               <TexteRiche texte={bloc.note} />
             </p>
           )}

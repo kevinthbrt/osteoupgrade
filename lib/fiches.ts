@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import type { VisuelLibre } from '@/components/regions/anime/visuels/types'
 
 /**
  * Fiches mémoire de l'Académie (table `region_fiches`).
@@ -24,6 +25,11 @@ export type BlocFiche =
       saisie?: boolean
     }
   | { type: 'colonnes'; blocs: BlocFiche[] }
+  /**
+   * Un visuel des chapitres (barres, compteur, frise, comparatif, cartes),
+   * affiché en entier : pas de dévoilement étape par étape dans une fiche.
+   */
+  | { type: 'visuel'; titre?: string; note?: string; visuel: VisuelLibre }
 
 export type Fiche = {
   id: string

@@ -8,18 +8,20 @@ const CASES = ['bg-violet-50/60', 'bg-amber-50/60', 'bg-sky-50/60', 'bg-emerald-
 const PASTILLES = ['bg-violet-600', 'bg-amber-500', 'bg-sky-600', 'bg-emerald-600']
 
 /** Colonnes comparées point par point : chaque clic révèle le critère suivant. */
-export default function Comparatif({ v }: { v: VisuelComparatif }) {
-  const [vus, setVus] = useState(1)
+export default function Comparatif({ v, complet = false }: { v: Pick<VisuelComparatif, 'colonnes' | 'lignes' | 'pied'>; complet?: boolean }) {
+  const [etat, setVus] = useState(1)
+  const vus = complet ? v.lignes.length : etat
+  const anim = complet ? '' : 'visuel-entre '
   const fini = vus >= v.lignes.length
   const n = v.colonnes.length
   const valeurs = (l: VisuelComparatif['lignes'][number]) => l.valeurs ?? [l.a ?? '', l.b ?? '']
   const lignes = v.lignes.slice(0, vus)
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white break-inside-avoid">
       {/* Grand écran : un vrai tableau. */}
       <div
-        className="hidden text-sm sm:grid"
+        className="hidden text-sm sm:grid print:grid"
         style={{ gridTemplateColumns: `minmax(0,0.8fr) repeat(${n}, minmax(0,1fr))` }}
       >
         <div className="bg-slate-50 px-3 py-2.5" />
@@ -30,11 +32,11 @@ export default function Comparatif({ v }: { v: VisuelComparatif }) {
         ))}
         {lignes.map((l, i) => (
           <div key={l.critere} className="contents">
-            <div className={`visuel-entre bg-slate-50 px-3 py-3 font-semibold text-slate-700 ${i ? 'border-t border-slate-200' : ''}`}>
+            <div className={`${anim}bg-slate-50 px-3 py-3 font-semibold text-slate-700 ${i ? 'border-t border-slate-200' : ''}`}>
               {l.critere}
             </div>
             {valeurs(l).map((x, j) => (
-              <div key={j} className={`visuel-entre ${CASES[j % 4]} px-3 py-3 text-slate-800 ${i ? 'border-t border-slate-100' : ''}`}>
+              <div key={j} className={`${anim}${CASES[j % 4]} px-3 py-3 text-slate-800 ${i ? 'border-t border-slate-100' : ''}`}>
                 {x}
               </div>
             ))}
@@ -43,7 +45,7 @@ export default function Comparatif({ v }: { v: VisuelComparatif }) {
       </div>
 
       {/* Mobile : un bloc par critère, une ligne par colonne. */}
-      <div className="divide-y divide-slate-100 text-sm sm:hidden">
+      <div className="divide-y divide-slate-100 text-sm sm:hidden print:hidden">
         <div className="flex flex-wrap gap-x-3 gap-y-1 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700">
           {v.colonnes.map((c, j) => (
             <span key={c} className="inline-flex items-center gap-1.5">
@@ -53,7 +55,7 @@ export default function Comparatif({ v }: { v: VisuelComparatif }) {
           ))}
         </div>
         {lignes.map((l) => (
-          <div key={l.critere} className="visuel-entre px-3 py-3">
+          <div key={l.critere} className={`${anim}px-3 py-3`}>
             <p className="font-semibold text-slate-900">{l.critere}</p>
             <ul className="mt-1.5 space-y-1.5">
               {valeurs(l).map((x, j) => (
@@ -71,8 +73,9 @@ export default function Comparatif({ v }: { v: VisuelComparatif }) {
       </div>
 
       {fini && v.pied && (
-        <p className="visuel-entre border-t border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700">{v.pied}</p>
+        <p className={`${anim}border-t border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700`}>{v.pied}</p>
       )}
+      {!complet && (
       <div className="flex items-center justify-between gap-3 border-t border-slate-200 px-3 py-2.5 text-xs text-slate-500">
         <span>
           {Math.min(vus, v.lignes.length)} critère{vus > 1 ? 's' : ''} sur {v.lignes.length}
@@ -96,6 +99,7 @@ export default function Comparatif({ v }: { v: VisuelComparatif }) {
           </button>
         )}
       </div>
+      )}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
+import Barres from './Barres'
 import Centralisation from './Centralisation'
 import Cartes from './Cartes'
 import Comparatif from './Comparatif'
@@ -26,6 +27,8 @@ function Rendu({ v }: { v: Visuel }) {
       return <FauxPositifs v={v} />
     case 'centralisation':
       return <Centralisation v={v} />
+    case 'barres':
+      return <Barres v={v} />
     default:
       return null
   }
