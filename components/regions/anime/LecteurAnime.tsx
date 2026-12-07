@@ -209,7 +209,10 @@ export default function LecteurAnime({
   const resoudre = (activity: RegionActivity, ok: boolean) => {
     // Les exercices animés jouent leur son à chaque essai ; les autres, ici.
     if (activity.kind !== 'que_dire' && activity.kind !== 'trouver_niveau') jouer(ok ? 'juste' : 'faux')
-    setResultats((r) => ({ ...r, [activity.id]: ok }))
+    // Seule la première réponse compte pour le score : revenir sur l'exercice
+    // (Précédent) le remonte à neuf, mais une seconde réponse ne remplace pas
+    // la première. La base garde de même le premier essai à part.
+    setResultats((r) => (activity.id in r ? r : { ...r, [activity.id]: ok }))
     void enregistrerTentative(userId, activity.id, ok)
   }
 

@@ -656,7 +656,7 @@ avant.
 
 | Élément | Emplacement |
 |---|---|
-| Schéma | `supabase/migrations/20261128_region_mode_anime.sql` |
+| Schéma | `supabase/migrations/20261128_lombaire_18b_region_mode_anime.sql` |
 | Registre des personnages et expressions | `lib/personnages.ts` |
 | Images | `public/personnages/<personnage>/<expression>.webp` |
 | Personnage, bulle, scène | `components/regions/anime/Personnage.tsx` |

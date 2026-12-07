@@ -109,6 +109,9 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Lecteur animé, score du premier coup** : revenir sur un exercice avec « Précédent » et y répondre de nouveau remplaçait la première réponse dans le compteur de fin de chapitre et les points. Seule la première réponse compte désormais (la base gardait déjà le premier essai à part).
+- **Migration du schéma animé renommée** `20261128_lombaire_18b_region_mode_anime.sql` : rejouées dans l'ordre des noms, les migrations appliquaient le pilote animé avant la création de la colonne `anime`.
+
 - Parcours lombaire : dernières apostrophes droites remplacées par l'apostrophe typographique.
 - Parcours lombaire : traits d'union manquants (au-delà, c'est-à-dire, au-dessus, lui-même…) dans les sections et les exercices.
 - **Parcours lombaire, relecture complète** : le parcours a été relu chapitre par chapitre (`docs/AUDIT_PARCOURS_LOMBAIRE.md`) et onze points corrigés (`20261128_lombaire_16_corrections_audit.sql`). Trois contredisaient l'axe du parcours lui-même : « Trois catégories » annonçait encore l'ancienne organisation par tissu, le cas 1 concluait « probablement discogénique », et le syndrome de la charnière thoraco-lombaire était présenté comme établi alors que le même chapitre exige du psoas qu'il soit démontré. Il devient une hypothèse à tester par un traitement d'épreuve. Les six cas cliniques concluent désormais par la grille en quatre lignes qu'ils étaient censés intégrer. L'histoire naturelle annonçait un tiers de douleurs résiduelles à un an, quand la revue citée en rapporte 65 %. Une référence non identifiable du chapitre discogénique est remplacée par l'essai d'O'Keeffe (2022), et la phrase proposée au patient ne nomme plus le disque.
