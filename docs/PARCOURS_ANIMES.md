@@ -890,11 +890,28 @@ téléphone. En gris pour une partie pas encore commencée.
 
 ## Cas final de partie
 
-Pas de mécanisme à part : chaque partie se terminera par un chapitre animé
-« Cas final », construit avec les formats existants (scène à choix, « Que
-dites-vous au patient ? », « Trouvez le niveau », cas étape par étape), qui
-reprend ce que la partie a enseigné. Ils s’écrivent partie par partie, avec
-les images produites au fil de l’eau.
+Pas de mécanisme à part : un cas final est un chapitre animé ordinaire
+(`kind = 'cas_clinique'`), placé en dernier dans sa partie, construit avec
+les formats existants et sans rien ajouter au contenu des chapitres qu’il
+reprend (migration `20261207_lombaire_108_cas_finaux.sql`).
+
+Ils ne sont que quatre, là où le simulateur ne va pas. Le simulateur fait
+travailler une consultation jusqu’à la décision (tri, anamnèse, examen,
+quatre axes, tableaux) : des cas finaux pour « Trier », « Interroger et
+examiner », « Classer » ou le « Répertoire » feraient doublon. Les cas finaux
+travaillent ce qui vient avant ou après la décision :
+
+| Partie | Cas | Ce qu’il fait travailler |
+| --- | --- | --- |
+| Comprendre | « On cherche enfin quel tissu ? » (Mme Martin) | la catégorie, un test isolé, l’évolution, ce qu’on dit des récidives |
+| Traiter | Six semaines avec M. Dupont | le plan, le signe comparable, l’observance, arrêter sans dépendance au soin |
+| Situations particulières | Une journée au cabinet (Sophie, Léa, Mme Lefèvre) | grossesse, adolescente sportive, sujet âgé ostéoporotique |
+| Orienter | Neuf semaines, et un plateau (Thomas) | une croyance d’un autre praticien, l’IRM, le niveau, le courrier, l’annonce ; il reprend aussi « Déjouer les pièges » |
+
+Ajouter un chapitre à une partie change son achèvement : les badges de
+partie demandent désormais aussi le cas final.
+Les plans d’ouverture (`cas-final-*-ouverture`) sont à générer : prompts
+déposés dans `2-a-generer/`.
 
 ## Le casting et le circuit des images
 
