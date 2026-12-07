@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase'
 import AuthLayout from '@/components/AuthLayout'
 import MyOsteoFlowUpsellModal from '@/components/MyOsteoFlowUpsellModal'
 import UpsellBundleCard from '@/components/UpsellBundleCard'
+import { BanniereNoel } from '@/components/noel/Noel'
 import {
   Stethoscope,
   GraduationCap,
@@ -239,6 +240,10 @@ export default function Dashboard() {
             <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl animate-pulse -translate-x-1/2 -translate-y-1/2 pointer-events-none" style={{ animationDuration: '5s', animationDelay: '0.5s' }} />
           )}
           <div className="relative">
+            <BanniereNoel
+              className="mb-6"
+              voeux="Toute l’équipe OsteoUpgrade vous souhaite de belles fêtes de fin d’année."
+            />
             <div className="bg-white/[0.09] backdrop-blur-xl border border-white/20 ring-1 ring-inset ring-white/15 rounded-3xl p-6 md:p-8 shadow-[0_12px_40px_rgba(0,8,30,0.65),inset_0_1px_0_rgba(255,255,255,0.12)]">
 
               {/* Founding Member Banner */}

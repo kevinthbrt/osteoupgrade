@@ -107,6 +107,39 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.16.1] : 2026-12-07
+
+### Corrigé
+
+- **Espace équipe, notifications** : les heures de silence ne s'appliquaient jamais (l'heure de Paris était mal lue) ; les notifications partent désormais en urgence haute, sans quoi Android et iOS pouvaient les retarder ou les abandonner ; un journal des notifications (Réglages, « Dernières notifications ») montre pour chaque alerte et chaque appareil si elle est partie, a été refusée ou retenue par un réglage.
+- **Espace équipe, priorités** : une tâche étoilée reste prioritaire jusqu'à ce qu'elle soit faite, au lieu de disparaître des priorités le lundi suivant. Plus de navigation par semaine ; au-delà de trois priorités ouvertes, un avertissement invite à faire le tri.
+- **Espace équipe, « Planifier »** : le plan de diffusion d'un contenu à annoncer échouait à cause de la même lecture de l'heure.
+
+---
+
+## [1.16.0] : 2026-12-02
+
+### Outils internes
+
+- **Espace équipe** (`equipe.osteo-upgrade.fr`, pages `/equipe`) : application installable sur téléphone et ordinateur pour les deux administrateurs. Tableau de bord du matin, tâches du mois par personne avec tâches récurrentes, trois priorités par semaine, boîte à idées (votes, demandes clients, transformation en tâche), fiches de sortie (chaque contenu livré reçoit un kit com, un plan de diffusion et des brouillons écrits par Claude), calendrier éditorial Instagram, TikTok, LinkedIn et newsletter, médiathèque (envoi direct jusqu'à 2 Go), comptes Stripe par produit avec dépenses et export CSV, rôles et objectifs du mois. Notifications push (emails, ventes, alertes, relances, tâches, publications) et récap du lundi par email. (`docs/EQUIPE.md`)
+- **Boîte mail** : chaque conversation a un responsable (« Qui répond », la personne est prévenue), des notes internes, et un bouton « En faire une idée », aussi présent sur les tickets de support.
+- **Espace équipe, suite** : la boîte mail, le suivi client et le support s'ouvrent dans l'espace équipe (`/equipe/emails`, `/equipe/clients`, `/equipe/support`) avec sa navigation, au lieu de l'administration classique. Le service worker, le manifeste et les icônes de l'application se chargent sans session (icône de l'écran d'accueil sur iPhone).
+- **Fiches de sortie à la main** : l'import automatique (journal des versions, chapitres) est retiré, il noyait les vraies sorties sous les correctifs. On crée la fiche quand un contenu mérite d'être annoncé. Bouton « Pas à communiquer » sur chaque ligne.
+- **Espace équipe plus simple** : six rubriques au lieu de treize entrées (Accueil, Clients, Tâches, Communication, Comptes, Réglages), chacune avec ses onglets. Les priorités de la semaine et les objectifs du mois passent sur l'Accueil ; les fiches de sortie deviennent « À annoncer », dans Communication avec le calendrier et les médias.
+- **Installer l'application** : un encart sur l'Accueil et dans les Réglages explique, selon l'appareil, comment mettre l'espace équipe sur l'écran d'accueil (bouton direct sur Android et ordinateur, gestes illustrés sur iPhone).
+- **Tâches à cocher, avec avancement** : une liste par personne, celle de l'autre visible ; un compteur « 13 / 43 chapitres » qui avance d'un clic ; une étoile pour mettre une tâche dans les priorités de la semaine. Les priorités sont désormais des tâches : cochées d'un côté, cochées de l'autre.
+- **Attribution des ventes** : la campagne d'un lien (`utm_*`) est retenue sur tout le site, plus seulement sur les funnels, et remonte jusqu'à l'abonnement Stripe.
+
+---
+
+## [1.15.0] : 2026-12-01
+
+### Ajouté
+
+- **Thème de Noël** : neige, guirlande lumineuse sous le logo, bonnet sur le logo et bannière de fêtes en tête du tableau de bord (compte à rebours jusqu’à Noël, puis vœux de bonne année). S’allume seul du 1er décembre au 6 janvier, s’éteint seul ensuite. Le flocon en haut de la barre latérale masque ou réaffiche les décorations, choix mémorisé par navigateur ; la neige ne tombe pas si l’utilisateur a demandé à réduire les animations. Aperçu hors saison avec `?noel=1`. Illustrations facultatives dans `public/noel/` (`noel.webp`, `nouvel-an.webp`), remplacées par un sapin dessiné tant qu’elles manquent. (`lib/noel.ts`, `components/noel/Noel.tsx`)
+
+---
+
 ## [1.14.0] : 2026-11-20
 
 ### Ajouté

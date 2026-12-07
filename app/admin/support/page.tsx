@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import ConversationEquipe from '@/components/equipe/ConversationEquipe'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import AuthLayout from '@/components/AuthLayout'
 import AdminBackButton from '@/components/AdminBackButton'
 import {
   Clock, Wrench, CheckCircle, Paperclip, Loader2,
-  RefreshCw, Trash2, Send, User, Shield, MessageSquare
+  RefreshCw, Trash2, Send, User, Shield, MessageSquare,
+  ArrowLeft,
 } from 'lucide-react'
 
 interface Message {
@@ -156,12 +158,13 @@ export default function AdminSupportPage() {
 
   return (
     <AuthLayout>
-      <div className="flex flex-col" style={{ height: 'calc(100vh - 80px)' }}>
+      {/* Hauteur de l'écran moins les barres du téléphone (en-tête et navigation du bas). */}
+      <div className="flex flex-col h-[calc(100dvh-170px)] lg:h-[calc(100vh-80px)]">
         {/* Top bar */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white shrink-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 border-b border-gray-200 bg-white shrink-0">
           <AdminBackButton light />
           <h1 className="font-semibold text-gray-900 text-base">Support</h1>
-          <div className="flex gap-1 ml-4">
+          <div className="flex flex-wrap gap-1 sm:ml-4 order-last sm:order-none w-full sm:w-auto">
             {FILTERS.map(f => {
               const label = f === 'all' ? 'Tous' : STATUS_CONFIG[f].label
               const count = f === 'all' ? tickets.length : tickets.filter(t => t.status === f).length
@@ -185,7 +188,7 @@ export default function AdminSupportPage() {
         {/* Body */}
         <div className="flex flex-1 min-h-0">
           {/* Ticket list */}
-          <div className="w-72 shrink-0 border-r border-gray-200 bg-white flex flex-col min-h-0">
+          <div className={`w-full md:w-72 shrink-0 md:border-r border-gray-200 bg-white flex-col min-h-0 ${selected ? 'hidden md:flex' : 'flex'}`}>
             <div className="flex-1 overflow-y-auto">
               {loading ? (
                 <div className="flex justify-center py-12"><Loader2 className="w-5 h-5 animate-spin text-gray-300" /></div>
@@ -234,17 +237,24 @@ export default function AdminSupportPage() {
           {selected ? (
             <div className="flex-1 flex flex-col min-w-0 min-h-0 bg-gray-50">
               {/* Conversation header */}
-              <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-gray-200 bg-white shrink-0">
-                <div className="min-w-0">
+              <div className="flex flex-wrap items-start justify-between gap-3 px-4 md:px-5 py-3 border-b border-gray-200 bg-white shrink-0">
+                <div className="min-w-0 flex-1 basis-60">
+                  {/* Téléphone : liste et conversation ne tiennent pas côte à côte. */}
+                  <button onClick={() => setSelected(null)} className="md:hidden mb-2 inline-flex items-center gap-1 text-xs text-gray-500">
+                    <ArrowLeft className="w-3.5 h-3.5" /> Tous les tickets
+                  </button>
                   <p className="font-semibold text-gray-900 text-sm truncate">{selected.title}</p>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-gray-400 break-all">
                     {selected.user_email}
                     {selected.license_email && selected.license_email !== selected.user_email && (
                       <span className="ml-2 text-gray-300">· licence : {selected.license_email}</span>
                     )}
                   </p>
+                  {/* Beaucoup de tickets sont des demandes de fonctionnalité :
+                      elles rejoignent la boîte à idées de l'espace équipe. */}
+                  <ConversationEquipe key={selected.id} ticketId={selected.id} />
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
                   {/* Status buttons */}
                   {(['pending', 'in_progress', 'resolved'] as const).map(s => {
                     const cfg = STATUS_CONFIG[s]
@@ -277,7 +287,7 @@ export default function AdminSupportPage() {
               </div>
 
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
+              <div className="flex-1 overflow-y-auto px-4 md:px-6 py-4 space-y-3">
                 {(selected.messages || []).length === 0 && (
                   <p className="text-center text-sm text-gray-400 py-10">Aucun message</p>
                 )}
@@ -292,12 +302,12 @@ export default function AdminSupportPage() {
                         ? <Shield className="w-3.5 h-3.5 text-indigo-500" />
                         : <User className="w-3.5 h-3.5 text-gray-500" />}
                     </div>
-                    <div className={`max-w-[65%] rounded-2xl px-4 py-2.5 ${
+                    <div className={`max-w-[85%] md:max-w-[65%] min-w-0 rounded-2xl px-4 py-2.5 ${
                       msg.sender === 'admin'
                         ? 'bg-indigo-600 text-white rounded-tr-sm'
                         : 'bg-white text-gray-800 rounded-tl-sm shadow-sm border border-gray-100'
                     }`}>
-                      <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                      <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">{msg.content}</p>
                       <p className={`text-[10px] mt-1 ${
                         msg.sender === 'admin' ? 'text-indigo-200' : 'text-gray-400'
                       }`}>
@@ -335,7 +345,7 @@ export default function AdminSupportPage() {
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-center bg-gray-50">
+            <div className="hidden md:flex flex-1 items-center justify-center bg-gray-50">
               <div className="text-center">
                 <MessageSquare className="w-10 h-10 text-gray-300 mx-auto mb-3" />
                 <p className="text-sm text-gray-400">Sélectionne un ticket pour voir la conversation</p>

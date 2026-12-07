@@ -2,8 +2,12 @@
 
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
+import { useDansEspaceEquipe } from '@/components/equipe/cadre'
 
 export default function AdminBackButton({ light }: { light?: boolean }) {
+  // Dans l'espace équipe, la navigation est la barre latérale : pas de retour
+  // vers l'administration classique.
+  if (useDansEspaceEquipe()) return null
   return (
     <Link
       href="/admin"

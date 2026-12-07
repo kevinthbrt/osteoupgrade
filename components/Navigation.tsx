@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { BonnetNoel, BoutonNoel, GuirlandeNoel } from '@/components/noel/Noel'
 import {
   Home,
   BookOpen,
@@ -216,9 +217,12 @@ export default function Navigation() {
 
         <div className="flex flex-col h-full relative">
           {/* Logo */}
-          <div className="p-6 border-b border-blue-900/50">
+          <div className="relative p-6 border-b border-blue-900/50">
+            <GuirlandeNoel ampoules={20} />
+            <BoutonNoel className="absolute top-1 right-1" />
             <div className="flex items-center justify-center space-x-3">
-              <div className="flex items-center justify-center">
+              <div className="relative flex items-center justify-center">
+                <BonnetNoel className="-left-1 -top-3 w-12" />
                 <Image
                   src="/logo.svg"
                   alt="OsteoUpgrade Logo"

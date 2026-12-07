@@ -88,6 +88,15 @@ async function redirectAfterAuth(router: ReturnType<typeof useRouter>) {
   const planType = params.get('plan')
   const funnelSlug = params.get('funnel')
 
+  // Retour vers l'espace équipe (ou l'admin) après connexion. Seuls ces
+  // chemins internes sont acceptés : un `next` arbitraire ferait de cette
+  // page une redirection ouverte.
+  const next = params.get('next')
+  if (!planType && next && /^\/(equipe|admin)(\/|\?|$)/.test(next)) {
+    router.push(next)
+    return
+  }
+
   if (!planType) {
     // Venu de l'offre étudiant : on l'amène directement là où il dépose son
     // justificatif, plutôt que sur le tableau de bord.
