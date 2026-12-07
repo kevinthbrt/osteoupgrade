@@ -422,14 +422,14 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   douleur, les trois conseils de repos en cartes, les sept phrases à
   retourner) et sa mise en évidence. Prompt du plan « Huit ans plus tard »
   dans `2-a-generer/`.
-- **Visuels manquants**, relevés le 7 décembre (chapitres passés au crible
-  avant la règle, ou sans visuel) : chapitre 6 (les quatre appareils comparés
-  sur terrain, douleur et signe qui alerte), 8 (les formulations « au lieu
-  de / préférer »), 12 (les trois mécanismes comparés), 13 (les trois profils
-  comparés, les deux niveaux de tri en frise), 17 (le tableau évocateur et ce
-  qui doit faire changer d’hypothèse), 21 (les trois tableaux de voisinage
-  comparés), 22 (les trois tableaux de hanche comparés), 1 (l’évolution d’un
-  épisode en frise).
+- **Visuels manquants posés le 7 décembre** (`…_107_visuels_manquants.sql`) :
+  dix visuels dans les chapitres passés au crible avant la règle. Chapitre 1,
+  l’épisode au fil des mois ; 6, les quatre pistes viscérales et vasculaires
+  comparées ; 8, les questions à reformuler ; 12, les degrés de l’IASP et les
+  critères nociplastiques en frises ; 13, les deux niveaux de tri ; 17, le
+  tableau évocateur, les mots qui changent l’attente, ce qui doit faire
+  changer d’hypothèse ; 21, les quatre tableaux de voisinage comparés. Plan
+  « Huit ans plus tard » intégré (`…_106_plan_fausses_croyances.sql`).
 - **Ensuite** : la migration de nettoyage de l’ancien arbre et des anciens champs du
   simulateur après fusion.
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés

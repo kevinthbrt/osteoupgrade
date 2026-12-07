@@ -14,6 +14,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Dix visuels interactifs de plus** dans les chapitres 1, 6, 8, 12, 13, 17 et 21 du parcours lombaire (frises, comparatifs, cartes), et le plan illustré de l’ouverture des « Fausses croyances ».
 - **Révisions du jour sur le tableau de bord** : trois points clés des chapitres terminés, à se rappeler avant de retourner la carte ; ceux qu’on retrouve reviennent de plus en plus tard, les autres dès le lendemain.
 - **Reprendre un chapitre sur n’importe quel appareil** : l’étape atteinte est relue en base, et un bandeau propose de recommencer au début.
 - **Couvertures des parties** sur la page du parcours : le plan d’ouverture du premier chapitre de chaque partie, en fond de l’en-tête.
