@@ -49,7 +49,16 @@ const RUBRIQUES: Rubrique[] = [
       { href: '/equipe/medias', label: 'Médias', aide: 'Les visuels et vidéos, partagés entre vous deux.' },
     ],
   },
-  { cle: 'compta', label: 'Comptes', icone: Coins, href: '/equipe/compta' },
+  {
+    cle: 'chiffres',
+    label: 'Chiffres',
+    icone: Coins,
+    href: '/equipe/compta',
+    onglets: [
+      { href: '/equipe/compta', label: 'Comptes', aide: 'Les ventes par produit, les frais, les dépenses.' },
+      { href: '/equipe/academie', label: 'Académie', aide: 'Qui utilise les parcours, qui va au bout, où l’on décroche.' },
+    ],
+  },
   {
     cle: 'reglages',
     label: 'Réglages',

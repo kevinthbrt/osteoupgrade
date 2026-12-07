@@ -28,6 +28,30 @@ export async function relancesDuJour() {
     }))
 }
 
+/**
+ * Apprenants actifs de l'Académie sur les 7 derniers jours, comptes admin
+ * exclus : même définition que la page Chiffres > Académie (un chapitre
+ * ouvert ou terminé, un exercice, une consultation, un jour d'étude).
+ */
+export async function apprenantsActifsSemaine() {
+  const depuis = new Date(Date.now() - 7 * 24 * 3600 * 1000)
+  const iso = depuis.toISOString()
+  const [admins, lectures, finis, tentatives, sessions, jours] = await Promise.all([
+    supabaseAdmin.from('profiles').select('id').eq('role', 'admin'),
+    supabaseAdmin.from('region_chapter_lectures').select('user_id').gte('derniere_activite', iso),
+    supabaseAdmin.from('region_chapter_progress').select('user_id').gte('completed_at', iso),
+    supabaseAdmin.from('region_activity_attempts').select('user_id').gte('answered_at', iso),
+    supabaseAdmin.from('region_simulation_sessions').select('user_id').gte('started_at', iso),
+    supabaseAdmin.from('region_study_days').select('user_id').gte('day', iso.slice(0, 10)),
+  ])
+  const exclus = new Set((admins.data || []).map((p: any) => p.id))
+  const actifs = new Set<string>()
+  for (const r of [lectures, finis, tentatives, sessions, jours]) {
+    for (const l of (r.data || []) as { user_id: string }[]) if (!exclus.has(l.user_id)) actifs.add(l.user_id)
+  }
+  return actifs.size
+}
+
 export async function tableauDeBord(moi: string | null) {
   const jour = aujourdhuiParis()
   const mois = debutMois(jour)
@@ -35,7 +59,7 @@ export async function tableauDeBord(moi: string | null) {
   const debutJour = `${jour}T00:00:00`
   const finSemaine = `${ajouterJours(jour, 7)}T00:00:00`
 
-  const [emails, tickets, relances, taches, priorites, publications, kits, dette, ventes, objectifs, idees] = await Promise.all([
+  const [emails, tickets, relances, taches, priorites, publications, kits, dette, ventes, objectifs, idees, apprenants] = await Promise.all([
     supabaseAdmin
       .from('received_emails')
       .select('id, subject, from_name, from_email, received_at, assigned_to, category, ai_summary')
@@ -68,6 +92,7 @@ export async function tableauDeBord(moi: string | null) {
     ventesDuMois(mois),
     objectifsDuMois(mois),
     supabaseAdmin.from('equipe_idees').select('id', { count: 'exact', head: true }).eq('status', 'nouvelle'),
+    apprenantsActifsSemaine().catch(() => null),
   ])
 
   const listeEmails = emails.data || []
@@ -97,5 +122,6 @@ export async function tableauDeBord(moi: string | null) {
     ventesMois: ventes,
     objectifs,
     nouvellesIdees: idees.count || 0,
+    apprenantsSemaine: apprenants,
   }
 }

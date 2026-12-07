@@ -1,8 +1,11 @@
 'use client'
 
+import { imagePersonnage } from '@/lib/personnages'
+import Revisions from '@/components/regions/Revisions'
 import { useEffect, useState, type ComponentType } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { chargerAccesAcademie, type AccesAcademie } from '@/lib/academie-acces'
 import AuthLayout from '@/components/AuthLayout'
 import MyOsteoFlowUpsellModal from '@/components/MyOsteoFlowUpsellModal'
 import UpsellBundleCard from '@/components/UpsellBundleCard'
@@ -34,8 +37,7 @@ import {
   Laptop,
   Download,
   Star,
-  Brain,
-  Route
+  Brain
 } from 'lucide-react'
 import { planOf, hasOsteoflow, hasOsteoupgrade } from '@/lib/entitlements'
 import { OFFERS, formatAmount, offerOf, BUNDLE_SAVING, billedPriceFor, upgradeSupplementFor } from '@/lib/offers'
@@ -52,7 +54,12 @@ export default function Dashboard() {
   const [badges, setBadges] = useState<{ id: string; name: string; icon: string | null; description?: string | null }[]>([])
   const [referralData, setReferralData] = useState<{ code: string | null; referrals_count: number; available_earnings: number } | null>(null)
   const [codeCopied, setCodeCopied] = useState(false)
-  const [parcoursPublies, setParcoursPublies] = useState(0)
+  const [acces, setAcces] = useState<AccesAcademie>({ ouverte: false, parcoursPublies: 0 })
+  const parcoursPublies = acces.parcoursPublies
+  // Le parcours dont le simulateur est ouvert (le premier terminé), et combien
+  // de ses patients restent à découvrir.
+  const [parcoursSimulateur, setParcoursSimulateur] = useState<{ slug: string; title: string; is_free_access: boolean } | null>(null)
+  const [patients, setPatients] = useState<{ total: number; vus: number } | null>(null)
   const [stats, setStats] = useState({
     level: 1, totalXp: 0, currentStreak: 0, unlockedAchievements: 0,
     weekLogins: 0, weekElearning: 0, weekPractice: 0, weekTesting: 0,
@@ -80,11 +87,43 @@ export default function Dashboard() {
       const { user, profile: profileData } = await response.json()
       if (profileData) setProfile(profileData)
 
-      const { count: parcours } = await supabase
+      setAcces(await chargerAccesAcademie())
+
+      // La RLS ne laisse voir les brouillons qu'aux administrateurs et aux
+      // testeurs de l'Académie : un
+      // abonné ne reçoit ici que des parcours publiés. Le simulateur étant
+      // l'épreuve finale d'un parcours, la carte d'entraînement propose celui
+      // du premier parcours entièrement terminé (n'importe lequel pour un
+      // administrateur).
+      const { data: parcoursVisibles } = await supabase
         .from('region_modules')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'published')
-      setParcoursPublies(parcours || 0)
+        .select('id, slug, title, is_free_access')
+        .neq('status', 'archived')
+        .order('order_index', { ascending: true })
+      const modules = parcoursVisibles || []
+      let retenu = profileData?.role === 'admin' ? modules[0] : undefined
+      if (!retenu && modules.length) {
+        const { data: chapitres } = await supabase
+          .from('region_chapters')
+          .select('id, module_id')
+          .in('module_id', modules.map((m: any) => m.id))
+        const { data: faits } = await supabase
+          .from('region_chapter_progress')
+          .select('chapter_id')
+          .eq('user_id', user.id)
+        const termines = new Set((faits || []).map((f: any) => f.chapter_id))
+        retenu = modules.find((m: any) => {
+          const siens = (chapitres || []).filter((c: any) => c.module_id === m.id)
+          return siens.length > 0 && siens.every((c: any) => termines.has(c.id))
+        })
+      }
+      setParcoursSimulateur(retenu ? { slug: retenu.slug, title: retenu.title, is_free_access: retenu.is_free_access } : null)
+      if (retenu) {
+        fetch(`/api/regions/simulateur?module=${encodeURIComponent(retenu.slug)}`, { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => d && typeof d.total === 'number' && setPatients({ total: d.total, vus: d.vus }))
+          .catch(() => {})
+      }
 
       const { data: gs } = await supabase.from('user_gamification_stats').select('*').eq('user_id', user.id).single()
       if (gs) {
@@ -142,19 +181,18 @@ export default function Dashboard() {
     { id: 'parrainage', title: 'Parrainage', description: 'Parrainez vos collègues : 1 mois offert pour vous deux', icon: Gift, href: '/parrainage', count: '1 mois offert', gradient: 'from-amber-400 to-yellow-500', emoji: '🎁' },
   ]
 
-  // Même règle que la navigation : la carte n'apparaît qu'une fois un parcours
-  // publié, sinon elle mènerait les abonnés vers une page vide. Un
-  // administrateur la voit toujours, pour relire ses brouillons.
-  if (parcoursPublies > 0 || profile?.role === 'admin') {
+  // La carte n'apparaît que si l'Académie est ouverte à ce compte : un
+  // parcours publié, ou un administrateur ou testeur qui relit les brouillons.
+  if (acces.ouverte) {
     modules.splice(3, 0, {
       id: 'regions',
-      title: 'Parcours régionaux',
-      description: 'Diagnostiquer et traiter une région, chapitre par chapitre',
-      icon: Route,
+      title: 'Académie',
+      description: 'Explorez le corps région par région : diagnostiquer, traiter, réorienter',
+      icon: GraduationCap,
       href: '/regions',
       count: parcoursPublies > 1 ? `${parcoursPublies} parcours` : 'Nouveau',
       gradient: 'from-sky-500 to-indigo-600',
-      emoji: '🧭',
+      emoji: '🎓',
     })
   }
 
@@ -277,6 +315,55 @@ export default function Dashboard() {
           <div className="pointer-events-none absolute bottom-0 left-0 w-72 h-72 bg-indigo-400/35 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '7s', animationDelay: '1s' }} />
           <div className="pointer-events-none absolute top-1/2 right-1/3 w-64 h-64 bg-cyan-300/30 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '5s', animationDelay: '3s' }} />
           <div className="pointer-events-none absolute bottom-1/3 left-1/2 w-56 h-56 bg-blue-300/25 rounded-full blur-2xl animate-pulse" style={{ animationDuration: '9s', animationDelay: '0.5s' }} />
+
+          {/* Révisions espacées des points clés des chapitres terminés. */}
+          <Revisions userId={profile?.id ?? null} abonne={hasOsteoupgrade(profile)} />
+
+          {/* Entraînement au simulateur : une invitation à pratiquer, avec les
+              patients qui restent à découvrir. */}
+          {parcoursSimulateur && (hasOsteoupgrade(profile) || profile?.role === 'admin' || parcoursSimulateur.is_free_access) && (
+            <div className="relative overflow-hidden rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 via-white to-violet-50 p-5 shadow-sm">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={imagePersonnage('dupont', 'douleur')} alt="" className="h-28 w-auto self-center perso-repos" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">Entraînez-vous</p>
+                  <p className="mt-1 font-bold text-slate-900">
+                    {patients && patients.total > 0
+                      ? patients.vus < patients.total
+                        ? `${patients.total - patients.vus} patient${patients.total - patients.vus > 1 ? 's' : ''} que vous n’avez pas encore reçu${patients.total - patients.vus > 1 ? 's' : ''}`
+                        : `Vous avez reçu les ${patients.total} patients du parcours`
+                      : 'Un patient vous attend en consultation.'}
+                  </p>
+                  <p className="mt-0.5 text-sm text-slate-600">
+                    Simulateur {parcoursSimulateur.title.toLowerCase().startsWith('région') ? `du parcours ${parcoursSimulateur.title.toLowerCase()}` : `du parcours « ${parcoursSimulateur.title} »`} :{' '}
+                    {patients && patients.total > 0 && patients.vus >= patients.total
+                      ? 'refaites une consultation pour ancrer les bons réflexes.'
+                      : 'menez l’anamnèse, choisissez vos examens, concluez sur les quatre axes.'}
+                  </p>
+                  {patients && patients.total > 0 && (
+                    <div className="mt-2 flex items-center gap-2">
+                      <div className="h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-violet-100">
+                        <div
+                          className="h-full rounded-full bg-violet-500"
+                          style={{ width: `${Math.round((Math.min(patients.vus, patients.total) / patients.total) * 100)}%` }}
+                        />
+                      </div>
+                      <span className="text-xs font-semibold tabular-nums text-violet-700">
+                        {Math.min(patients.vus, patients.total)}/{patients.total}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <button
+                  onClick={() => router.push(`/regions/${parcoursSimulateur.slug}/simulateur`)}
+                  className="inline-flex flex-shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-violet-700"
+                >
+                  Recevoir un patient <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Black Friday : bascule à l'annuel pour un adhérent mensuel, ou
               souscription annuelle remisée pour un compte gratuit. */}

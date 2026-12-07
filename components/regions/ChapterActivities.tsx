@@ -2,8 +2,14 @@
 
 import { useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { melangerStable } from '@/lib/melange'
 import ArbreDecisionVisuel from './ArbreDecisionVisuel'
+import GrilleDecision from './GrilleDecision'
+import SceneDialogue from './anime/SceneDialogue'
+import QueDire from './anime/QueDire'
+import TrouverNiveau from './anime/TrouverNiveau'
 import {
+  consigneActivite,
   likelihoodRatios,
   posteriorProbability,
   type ArbreNoeud,
@@ -47,26 +53,10 @@ export default function ChapterActivities({ activities, userId, solved }: Props)
 
   const record = async (activityId: string, isCorrect: boolean) => {
     setDone((prev) => ({ ...prev, [activityId]: isCorrect }))
-    if (!userId) return
-    try {
-      await supabase
-        .from('region_activity_attempts')
-        .upsert(
-          { user_id: userId, activity_id: activityId, is_correct: isCorrect, answered_at: new Date().toISOString() },
-          { onConflict: 'user_id,activity_id' }
-        )
-    } catch (error) {
-      // L'exercice reste jouable même si l'enregistrement échoue : ne rien
-      // interrompre pour une progression non sauvegardée.
-      console.error('Progression non enregistrée:', error)
-    }
+    await enregistrerTentative(userId, activityId, isCorrect)
   }
 
-  // Le calculateur et l'arbre ne sont pas des questions à réponse juste : on
-  // les sort du compteur plutôt que de leur inventer un score.
-  const scored = activities.filter(
-    (a) => a.kind !== 'probabilite' && a.kind !== 'arbre_decision'
-  )
+  const scored = activities.filter(estNotee)
   const correct = scored.filter((a) => done[a.id]).length
 
   if (activities.length === 0) return null
@@ -95,23 +85,10 @@ export default function ChapterActivities({ activities, userId, solved }: Props)
               {activity.title && (
                 <h3 className="font-semibold text-slate-900">{activity.title}</h3>
               )}
-              {activity.prompt && <p className="mt-1.5 text-sm text-slate-700">{activity.prompt}</p>}
+              {consigneActivite(activity) && <p className="mt-1.5 text-sm text-slate-700">{consigneActivite(activity)}</p>}
 
               <div className="mt-4">
-                {activity.kind === 'qcm' && (
-                  <Qcm activity={activity} onResolved={(ok) => record(activity.id, ok)} />
-                )}
-                {activity.kind === 'vrai_faux' && (
-                  <VraiFaux activity={activity} onResolved={(ok) => record(activity.id, ok)} />
-                )}
-                {activity.kind === 'tri_drapeaux' && (
-                  <TriDrapeaux activity={activity} onResolved={(ok) => record(activity.id, ok)} />
-                )}
-                {activity.kind === 'cas_etape' && (
-                  <CasEtape activity={activity} onResolved={(ok) => record(activity.id, ok)} />
-                )}
-                {activity.kind === 'probabilite' && <Probabilite activity={activity} />}
-                {activity.kind === 'arbre_decision' && <Arbre activity={activity} />}
+                <ActiviteContenu activity={activity} onResolved={(ok) => record(activity.id, ok)} />
               </div>
             </div>
           </article>
@@ -119,6 +96,72 @@ export default function ChapterActivities({ activities, userId, solved }: Props)
       </div>
     </section>
   )
+}
+
+/**
+ * Enregistre le dernier état d'une activité, et compte les essais pour le
+ * suivi d'utilisation (`noter_tentative` garde aussi le résultat du premier).
+ * Si la fonction manque, on retombe sur l'enregistrement du seul dernier état.
+ * L'exercice reste jouable même si l'enregistrement échoue : ne rien
+ * interrompre pour une progression non sauvegardée.
+ */
+export async function enregistrerTentative(userId: string | null, activityId: string, isCorrect: boolean) {
+  if (!userId) return
+  try {
+    const { error } = await supabase.rpc('noter_tentative', { p_activity: activityId, p_correct: isCorrect })
+    if (!error) return
+    await supabase
+      .from('region_activity_attempts')
+      .upsert(
+        { user_id: userId, activity_id: activityId, is_correct: isCorrect, answered_at: new Date().toISOString() },
+        { onConflict: 'user_id,activity_id' }
+      )
+  } catch (error) {
+    console.error('Progression non enregistrée:', error)
+  }
+}
+
+/**
+ * Le calculateur, l'arbre et les scènes ne sont pas des questions à réponse
+ * juste : on les sort du compteur plutôt que de leur inventer un score.
+ */
+export function estNotee(activity: RegionActivity) {
+  return !['probabilite', 'arbre_decision', 'scene'].includes(activity.kind)
+}
+
+/** Le corps d'une activité, quel que soit son format. Utilisé aussi par le lecteur pas à pas. */
+export function ActiviteContenu({
+  activity,
+  onResolved,
+  onSuite,
+}: {
+  activity: RegionActivity
+  onResolved: (ok: boolean) => void
+  /** Pour une scène : ce que font les flèches après la dernière réplique. */
+  onSuite?: () => void
+}) {
+  switch (activity.kind) {
+    case 'qcm':
+      return <Qcm activity={activity} onResolved={onResolved} />
+    case 'vrai_faux':
+      return <VraiFaux activity={activity} onResolved={onResolved} />
+    case 'tri_drapeaux':
+      return <TriDrapeaux activity={activity} onResolved={onResolved} />
+    case 'cas_etape':
+      return <CasEtape activity={activity} onResolved={onResolved} />
+    case 'probabilite':
+      return <Probabilite activity={activity} />
+    case 'arbre_decision':
+      return <Arbre activity={activity} />
+    case 'scene':
+      return <SceneDialogue payload={activity.payload} onSuite={onSuite} />
+    case 'que_dire':
+      return <QueDire payload={activity.payload} graine={activity.id} onResolved={onResolved} />
+    case 'trouver_niveau':
+      return <TrouverNiveau payload={activity.payload} onResolved={onResolved} />
+    default:
+      return null
+  }
 }
 
 function Explanation({ text }: { text: string | null }) {
@@ -150,7 +193,10 @@ function Feedback({ correct, text }: { correct: boolean; text?: string }) {
 }
 
 function Qcm({ activity, onResolved }: { activity: RegionActivity; onResolved: (ok: boolean) => void }) {
-  const options: any[] = activity.payload?.options || []
+  const options: any[] = useMemo(
+    () => melangerStable(activity.payload?.options || [], activity.id),
+    [activity.payload, activity.id]
+  )
   const multiple: boolean = Boolean(activity.payload?.multiple)
   const [picked, setPicked] = useState<number[]>([])
   const [checked, setChecked] = useState(false)
@@ -343,7 +389,7 @@ function TriDrapeaux({ activity, onResolved }: { activity: RegionActivity; onRes
   // suggérerait une hiérarchie qui n'existe pas. On ne garde donc la palette
   // d'urgence que lorsque les niveaux en sont réellement.
   const urgencyScale = niveaux.some((n) => n.startsWith('Urgence'))
-  const neutral = ['bg-violet-600', 'bg-sky-600', 'bg-teal-600', 'bg-slate-600']
+  const neutral = ['bg-violet-600', 'bg-sky-600', 'bg-teal-600', 'bg-fuchsia-600', 'bg-indigo-600', 'bg-slate-600']
 
   const tone = (niveau: string) => {
     if (!urgencyScale) return neutral[niveaux.indexOf(niveau) % neutral.length]
@@ -433,7 +479,14 @@ function TriDrapeaux({ activity, onResolved }: { activity: RegionActivity; onRes
 }
 
 function CasEtape({ activity, onResolved }: { activity: RegionActivity; onResolved: (ok: boolean) => void }) {
-  const steps: any[] = activity.payload?.steps || []
+  const steps: any[] = useMemo(
+    () =>
+      (activity.payload?.steps || []).map((s: any, i: number) => ({
+        ...s,
+        options: melangerStable(s?.options || [], `${activity.id}:${i}`),
+      })),
+    [activity.payload, activity.id]
+  )
   const [current, setCurrent] = useState(0)
   const [picked, setPicked] = useState<Record<number, number>>({})
   const [mistakes, setMistakes] = useState(0)
@@ -638,6 +691,13 @@ function Probabilite({ activity }: { activity: RegionActivity }) {
  * précis, où l'intérêt est au contraire de ne voir qu'une question à la fois.
  */
 function Arbre({ activity }: { activity: RegionActivity }) {
+  const grille = (activity.payload as ArbrePayload | null)?.grille
+  if (grille) return <GrilleDecision grille={grille} />
+  return <ArbreAncien activity={activity} />
+}
+
+/** L'arbre d'avant les quatre axes, lu tant qu'aucune grille n'est en base. */
+function ArbreAncien({ activity }: { activity: RegionActivity }) {
   const [mode, setMode] = useState<'schema' | 'pas_a_pas'>('schema')
 
   return (

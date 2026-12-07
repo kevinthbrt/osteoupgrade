@@ -22,9 +22,11 @@ import {
   Gift,
   Map,
   Brain,
-  Route,
+  GraduationCap,
+  Lock,
 } from 'lucide-react'
 import { planOf, planLabel } from '@/lib/entitlements'
+import { chargerAccesAcademie, type AccesAcademie } from '@/lib/academie-acces'
 import AdminNotificationBell from './AdminNotificationBell'
 import UserNotificationBell from './UserNotificationBell'
 
@@ -36,6 +38,7 @@ type MenuItem = {
   badge?: string
   isNew?: boolean
   hideWhenRestricted?: boolean
+  bientot?: boolean
 }
 
 export default function Navigation() {
@@ -46,10 +49,9 @@ export default function Navigation() {
   const [profile, setProfile] = useState<any>(null)
   const [profileError, setProfileError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
-  // Un parcours régional en brouillon n'est visible que des administrateurs.
-  // Afficher quand même l'entrée de menu mènerait les abonnés vers une page
-  // vide : elle n'apparaît donc qu'une fois un parcours publié.
-  const [parcoursPublies, setParcoursPublies] = useState(0)
+  // L'Académie est fermée tant qu'aucun parcours n'est publié : seuls les
+  // administrateurs et les testeurs y entrent (voir lib/academie-acces.ts).
+  const [acces, setAcces] = useState<AccesAcademie>({ ouverte: false, parcoursPublies: 0 })
 
   useEffect(() => {
     const getUser = async () => {
@@ -66,11 +68,7 @@ export default function Navigation() {
         setUser(payload.user)
         setProfile(payload.profile ?? { role: 'free', full_name: 'Invité' })
 
-        const { count } = await supabase
-          .from('region_modules')
-          .select('id', { count: 'exact', head: true })
-          .eq('status', 'published')
-        setParcoursPublies(count || 0)
+        if (payload.user) setAcces(await chargerAccesAcademie())
       } catch (error) {
         console.error('Erreur de récupération du profil:', error)
         setProfile({ role: 'free', full_name: 'Invité' })
@@ -89,26 +87,24 @@ export default function Navigation() {
 
   const menuItems: MenuItem[] = [
     { href: '/dashboard', label: 'Dashboard', icon: Home },
+    // Toujours visible, juste sous le Dashboard ; grisée et non cliquable
+    // tant que l'Académie n'est pas ouverte à ce compte.
+    {
+      href: '/regions',
+      label: 'Académie',
+      icon: GraduationCap,
+      isNew: acces.parcoursPublies > 0,
+      bientot: !acces.ouverte,
+    },
     { href: '/elearning/cours', label: 'Cours', icon: BookOpen },
     { href: '/pratique', label: 'Pratique', icon: Stethoscope },
     { href: '/tests', label: 'Tests ortho', icon: Clipboard },
     { href: '/topographie', label: 'Topographie', icon: Map },
-    { href: '/flashcards', label: 'OsteoFlash', icon: Brain, isNew: true },
+    { href: '/flashcards', label: 'OsteoFlash', icon: Brain },
     { href: '/elearning/revue-litterature', label: 'Revue OsteoUpgrade', icon: FileText },
     { href: '/parrainage', label: 'Parrainage & Cagnotte', icon: Gift },
     { href: '/settings', label: 'Paramètres', icon: Settings },
   ]
-
-  // L'entrée apparaît dès qu'un parcours est publié, et reste visible des
-  // administrateurs pour qu'ils puissent relire un brouillon.
-  if (parcoursPublies > 0 || profile?.role === 'admin') {
-    menuItems.splice(4, 0, {
-      href: '/regions',
-      label: 'Parcours régionaux',
-      icon: Route,
-      isNew: parcoursPublies > 0,
-    })
-  }
 
   const getRoleBadge = () => {
     if (!profile) return null
@@ -149,6 +145,24 @@ export default function Navigation() {
 
     if (shouldHide) return null
     if (item.roles && !profile?.role) return null
+
+    if (item.bientot) {
+      return (
+        <div
+          key={item.href}
+          aria-disabled="true"
+          title="Bientôt disponible"
+          className="flex items-center px-3 py-2.5 rounded-xl border border-transparent text-slate-400 opacity-60 cursor-not-allowed select-none"
+        >
+          <Icon className="h-5 w-5 mr-3 text-slate-500" />
+          <span className="flex-1">{item.label}</span>
+          <span className="ml-2 flex items-center gap-1 px-1.5 py-0.5 bg-white/10 text-slate-300 text-[10px] font-semibold rounded">
+            <Lock className="h-3 w-3" />
+            Bientôt
+          </span>
+        </div>
+      )
+    }
 
     return (
       <Link
