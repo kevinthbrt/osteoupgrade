@@ -14,6 +14,10 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Révisions du jour sur le tableau de bord** : trois points clés des chapitres terminés, à se rappeler avant de retourner la carte ; ceux qu’on retrouve reviennent de plus en plus tard, les autres dès le lendemain.
+- **Reprendre un chapitre sur n’importe quel appareil** : l’étape atteinte est relue en base, et un bandeau propose de recommencer au début.
+- **Couvertures des parties** sur la page du parcours : le plan d’ouverture du premier chapitre de chaque partie, en fond de l’en-tête.
+- **« Les fausses croyances »** rejoint les autres chapitres : visuels interactifs (les sept phrases à retourner, l’imagerie chez des sujets sans douleur, le gainage, les conseils de repos) et texte mis en évidence.
 - **Espace équipe : rubrique « Chiffres »** (ex-« Comptes »), avec deux onglets : Comptes et Académie (`/equipe/academie`, le suivi d’utilisation des parcours). Le point du jour de l’Accueil affiche les apprenants actifs des 7 derniers jours.
 - **Suivi d’utilisation de l’Académie** (`/admin/regions/suivi`) : apprenants actifs, chapitres lus et terminés, réussite du premier coup aux exercices, consultations simulées, activité par jour ; chapitre par chapitre, l’achèvement et l’étape où l’on s’arrête ; les exercices qui bloquent ; le simulateur cas par cas ; la liste des apprenants. Les ouvertures de chapitre et le nombre d’essais par exercice sont désormais enregistrés.
 - **Carte « Entraînez-vous » sur le tableau de bord** : elle remplace le patient du jour et affiche les patients du simulateur pas encore reçus.

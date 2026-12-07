@@ -10,6 +10,8 @@ import { supabase } from '@/lib/supabase'
 import { fetchProfilePayload } from '@/lib/profile-client'
 import { hasOsteoupgrade } from '@/lib/entitlements'
 import { imagePersonnage, type PersonnageId } from '@/lib/personnages'
+import { imagePlan } from '@/lib/plans'
+import CartePartie from '@/components/regions/CartePartie'
 import { BADGES_PARTIES, chargerProgression, type Progression } from '@/lib/progression'
 import {
   formatDuration,
@@ -57,6 +59,23 @@ const VISAGES_PARTIES: Record<string, [PersonnageId, string]> = {
   'Déjouer les pièges': ['vertebre', 'stresse'],
   Orienter: ['osteo', 'debout'],
   Intégrer: ['bassin', 'fier'],
+}
+
+/**
+ * La couverture de chaque partie : le plan d’ouverture de son premier
+ * chapitre, en fond de l’en-tête.
+ */
+const COUVERTURES_PARTIES: Record<string, string> = {
+  Comprendre: 'ch1-ouverture',
+  Trier: 'ch4-ouverture',
+  'Interroger et examiner': 'ch8-ouverture',
+  'Classer pour décider': 'ch12-ouverture',
+  'Répertoire des tableaux cliniques': 'ch15-ouverture',
+  Traiter: 'ch25-ouverture',
+  'Situations particulières': 'ch30-ouverture',
+  'Déjouer les pièges': 'ch35-ouverture',
+  Orienter: 'ch38-ouverture',
+  Intégrer: 'arbre-ouverture',
 }
 
 export default function RegionModulePage() {
@@ -334,6 +353,7 @@ export default function RegionModulePage() {
                     faits={faits}
                     total={items.length}
                     visage={VISAGES_PARTIES[part]}
+                    couverture={imagePlan(COUVERTURES_PARTIES[part]) ?? undefined}
                     badge={BADGES_PARTIES[part]?.nom}
                   >
                     {items.map((chapter) => {
@@ -455,97 +475,6 @@ export default function RegionModulePage() {
         </FreeContentGate>
       </div>
     </AuthLayout>
-  )
-}
-
-/**
- * Une partie du parcours : son personnage, son avancement et ses chapitres.
- * Seule la partie en cours est dépliée : les autres se lisent comme les
- * étapes d'une carte, et s'ouvrent d'un clic.
- */
-function CartePartie({
-  rang,
-  part,
-  etat,
-  faits,
-  total,
-  visage,
-  badge,
-  children,
-}: {
-  rang: number
-  part: string
-  etat: 'fait' | 'courant' | 'avenir'
-  faits: number
-  total: number
-  visage?: [PersonnageId, string]
-  badge?: string
-  children: React.ReactNode
-}) {
-  const [ouvert, setOuvert] = useState(etat === 'courant')
-  const pourcent = total ? Math.round((faits / total) * 100) : 0
-  return (
-    <section
-      className={`overflow-hidden rounded-3xl border bg-white transition-shadow ${
-        etat === 'courant' ? 'border-violet-300 shadow-lg shadow-violet-500/10' : 'border-slate-200'
-      }`}
-    >
-      <button
-        type="button"
-        onClick={() => setOuvert((o) => !o)}
-        aria-expanded={ouvert}
-        className={`flex w-full items-center gap-4 p-4 text-left sm:p-5 ${
-          etat === 'courant' ? 'bg-gradient-to-r from-violet-50 to-fuchsia-50' : ''
-        }`}
-      >
-        <span
-          className={`relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl ${
-            etat === 'fait' ? 'bg-emerald-50' : etat === 'courant' ? 'bg-white shadow-sm' : 'bg-slate-50'
-          }`}
-        >
-          {visage && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={imagePersonnage(visage[0], visage[1])}
-              alt=""
-              className={`h-12 w-12 object-contain ${etat === 'avenir' ? 'opacity-50 grayscale' : ''}`}
-            />
-          )}
-          {etat === 'fait' && (
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-white">
-              <Check className="h-3 w-3" />
-            </span>
-          )}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Partie {rang}</p>
-          <h2 className="truncate text-lg font-bold text-slate-900">{part}</h2>
-          <div className="mt-1.5 flex items-center gap-3">
-            <div className="h-1.5 w-full max-w-[220px] overflow-hidden rounded-full bg-slate-100">
-              <div
-                className={`h-full rounded-full ${etat === 'fait' ? 'bg-emerald-500' : 'bg-gradient-to-r from-violet-500 to-fuchsia-500'}`}
-                style={{ width: `${pourcent}%` }}
-              />
-            </div>
-            <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-500">
-              {faits}/{total}
-            </span>
-          </div>
-        </div>
-        {badge && (
-          <span
-            className={`hidden shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold sm:inline-flex ${
-              etat === 'fait' ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-400'
-            }`}
-          >
-            {etat === 'fait' ? <Medal className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-            {badge}
-          </span>
-        )}
-        <ChevronDown className={`h-5 w-5 shrink-0 text-slate-400 transition-transform ${ouvert ? 'rotate-180' : ''}`} />
-      </button>
-      {ouvert && <div className="space-y-1 border-t border-slate-100 p-2 sm:p-3">{children}</div>}
-    </section>
   )
 }
 

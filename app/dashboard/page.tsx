@@ -1,6 +1,7 @@
 'use client'
 
 import { imagePersonnage } from '@/lib/personnages'
+import Revisions from '@/components/regions/Revisions'
 import { useEffect, useState, type ComponentType } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -316,6 +317,9 @@ export default function Dashboard() {
           <div className="pointer-events-none absolute bottom-0 left-0 w-72 h-72 bg-indigo-400/35 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '7s', animationDelay: '1s' }} />
           <div className="pointer-events-none absolute top-1/2 right-1/3 w-64 h-64 bg-cyan-300/30 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '5s', animationDelay: '3s' }} />
           <div className="pointer-events-none absolute bottom-1/3 left-1/2 w-56 h-56 bg-blue-300/25 rounded-full blur-2xl animate-pulse" style={{ animationDuration: '9s', animationDelay: '0.5s' }} />
+
+          {/* Révisions espacées des points clés des chapitres terminés. */}
+          <Revisions userId={profile?.id ?? null} />
 
           {/* Entraînement au simulateur : une invitation à pratiquer, avec les
               patients qui restent à découvrir. */}

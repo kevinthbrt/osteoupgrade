@@ -78,6 +78,20 @@ export async function noterLecture(
 }
 
 /**
+ * L'étape la plus avancée atteinte dans un chapitre, enregistrée en base :
+ * elle permet de reprendre sur un autre appareil. Étapes comptées à partir de 1.
+ */
+export async function lireMaLecture(chapterId: string): Promise<{ etapeMax: number; etapes: number | null } | null> {
+  try {
+    const { data, error } = await supabase.rpc('ma_lecture_chapitre', { p_chapter: chapterId })
+    if (error || !data?.length) return null
+    return { etapeMax: data[0].etape_max ?? 0, etapes: data[0].etapes ?? null }
+  } catch {
+    return null
+  }
+}
+
+/**
  * Nombre de jours consécutifs d'étude. La série court encore si le dernier jour
  * est hier : elle ne se casse qu'à la fin d'une journée sans étude.
  */

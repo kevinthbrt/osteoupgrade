@@ -416,6 +416,20 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   reprend l’ordre de la grille (sécurité, mécanisme, profil, risque, le
   tableau affinant ensuite). Plan `arbre-ouverture` intégré
   (`20261207_lombaire_104_plan_chapitre_arbre.sql`).
+- **« Les fausses croyances » mis à niveau, le 7 décembre**
+  (`…_105_fausses_croyances_visuels.sql`) : le chapitre pilote reçoit ses
+  visuels (gainage comparé, ce que l’imagerie trouve chez des sujets sans
+  douleur, les trois conseils de repos en cartes, les sept phrases à
+  retourner) et sa mise en évidence. Prompt du plan « Huit ans plus tard »
+  dans `2-a-generer/`.
+- **Visuels manquants**, relevés le 7 décembre (chapitres passés au crible
+  avant la règle, ou sans visuel) : chapitre 6 (les quatre appareils comparés
+  sur terrain, douleur et signe qui alerte), 8 (les formulations « au lieu
+  de / préférer »), 12 (les trois mécanismes comparés), 13 (les trois profils
+  comparés, les deux niveaux de tri en frise), 17 (le tableau évocateur et ce
+  qui doit faire changer d’hypothèse), 21 (les trois tableaux de voisinage
+  comparés), 22 (les trois tableaux de hanche comparés), 1 (l’évolution d’un
+  épisode en frise).
 - **Ensuite** : la migration de nettoyage de l’ancien arbre et des anciens champs du
   simulateur après fusion.
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés
@@ -840,6 +854,39 @@ Page `/admin/regions/suivi` (lien depuis `/admin` et `/admin/regions`), route
   `region_study_days`. Migration `20261207_academie_suivi_utilisation.sql`.
   Les lectures et les essais ne sont comptés que depuis le 7 décembre 2026 :
   avant, seul le dernier état d’un exercice était gardé.
+
+## Reprendre sur tous les appareils
+
+Le lecteur garde l’étape courante dans le navigateur, et lit au chargement
+l’étape la plus avancée enregistrée en base (`ma_lecture_chapitre`, qui rend
+à l’utilisateur connecté sa ligne de `region_chapter_lectures`). La plus
+avancée des deux l’emporte : un chapitre commencé sur téléphone reprend au
+même endroit sur l’ordinateur. Si le chapitre a changé de nombre d’étapes
+depuis, l’étape en base est ignorée. Un bandeau signale la reprise et propose
+de recommencer au début. Migration `20261207_academie_reprise_lecture.sql`.
+
+## Révisions des points clés
+
+Carte « Révisions du jour » sur le tableau de bord
+(`components/regions/Revisions.tsx`, logique dans `lib/revisions.ts`, table
+`region_revisions`, migration `20261207_academie_revisions.sql`). Chaque
+point clé d’un chapitre terminé entre en révision le lendemain. Trois cartes
+par jour au plus : d’abord les points en retard, puis les nouveaux. La carte
+montre le début du point quand il a la forme « amorce : suite » (un peu plus
+de la moitié des points), sinon le titre du chapitre ; l’apprenant se
+rappelle la suite, retourne la carte et dit s’il s’en souvenait. Système de
+Leitner : réussi, le point revient dans 3, 7, 14, 30 puis 60 jours ; à
+revoir, le lendemain. La carte ne montre que le point clé tel qu’il est
+écrit : rien n’est ajouté au contenu. Elle ne s’affiche pas tant qu’aucun
+chapitre n’est terminé.
+
+## Couvertures des parties
+
+Sur la page du parcours, l’en-tête de chaque partie
+(`components/regions/CartePartie.tsx`) porte le plan d’ouverture de son
+premier chapitre (`COUVERTURES_PARTIES` dans `app/regions/[slug]/page.tsx`) :
+à droite, fondu vers le texte, sur ordinateur ; en bandeau au-dessus sur
+téléphone. En gris pour une partie pas encore commencée.
 
 ## Cas final de partie
 

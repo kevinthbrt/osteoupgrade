@@ -21,7 +21,7 @@ import FinChapitre from './FinChapitre'
 import CorpsAvecVisuels from './visuels/CorpsAvecVisuels'
 import OutilsSection, { type ClusterLie, type TestLie, type TestOrtho } from './OutilsSection'
 import { jouer, useSons } from '@/lib/sons'
-import { noterJourEtude, noterLecture, POINTS_CHAPITRE, POINTS_EXERCICE, type Badge } from '@/lib/progression'
+import { lireMaLecture, noterJourEtude, noterLecture, POINTS_CHAPITRE, POINTS_EXERCICE, type Badge } from '@/lib/progression'
 import { consigneActivite, type RegionActivity, type RegionChapter, type RegionSection, type SectionCallout } from '@/lib/region-modules'
 
 type Lien = { href: string; titre: string }
@@ -118,14 +118,38 @@ export default function LecteurAnime({
   // Étape la plus avancée déjà signalée au suivi : on n'écrit qu'en progressant.
   const etapeNotee = useRef(-1)
 
-  // Reprendre là où l'on s'était arrêté. Le stockage peut être indisponible
-  // (navigation privée) : on repart alors du début, sans erreur.
+  // Reprendre là où l'on s'était arrêté : l'étape gardée par ce navigateur,
+  // ou l'étape la plus avancée enregistrée en base si elle va plus loin (un
+  // chapitre commencé sur un autre appareil). Le stockage peut être
+  // indisponible (navigation privée) : on s'appuie alors sur la base seule.
+  const [reprise, setReprise] = useState<number | null>(null)
+  const aBouge = useRef(false)
   useEffect(() => {
+    let annule = false
+    const valable = (n: number) => Number.isInteger(n) && n > 0 && n < etapes.length - 1
+    let locale = 0
     try {
       const n = Number(window.localStorage.getItem(cleStockage(chapter.id)))
-      if (Number.isInteger(n) && n > 0 && n < etapes.length - 1) setI(n)
+      if (valable(n)) locale = n
     } catch {}
-  }, [chapter.id, etapes.length])
+    if (locale) {
+      setI(locale)
+      setReprise(locale)
+    }
+    if (!userId) return
+    void lireMaLecture(chapter.id).then((l) => {
+      // Si le chapitre a changé de longueur depuis, l'étape ne correspond plus.
+      if (annule || aBouge.current || !l || l.etapes !== etapes.length) return
+      const n = l.etapeMax - 1
+      if (valable(n) && n > locale) {
+        setI(n)
+        setReprise(n)
+      }
+    })
+    return () => {
+      annule = true
+    }
+  }, [chapter.id, etapes.length, userId])
 
   useEffect(() => {
     try {
@@ -156,7 +180,14 @@ export default function LecteurAnime({
     if (etape?.type === 'fin' && !done) onTerminer()
   }, [etape, done, onTerminer])
 
-  const aller = useCallback((n: number) => setI(Math.max(0, Math.min(n, etapes.length - 1))), [etapes.length])
+  const aller = useCallback(
+    (n: number) => {
+      aBouge.current = true
+      setReprise(null)
+      setI(Math.max(0, Math.min(n, etapes.length - 1)))
+    },
+    [etapes.length]
+  )
 
   // Pendant un exercice, les flèches ne changent pas d'étape : on les utilise
   // naturellement pour répondre, et un exercice sauté par erreur est perdu.
@@ -188,6 +219,17 @@ export default function LecteurAnime({
   return (
     <div ref={haut} className="scroll-mt-24 space-y-5">
       <Progression etapes={etapes} courante={i} onAller={aller} />
+
+      {reprise !== null && reprise === i && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm text-violet-900">
+          <span>
+            Vous reprenez là où vous vous étiez arrêté, à l’étape {i + 1} sur {etapes.length}.
+          </span>
+          <button type="button" onClick={() => aller(0)} className="font-semibold text-violet-700 hover:text-violet-900">
+            Recommencer au début
+          </button>
+        </div>
+      )}
 
       <div key={i} className="etape-entre">
         {etape.type === 'intro' && <Intro chapter={chapter} />}
