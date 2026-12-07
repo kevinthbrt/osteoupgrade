@@ -5,6 +5,7 @@ import Revisions from '@/components/regions/Revisions'
 import { useEffect, useState, type ComponentType } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { chargerAccesAcademie, type AccesAcademie } from '@/lib/academie-acces'
 import AuthLayout from '@/components/AuthLayout'
 import MyOsteoFlowUpsellModal from '@/components/MyOsteoFlowUpsellModal'
 import UpsellBundleCard from '@/components/UpsellBundleCard'
@@ -53,7 +54,8 @@ export default function Dashboard() {
   const [badges, setBadges] = useState<{ id: string; name: string; icon: string | null; description?: string | null }[]>([])
   const [referralData, setReferralData] = useState<{ code: string | null; referrals_count: number; available_earnings: number } | null>(null)
   const [codeCopied, setCodeCopied] = useState(false)
-  const [parcoursPublies, setParcoursPublies] = useState(0)
+  const [acces, setAcces] = useState<AccesAcademie>({ ouverte: false, parcoursPublies: 0 })
+  const parcoursPublies = acces.parcoursPublies
   // Le parcours dont le simulateur est ouvert (le premier terminé), et combien
   // de ses patients restent à découvrir.
   const [parcoursSimulateur, setParcoursSimulateur] = useState<{ slug: string; title: string; is_free_access: boolean } | null>(null)
@@ -85,13 +87,10 @@ export default function Dashboard() {
       const { user, profile: profileData } = await response.json()
       if (profileData) setProfile(profileData)
 
-      const { count: parcours } = await supabase
-        .from('region_modules')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'published')
-      setParcoursPublies(parcours || 0)
+      setAcces(await chargerAccesAcademie())
 
-      // La RLS ne laisse voir les brouillons qu'aux administrateurs : un
+      // La RLS ne laisse voir les brouillons qu'aux administrateurs et aux
+      // testeurs de l'Académie : un
       // abonné ne reçoit ici que des parcours publiés. Le simulateur étant
       // l'épreuve finale d'un parcours, la carte d'entraînement propose celui
       // du premier parcours entièrement terminé (n'importe lequel pour un
@@ -182,10 +181,9 @@ export default function Dashboard() {
     { id: 'parrainage', title: 'Parrainage', description: 'Parrainez vos collègues : 1 mois offert pour vous deux', icon: Gift, href: '/parrainage', count: '1 mois offert', gradient: 'from-amber-400 to-yellow-500', emoji: '🎁' },
   ]
 
-  // Même règle que la navigation : la carte n'apparaît qu'une fois un parcours
-  // publié, sinon elle mènerait les abonnés vers une page vide. Un
-  // administrateur la voit toujours, pour relire ses brouillons.
-  if (parcoursPublies > 0 || profile?.role === 'admin') {
+  // La carte n'apparaît que si l'Académie est ouverte à ce compte : un
+  // parcours publié, ou un administrateur ou testeur qui relit les brouillons.
+  if (acces.ouverte) {
     modules.splice(3, 0, {
       id: 'regions',
       title: 'Académie',

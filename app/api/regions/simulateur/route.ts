@@ -165,7 +165,14 @@ async function demarrer(userId: string, corps: any) {
     .maybeSingle()
 
   const estAdmin = profile?.role === 'admin'
-  if (moduleRow.status !== 'published' && !estAdmin) {
+  // Un testeur de l'Académie voit les brouillons, sans l'exemption des
+  // chapitres à terminer réservée aux administrateurs.
+  const { data: testeur } = await supabaseAdmin
+    .from('academie_testeurs')
+    .select('user_id')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (moduleRow.status !== 'published' && !estAdmin && !testeur) {
     return NextResponse.json({ error: 'Parcours indisponible' }, { status: 403 })
   }
   if (!moduleRow.is_free_access && !hasOsteoupgrade(profile) && !estAdmin) {
