@@ -910,8 +910,8 @@ travaillent ce qui vient avant ou après la décision :
 
 Ajouter un chapitre à une partie change son achèvement : les badges de
 partie demandent désormais aussi le cas final.
-Les plans d’ouverture (`cas-final-*-ouverture`) sont à générer : prompts
-déposés dans `2-a-generer/`.
+Chaque ouverture se joue sur son plan illustré (`cas-final-*-ouverture`,
+migration `20261207_lombaire_109_plans_cas_finaux.sql`).
 
 ## Le casting et le circuit des images
 
