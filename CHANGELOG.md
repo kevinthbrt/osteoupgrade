@@ -14,6 +14,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Disque, vertèbre, bassin et colonne redessinés** : nouvelles images détourées, sans signe dessiné (le site anime lui-même gouttes, points d’interrogation et étoiles), et décor du tribunal.
 - **Quatre cas finaux de partie** dans le parcours lombaire, en dernier chapitre de « Comprendre » (Mme Martin veut savoir quel tissu), « Traiter » (six semaines avec M. Dupont), « Situations particulières » (Sophie, Léa et Mme Lefèvre dans la même matinée) et « Orienter » (Thomas, neuf semaines et un plateau). Ils travaillent ce que le simulateur ne couvre pas : ce qu’on dit au patient, le suivi dans le temps, les situations particulières, la réorientation et le courrier. Chaque ouverture a son plan illustré.
 - **Dix visuels interactifs de plus** dans les chapitres 1, 6, 8, 12, 13, 17 et 21 du parcours lombaire (frises, comparatifs, cartes), et le plan illustré de l’ouverture des « Fausses croyances ».
 - **Révisions du jour sur le tableau de bord** : trois points clés des chapitres terminés, à se rappeler avant de retourner la carte ; ceux qu’on retrouve reviennent de plus en plus tard, les autres dès le lendemain.

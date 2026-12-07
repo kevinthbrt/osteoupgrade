@@ -23,11 +23,11 @@ export type TrouverNiveauPayload = {
  * mesurées sur l'image. À reprendre si l'image change.
  */
 export const DISQUES_COLONNE: Record<string, number> = {
-  'L1-L2': 17.5,
-  'L2-L3': 34,
-  'L3-L4': 50.5,
-  'L4-L5': 66,
-  'L5-S1': 81,
+  'L1-L2': 17.7,
+  'L2-L3': 34.2,
+  'L3-L4': 50.1,
+  'L4-L5': 65.9,
+  'L5-S1': 81.6,
 }
 
 /**

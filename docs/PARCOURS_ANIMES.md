@@ -436,17 +436,12 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   d’un coup. Pour chaque chapitre : proposer le scénario, écrire les prompts
   des images manquantes, passer les sections au crible des visuels
   interactifs, intégrer, activer.
-- **Remplacement des premières découpes** : les 20 images de la première
-  maquette (M. Dupont, disque, vertèbre, colonne, bassin) sont mal détourées
-  et portent des signes dessinés. Leurs prompts sont dans
-  `2-a-generer/refaire/`, par priorité. À chaque arrivée : écraser le fichier
-  dans `public/personnages/`, noter le regard dans `REGARDS` s’il n’est pas de
-  face, et, l’image n’ayant plus de signe dessiné, lui donner une émotion par
-  défaut dans `EMOTIONS_PAR_DEFAUT` si elle en appelle une. Pour la colonne,
-  remesurer les positions des disques (`DISQUES_COLONNE` dans
-  `TrouverNiveau.tsx`). Déjà remplacées : la guide (`sourire`, `debout`) et
-  M. Dupont (`neutre`, `douleur`, `raconte`, `reflechit`, `soulage`, en pied).
-  L’écran de fin de chapitre montre désormais la guide et M. Dupont soulagé.
+- **Remplacement des premières découpes : terminé le 7 décembre.** Les
+  images de la première maquette (M. Dupont, disque, vertèbre, colonne,
+  bassin) sont toutes régénérées, détourées et sans signe dessiné ; les
+  émotions animées prennent le relais (`EMOTIONS_PAR_DEFAUT`), et les
+  positions des disques de la colonne ont été remesurées (`DISQUES_COLONNE`).
+  Le décor du tribunal est livré (`public/decors/tribunal.webp`).
 - **À ne pas oublier** : les DOI des anciennes références (audit, point A10) ;
   les activités des chapitres qui n’en ont pas ; le cas final de chaque
   partie ; relier les points des parcours à l’expérience du tableau de bord

@@ -188,6 +188,15 @@ const EMOTIONS_PAR_DEFAUT: Record<string, Emotion> = {
   'sophie/inquiet': 'sueur',
   'sophie/reflechit': 'question',
   'sophie/soulage': 'etoiles',
+  'disque/effraye': 'sueur',
+  'disque/accuse': 'sueur',
+  'disque/soulage': 'etoiles',
+  'vertebre/stresse': 'sueur',
+  'vertebre/perplexe': 'question',
+  'vertebre/heureux': 'etoiles',
+  'bassin/panique': 'exclamation',
+  'bassin/perplexe': 'question',
+  'bassin/joie': 'etoiles',
 }
 
 export function emotionPar(id: string, expression?: string | null): Emotion {
