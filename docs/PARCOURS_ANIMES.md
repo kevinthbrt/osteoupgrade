@@ -414,9 +414,9 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   embranchements qu’on saute en cartes. L’arbre reste l’exercice final. Le
   premier point clé disait « sécurité, mécanisme, tableau, profil » : il
   reprend l’ordre de la grille (sécurité, mécanisme, profil, risque, le
-  tableau affinant ensuite). Prompt `plan-arbre-ouverture` déposé sur le Mac.
-- **Ensuite** : le plan `arbre-ouverture` une fois l’image reçue, et la
-  migration de nettoyage de l’ancien arbre et des anciens champs du
+  tableau affinant ensuite). Plan `arbre-ouverture` intégré
+  (`20261207_lombaire_104_plan_chapitre_arbre.sql`).
+- **Ensuite** : la migration de nettoyage de l’ancien arbre et des anciens champs du
   simulateur après fusion.
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés
   d’un coup. Pour chaque chapitre : proposer le scénario, écrire les prompts
