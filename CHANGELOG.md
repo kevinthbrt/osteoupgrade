@@ -5,6 +5,15 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.16.1] : 2026-12-07
+
+### Corrigé
+
+- **Espace équipe, notifications** : les heures de silence ne s'appliquaient jamais (l'heure de Paris était mal lue) ; les notifications partent désormais en urgence haute, sans quoi Android et iOS pouvaient les retarder ou les abandonner ; un journal des notifications (Réglages, « Dernières notifications ») montre pour chaque alerte et chaque appareil si elle est partie, a été refusée ou retenue par un réglage.
+- **Espace équipe, « Planifier »** : le plan de diffusion d'un contenu à annoncer échouait à cause de la même lecture de l'heure.
+
+---
+
 ## [1.16.0] : 2026-12-02
 
 ### Outils internes

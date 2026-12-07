@@ -98,6 +98,14 @@ VAPID_PRIVATE_KEY=...
 VAPID_SUBJECT=mailto:contact@osteo-upgrade.fr
 ```
 
+Chaque tentative d'envoi est inscrite dans `equipe_push_journal` (un appareil,
+une issue : envoyée, refusée, appareil désabonné, catégorie coupée, heure de
+silence, aucun appareil, clés absentes), visible dans **Réglages →
+Dernières notifications** et purgée après 30 jours. « Envoyée » veut dire
+acceptée par Apple ou Google : si rien ne s'affiche, la cause est sur le
+téléphone. Les notifications partent en urgence « high » : en « normal »,
+Android en économie d'énergie et iOS peuvent les retarder ou les abandonner.
+
 Générer la paire une fois : `npx web-push generate-vapid-keys`. Changer de
 clés invalide tous les abonnements (il faut réactiver sur chaque appareil).
 

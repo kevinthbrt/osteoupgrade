@@ -158,6 +158,56 @@ function Notifications() {
   )
 }
 
+
+const ISSUES: Record<string, { label: string; classes: string }> = {
+  envoyee: { label: 'Envoyée', classes: 'bg-emerald-50 text-emerald-700' },
+  refusee: { label: 'Refusée par le téléphone', classes: 'bg-rose-50 text-rose-700' },
+  expiree: { label: 'Appareil désabonné', classes: 'bg-rose-50 text-rose-700' },
+  categorie_coupee: { label: 'Catégorie coupée', classes: 'bg-slate-100 text-slate-600' },
+  silence: { label: 'Heure de silence', classes: 'bg-slate-100 text-slate-600' },
+  aucun_appareil: { label: 'Aucun appareil', classes: 'bg-amber-50 text-amber-800' },
+  cles_absentes: { label: 'Clés absentes', classes: 'bg-amber-50 text-amber-800' },
+}
+
+/**
+ * Ce qui est parti vers vos appareils, et ce qui ne l'a pas été. « Envoyée »
+ * veut dire acceptée par Apple ou Google : si rien ne s'est affiché, c'est
+ * côté téléphone (mode Concentration, notifications de l'app coupées).
+ */
+function Journal() {
+  const [lignes, setLignes] = useState<any[] | null>(null)
+  useEffect(() => {
+    api('/api/equipe/push/journal').then((d) => setLignes(d.journal)).catch(() => setLignes([]))
+  }, [])
+  return (
+    <Carte titre="Dernières notifications">
+      <p className="text-xs text-slate-500 mb-3">
+        « Envoyée » signifie acceptée par Apple ou Google. Si elle ne s’est pas affichée, regardez du côté du téléphone : mode Concentration, notifications de l’application « Équipe » dans les réglages du téléphone.
+      </p>
+      {!lignes ? (
+        <Chargement />
+      ) : lignes.length === 0 ? (
+        <p className="text-sm text-slate-400">Aucune notification enregistrée pour l’instant.</p>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {lignes.map((l) => (
+            <li key={l.id} className="py-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+              <span className="text-xs text-slate-400 w-28 shrink-0">
+                {new Date(l.created_at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+              </span>
+              <span className="flex-1 min-w-0 truncate text-slate-700">{l.titre}</span>
+              {l.appareil && <span className="text-xs text-slate-400">{l.appareil}</span>}
+              <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${(ISSUES[l.issue] || ISSUES.refusee).classes}`} title={l.detail || ''}>
+                {(ISSUES[l.issue] || { label: l.issue }).label}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Carte>
+  )
+}
+
 function GuideTon() {
   const [r, setR] = useState<any>(null)
   const [texte, setTexte] = useState('')
@@ -222,6 +272,7 @@ export default function Reglages() {
       
       <InstallerApp />
       <Notifications />
+      <Journal />
       <GuideTon />
       <MonRole />
     </div>

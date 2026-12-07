@@ -82,6 +82,9 @@ export async function cronQuotidien() {
 
   await recurrences(mois)
 
+  // Journal des notifications : 30 jours suffisent pour comprendre un oubli.
+  await supabaseAdmin.from('equipe_push_journal').delete().lt('created_at', new Date(Date.now() - 30 * 86400 * 1000).toISOString())
+
   // Échéances : aujourd'hui ou dépassées, une seule notification par tâche.
   const { data: dues } = await supabaseAdmin
     .from('equipe_taches')
