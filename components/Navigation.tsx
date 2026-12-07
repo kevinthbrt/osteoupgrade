@@ -100,7 +100,7 @@ export default function Navigation() {
     { href: '/pratique', label: 'Pratique', icon: Stethoscope },
     { href: '/tests', label: 'Tests ortho', icon: Clipboard },
     { href: '/topographie', label: 'Topographie', icon: Map },
-    { href: '/flashcards', label: 'OsteoFlash', icon: Brain, isNew: true },
+    { href: '/flashcards', label: 'OsteoFlash', icon: Brain },
     { href: '/elearning/revue-litterature', label: 'Revue OsteoUpgrade', icon: FileText },
     { href: '/parrainage', label: 'Parrainage & Cagnotte', icon: Gift },
     { href: '/settings', label: 'Paramètres', icon: Settings },
