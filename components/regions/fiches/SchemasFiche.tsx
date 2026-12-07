@@ -17,32 +17,46 @@ const HERNIE = '#ef4444'
 const texte = { fontSize: 11, fill: '#334155', fontFamily: 'inherit' } as const
 const petit = { fontSize: 10, fill: '#64748b', fontFamily: 'inherit' } as const
 
-/** Vue de profil simplifiée : la hernie postéro-latérale L4-L5 touche la racine qui descend (L5). */
+/** Vue de dos : chaque racine sort sous son pédicule. Hernie postéro-latérale L4-L5 vers L5 (qui descend), foraminale vers L4 (qui sort). */
 function HernieRacine() {
+  const disque = { fill: '#ede9fe', stroke: '#a78bfa', strokeWidth: 1.5 }
+  const pedicule = { rx: 13, ry: 16, fill: '#cbd5e1', stroke: '#64748b' }
+  const racine = { fill: 'none', strokeWidth: 6, strokeLinecap: 'round' as const }
   return (
-    <svg viewBox="0 0 340 230" className="h-auto w-full" role="img" aria-label="Hernie discale L4-L5 postéro-latérale comprimant la racine L5">
-      <rect x="60" y="18" width="110" height="62" rx="8" {...OS} strokeWidth="1.5" />
-      <text x="115" y="54" textAnchor="middle" {...texte} fontWeight="700">L4</text>
-      <rect x="56" y="86" width="118" height="22" rx="10" fill="#ede9fe" stroke="#a78bfa" strokeWidth="1.5" />
-      <text x="115" y="101" textAnchor="middle" {...petit}>disque L4-L5</text>
-      <rect x="60" y="114" width="110" height="62" rx="8" {...OS} strokeWidth="1.5" />
-      <text x="115" y="150" textAnchor="middle" {...texte} fontWeight="700">L5</text>
-      <rect x="56" y="182" width="118" height="20" rx="10" fill="#ede9fe" stroke="#a78bfa" strokeWidth="1.5" />
-      <text x="115" y="196" textAnchor="middle" {...petit}>disque L5-S1</text>
+    <svg
+      viewBox="0 0 360 300"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Vue de dos : chaque racine sort sous son pédicule. Une hernie postéro-latérale L4-L5 touche L5 qui descend, une hernie foraminale L4-L5 touche L4 qui sort."
+    >
+      {/* Corps vertébraux, disques et sacrum, vus de dos */}
+      <rect x="80" y="22" width="180" height="66" rx="10" {...OS} strokeWidth="1.5" />
+      <rect x="80" y="122" width="180" height="66" rx="10" {...OS} strokeWidth="1.5" />
+      <rect x="76" y="94" width="188" height="22" rx="10" {...disque} />
+      <rect x="76" y="194" width="188" height="20" rx="10" {...disque} />
+      <path d="M84 222 L256 222 L236 296 L104 296 Z" {...OS} strokeWidth="1.5" />
+      <text x="118" y="62" {...texte} fontWeight="700">L4</text>
+      <text x="118" y="162" {...texte} fontWeight="700">L5</text>
+      <text x="96" y="262" {...texte} fontWeight="700">sacrum</text>
+      {/* Pédicules */}
+      <ellipse cx="94" cy="44" {...pedicule} />
+      <ellipse cx="246" cy="44" {...pedicule} />
+      <ellipse cx="94" cy="144" {...pedicule} />
+      <ellipse cx="246" cy="144" {...pedicule} />
+      <text x="76" y="20" textAnchor="middle" {...petit}>pédicule</text>
       {/* Sac dural */}
-      <rect x="196" y="4" width="16" height="222" rx="8" fill="#e0f2fe" stroke="#7dd3fc" />
-      {/* Racines : chacune sort sous la vertèbre du même nom */}
-      <path d="M212 34 C 236 44, 250 62, 300 70" fill="none" stroke={COULEURS_RACINES.L4.trait} strokeWidth="5" strokeLinecap="round" />
-      <path d="M212 62 C 228 80, 234 110, 238 130 C 244 148, 262 158, 300 164" fill="none" stroke={COULEURS_RACINES.L5.trait} strokeWidth="5" strokeLinecap="round" />
-      <path d="M212 150 C 222 176, 236 200, 300 214" fill="none" stroke={COULEURS_RACINES.S1.trait} strokeWidth="5" strokeLinecap="round" opacity="0.7" />
-      <text x="306" y="74" {...texte} fontWeight="700" fill={COULEURS_RACINES.L4.trait}>L4</text>
-      <text x="306" y="168" {...texte} fontWeight="700" fill={COULEURS_RACINES.L5.trait}>L5</text>
-      <text x="306" y="218" {...texte} fontWeight="700" fill={COULEURS_RACINES.S1.trait}>S1</text>
-      {/* Hernie postéro-latérale */}
-      <path d="M172 90 C 196 84, 236 88, 236 97 C 236 106, 198 112, 172 105 Z" fill={HERNIE} opacity="0.9" />
-      <path d="M238 97 L 250 97" stroke="#334155" strokeWidth="1" />
-      <text x="254" y="95" {...texte} fontWeight="600">hernie</text>
-      <text x="254" y="108" {...petit}>comprime L5</text>
+      <rect x="150" y="4" width="40" height="292" rx="18" fill="#e0f2fe" stroke="#7dd3fc" strokeWidth="1.5" />
+      {/* Racines : chacune sort sous le pédicule de son numéro */}
+      <path d="M190 40 C 214 52, 236 66, 262 72 L 340 80" stroke={COULEURS_RACINES.L4.trait} {...racine} />
+      <path d="M190 186 C 204 200, 210 224, 214 246 C 218 266, 240 276, 340 286" stroke={COULEURS_RACINES.S1.trait} {...racine} opacity="0.75" />
+      <path d="M190 80 C 200 86, 212 94, 220 102 C 226 110, 214 126, 214 146 C 214 162, 238 170, 262 172 L 340 182" stroke={COULEURS_RACINES.L5.trait} {...racine} />
+      <text x="344" y="76" textAnchor="end" {...texte} fontWeight="700" fill={COULEURS_RACINES.L4.trait}>L4</text>
+      <text x="344" y="178" textAnchor="end" {...texte} fontWeight="700" fill={COULEURS_RACINES.L5.trait}>L5</text>
+      <text x="344" y="282" textAnchor="end" {...texte} fontWeight="700" fill={COULEURS_RACINES.S1.trait}>S1</text>
+      {/* Hernie postéro-latérale (pleine) : touche L5 qui descend */}
+      <path d="M178 106 C 178 94, 202 92, 218 98 C 228 102, 228 114, 216 118 C 200 122, 178 118, 178 106 Z" fill={HERNIE} stroke="#ffffff" strokeWidth="1.5" />
+      {/* Hernie foraminale (pointillés) : touche L4 qui sort */}
+      <path d="M240 96 C 240 82, 256 70, 270 72 C 282 76, 276 94, 262 100 C 252 104, 240 104, 240 96 Z" fill="none" stroke={HERNIE} strokeWidth="2.5" strokeDasharray="5 3" />
     </svg>
   )
 }
