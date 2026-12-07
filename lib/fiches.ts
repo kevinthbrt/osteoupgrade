@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import type { VisuelLibre } from '@/components/regions/anime/visuels/types'
+import type { NomSchema } from '@/components/regions/fiches/SchemasFiche'
 
 /**
  * Fiches mémoire de l'Académie (table `region_fiches`).
@@ -26,10 +27,16 @@ export type BlocFiche =
     }
   | { type: 'colonnes'; blocs: BlocFiche[] }
   /**
-   * Un visuel des chapitres (barres, compteur, frise, comparatif, cartes),
-   * affiché en entier : pas de dévoilement étape par étape dans une fiche.
+   * Un visuel des chapitres (barres, frise, comparatif), affiché en entier
+   * et sans interaction : une fiche se lit d'un coup d'œil et s'imprime.
    */
   | { type: 'visuel'; titre?: string; note?: string; visuel: VisuelLibre }
+  /** Un schéma dessiné (components/regions/fiches/SchemasFiche.tsx), avec sa légende. */
+  | { type: 'schema'; nom: NomSchema; titre?: string; legende?: string }
+  /** Des critères à repérer, puis la règle qui en découle (« 1 seul suffit : urgences »). */
+  | { type: 'criteres'; titre: string; ton?: Ton; items: string[]; regles: { texte: string; ton?: Ton }[] }
+  /** Un arbre de conduite : un point de départ, puis des branches de bas en haut. */
+  | { type: 'flux'; titre?: string; depart: string; branches: { si: string; ton?: Ton; etapes: string[] }[] }
 
 export type Fiche = {
   id: string

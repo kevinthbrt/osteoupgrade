@@ -594,4 +594,9 @@
   @page {
     margin: 12mm;
   }
+  /* Fiches mémoire : un peu réduites pour tenir sur une feuille recto-verso.
+     Le zoom porte sur la racine, sinon la pagination ignore la réduction. */
+  html:has(.fiche-compacte) {
+    zoom: 0.8;
+  }
 }

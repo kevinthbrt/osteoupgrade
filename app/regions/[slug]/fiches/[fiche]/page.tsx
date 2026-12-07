@@ -47,7 +47,7 @@ export default function FichePage() {
 
   return (
     <AuthLayout>
-      <article className="fiche-memoire mx-auto max-w-4xl space-y-5 print:space-y-3">
+      <article className={`fiche-memoire mx-auto max-w-4xl space-y-5 print:space-y-3 ${aRemplir ? '' : 'fiche-compacte'}`}>
         <div className="flex items-center justify-between gap-3 print:hidden">
           <Link
             href={`/regions/${donnees.module.slug}/fiches`}
@@ -82,9 +82,9 @@ export default function FichePage() {
 
         <BlocsFiche blocs={fiche.blocs} />
 
-        <footer className={`space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm break-inside-avoid ${aRemplir ? 'print:hidden' : ''}`}>
+        <footer className={`space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm break-inside-avoid print:break-inside-auto print:p-2 print:text-[10px] ${aRemplir ? 'print:hidden' : ''}`}>
           {fiche.chapitres.length > 0 && (
-            <div>
+            <div className="print:hidden">
               <p className="mb-1.5 flex items-center gap-1.5 font-semibold text-slate-900">
                 <BookOpen className="h-4 w-4 text-violet-600" />
                 Vu dans
@@ -105,7 +105,7 @@ export default function FichePage() {
           {fiche.references_biblio.length > 0 && (
             <div>
               <p className="mb-1 font-semibold text-slate-900">Références</p>
-              <ul className="list-disc space-y-0.5 pl-5 text-xs leading-relaxed text-slate-600">
+              <ul className="list-disc space-y-0.5 pl-5 text-xs leading-relaxed text-slate-600 print:space-y-0 print:text-[9px] print:leading-snug">
                 {fiche.references_biblio.map((r, i) => (
                   <li key={i}>{r}</li>
                 ))}

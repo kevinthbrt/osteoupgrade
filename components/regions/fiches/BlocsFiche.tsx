@@ -1,11 +1,10 @@
-import { AlertTriangle, CheckCircle2, Info, Lightbulb, ShieldAlert, Sparkles } from 'lucide-react'
+import { AlertTriangle, ArrowDown, CheckCircle2, Info, Lightbulb, ShieldAlert, Sparkles, Square } from 'lucide-react'
 import type { BlocFiche, Ton } from '@/lib/fiches'
 import Barres from '@/components/regions/anime/visuels/Barres'
-import Cartes from '@/components/regions/anime/visuels/Cartes'
 import Comparatif from '@/components/regions/anime/visuels/Comparatif'
-import Compteur from '@/components/regions/anime/visuels/Compteur'
 import Frise from '@/components/regions/anime/visuels/Frise'
 import type { VisuelLibre } from '@/components/regions/anime/visuels/types'
+import SchemaFiche, { COULEURS_RACINES } from './SchemasFiche'
 
 /** Gras en `**...**`, le reste en texte brut (aucun HTML interprété). */
 export function TexteRiche({ texte }: { texte: string }) {
@@ -49,23 +48,33 @@ function Puces({ items, puce }: { items: string[]; puce: string }) {
   )
 }
 
-/** Les visuels utiles dans une fiche, affichés en entier. */
+/** Les visuels statiques utiles dans une fiche, affichés en entier. */
 function Visuel({ v }: { v: VisuelLibre }) {
-  const ancre = { paragraphe: 0 }
   switch (v.type) {
     case 'barres':
       return <Barres v={v} />
-    case 'compteur':
-      return <Compteur v={{ ...v, ...ancre }} />
     case 'frise':
       return <Frise v={v} complet />
     case 'comparatif':
       return <Comparatif v={v} complet />
-    case 'cartes':
-      return <Cartes v={{ ...v, ...ancre }} />
     default:
       return null
   }
+}
+
+/** Pastille colorée d'une racine (même couleur que dans les schémas). */
+function Racine({ nom }: { nom: string }) {
+  const c = COULEURS_RACINES[nom]
+  return <span className={`inline-flex rounded-md px-2 py-0.5 text-xs font-bold print:[print-color-adjust:exact] ${c.puce}`}>{nom}</span>
+}
+
+const FOND_TON: Record<Ton, string> = {
+  neutre: 'bg-slate-800 text-white',
+  alerte: 'bg-red-600 text-white',
+  piege: 'bg-amber-500 text-white',
+  cle: 'bg-violet-600 text-white',
+  pratique: 'bg-sky-600 text-white',
+  rassurant: 'bg-emerald-600 text-white',
 }
 
 function Bloc({ bloc }: { bloc: BlocFiche }) {
@@ -143,7 +152,7 @@ function Bloc({ bloc }: { bloc: BlocFiche }) {
                             : 'py-2'
                         }`}
                       >
-                        <TexteRiche texte={cellule} />
+                        {j === 0 && COULEURS_RACINES[cellule] ? <Racine nom={cellule} /> : <TexteRiche texte={cellule} />}
                       </td>
                     ))}
                   </tr>
@@ -168,6 +177,77 @@ function Bloc({ bloc }: { bloc: BlocFiche }) {
               <TexteRiche texte={bloc.note} />
             </p>
           )}
+        </section>
+      )
+    case 'schema':
+      return (
+        <figure className="rounded-2xl border border-slate-200 bg-white p-3 break-inside-avoid">
+          {bloc.titre && <figcaption className="mb-1 text-sm font-bold uppercase tracking-wide text-slate-900">{bloc.titre}</figcaption>}
+          <div className="mx-auto max-w-sm print:max-w-[260px]">
+            <SchemaFiche nom={bloc.nom} />
+          </div>
+          {bloc.legende && (
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">
+              <TexteRiche texte={bloc.legende} />
+            </p>
+          )}
+        </figure>
+      )
+    case 'criteres': {
+      const ton = TONS[bloc.ton || 'neutre']
+      return (
+        <section className={`rounded-2xl border p-4 break-inside-avoid ${ton.cadre}`}>
+          <h3 className={`mb-2.5 flex items-center gap-2 text-sm font-bold uppercase tracking-wide ${ton.titre}`}>
+            <ton.Icone className="h-4 w-4 shrink-0" />
+            {bloc.titre}
+          </h3>
+          <ul className="space-y-1.5">
+            {bloc.items.map((item, i) => (
+              <li key={i} className="flex gap-2 text-sm leading-snug text-slate-800">
+                <Square className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                <span>
+                  <TexteRiche texte={item} />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 space-y-1.5">
+            {bloc.regles.map((r, i) => (
+              <p key={i} className={`rounded-lg px-3 py-2 text-sm font-semibold print:[print-color-adjust:exact] ${FOND_TON[r.ton || 'neutre']} [&_strong]:text-inherit`}>
+                <TexteRiche texte={r.texte} />
+              </p>
+            ))}
+          </div>
+        </section>
+      )
+    }
+    case 'flux':
+      return (
+        <section className="break-inside-avoid">
+          {bloc.titre && <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-900">{bloc.titre}</h3>}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <p className="mx-auto w-fit rounded-xl bg-slate-900 px-4 py-2 text-center text-sm font-bold text-white print:[print-color-adjust:exact]">
+              <TexteRiche texte={bloc.depart} />
+            </p>
+            <div className={`mt-2 grid gap-3 ${bloc.branches.length > 1 ? 'sm:grid-cols-2 print:grid-cols-2' : ''}`}>
+              {bloc.branches.map((b, i) => (
+                <div key={i} className="flex flex-col items-center">
+                  <ArrowDown className="h-5 w-5 text-slate-400" />
+                  <p className={`w-full rounded-lg px-3 py-1.5 text-center text-sm font-bold print:[print-color-adjust:exact] ${FOND_TON[b.ton || 'neutre']} [&_strong]:text-inherit`}>
+                    <TexteRiche texte={b.si} />
+                  </p>
+                  {b.etapes.map((e, k) => (
+                    <div key={k} className="flex w-full flex-col items-center">
+                      <ArrowDown className="h-4 w-4 text-slate-300" />
+                      <p className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm leading-snug text-slate-700">
+                        <TexteRiche texte={e} />
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
       )
     case 'colonnes':
