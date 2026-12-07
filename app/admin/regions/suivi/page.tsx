@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import AuthLayout from '@/components/AuthLayout'
 import AdminBackButton from '@/components/AdminBackButton'
+import { useDansEspaceEquipe } from '@/components/equipe/cadre'
 import {
   Activity,
   BookOpen,
@@ -148,6 +149,7 @@ export default function SuiviAcademiePage() {
     }
   }, [periode, admins, router])
 
+  const dansEquipe = useDansEspaceEquipe()
   const k = suivi?.kpis
   const libellePeriode = periode === 'tout' ? 'depuis le début' : `sur ${periode} jours`
 
@@ -167,9 +169,11 @@ export default function SuiviAcademiePage() {
               ouvertures de chapitre et les essais par exercice sont enregistrés depuis le 7 décembre 2026.
             </p>
           </div>
-          <Link href="/admin/regions" className="text-sm font-medium text-violet-700 hover:text-violet-900">
-            Publication des parcours
-          </Link>
+          {!dansEquipe && (
+            <Link href="/admin/regions" className="text-sm font-medium text-violet-700 hover:text-violet-900">
+              Publication des parcours
+            </Link>
+          )}
         </header>
 
         {/* Les filtres, sur une seule ligne au-dessus des chiffres. */}

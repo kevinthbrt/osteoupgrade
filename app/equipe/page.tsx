@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { AlertTriangle, ArrowRight, CalendarDays, Coins, Inbox, LifeBuoy, Lightbulb, ListChecks, Rocket, UserSearch } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CalendarDays, Coins, GraduationCap, Inbox, LifeBuoy, Lightbulb, ListChecks, Rocket, UserSearch } from 'lucide-react'
 import { URGENCE_STYLES } from '@/lib/customer-tracking'
 import { CANAL_LABELS, formatEuros, libelleJour, prenomDe, PUBLICATION_STATUT_LABELS, type Canal, type PublicationStatut } from '@/lib/equipe'
 import { api, Avatar, Carte, Chargement, Pastille, Vide } from '@/components/equipe/ui'
@@ -57,7 +57,7 @@ export default function TableauDeBord() {
 
       <InstallerApp compact />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <Indicateur
           href="/equipe/emails"
           icone={Inbox}
@@ -68,6 +68,7 @@ export default function TableauDeBord() {
         <Indicateur href="/equipe/clients" icone={UserSearch} valeur={d.relances.total} libelle="clients à relancer" detail={d.relances.urgentes ? `${d.relances.urgentes} urgent(s)` : undefined} alerte={d.relances.urgentes > 0} />
         <Indicateur href="/equipe/support" icone={LifeBuoy} valeur={d.support.ouverts} libelle="tickets ouverts" />
         <Indicateur href="/equipe/compta" icone={Coins} valeur={d.ventesMois == null ? '…' : formatEuros(d.ventesMois)} libelle="encaissés ce mois-ci" />
+        <Indicateur href="/equipe/academie" icone={GraduationCap} valeur={d.apprenantsSemaine ?? '…'} libelle="apprenants actifs" detail="sur les 7 derniers jours" />
       </div>
 
       {/* La semaine et le mois se pilotent d'ici : on les voit chaque jour. */}

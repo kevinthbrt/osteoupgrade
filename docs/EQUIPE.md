@@ -19,11 +19,11 @@ regroupe ses écrans en onglets, affichés automatiquement en tête de page.
 
 | Rubrique | Onglets | Ce qu'on y fait |
 |---|---|---|
-| **Accueil** | | Le point du jour (emails, relances, tickets, tâches, publications, ventes), **les 3 priorités de la semaine** et **les objectifs du mois**, modifiables sur place |
+| **Accueil** | | Le point du jour (emails, relances, tickets, tâches, publications, ventes, apprenants actifs de la semaine), **les 3 priorités de la semaine** et **les objectifs du mois**, modifiables sur place |
 | **Clients** | Mails · Suivi client · Support | Boîte mail (« Qui répond », notes internes, « En faire une idée »), relances, tickets |
 | **Tâches** | Tâches du mois · Idées | Listes à cocher par personne (les deux visibles), avancement « 13 / 43 chapitres », étoile « prioritaire cette semaine » ; boîte à idées (votes, demandes clients, transformation en tâche) |
 | **Communication** | Calendrier · À annoncer · Médias | Publications par réseau ; contenus sortis à transformer en publications (kit com, plan, brouillons IA, résultats) ; visuels et vidéos |
-| **Comptes** | | Stripe par produit, frais, remboursements, MRR, dépenses, export CSV |
+| **Chiffres** | Comptes · Académie | Stripe par produit, frais, remboursements, MRR, dépenses, export CSV ; utilisation des parcours de l'Académie (apprenants, chapitres, exercices qui bloquent, simulateur) |
 | **Réglages** | Notifications et IA · Qui fait quoi | Notifications par appareil, guide de ton ; fiche des rôles et rituels |
 
 Sur téléphone, la barre du bas donne Accueil, Clients, Tâches et Com ;
@@ -35,7 +35,7 @@ l'appareil : bouton direct sur Android et sur ordinateur (Chrome, Edge),
 gestes illustrés sur iPhone et iPad (Safari obligatoire). Il disparaît une
 fois l'application installée.
 
-Les pages Mails, Suivi client et Support ne sont pas dupliquées : `app/equipe/{emails,clients,support}`
+Les pages Mails, Suivi client, Support et Académie ne sont pas dupliquées : `app/equipe/{emails,clients,support,academie}`
 réexporte la page d'administration. Dans l'espace équipe, `AuthLayout` et
 `AdminBackButton` lisent le contexte `components/equipe/cadre.tsx` et
 s'effacent : c'est la navigation de l'espace qui s'affiche.
@@ -45,6 +45,7 @@ s'effacent : c'est la navigation de l'espace qui s'affiche.
 | Calendrier éditorial | `/equipe/calendrier` | Instagram, TikTok, LinkedIn, newsletter, email ; texte et médias prêts à copier |
 | Médiathèque | `/equipe/medias` | Fichiers sur Vercel Blob (jusqu'à 2 Go), statuts, retours qui deviennent des tâches |
 | Comptes | `/equipe/compta` | Stripe par produit, frais, remboursements, MRR, dépenses saisies, export CSV |
+| Académie | `/equipe/academie` | Réexporte `/admin/regions/suivi` : apprenants actifs, achèvement et décrochage par chapitre, exercices qui bloquent, simulateur |
 | Rôles et objectifs | `/equipe/roles` | La fiche des rôles, les rituels, les objectifs du mois (mesurés seuls) |
 | Réglages | `/equipe/reglages` | Notifications par appareil et par catégorie, heures de silence, guide de ton de l'IA |
 

@@ -14,6 +14,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Espace équipe : rubrique « Chiffres »** (ex-« Comptes »), avec deux onglets : Comptes et Académie (`/equipe/academie`, le suivi d’utilisation des parcours). Le point du jour de l’Accueil affiche les apprenants actifs des 7 derniers jours.
 - **Suivi d’utilisation de l’Académie** (`/admin/regions/suivi`) : apprenants actifs, chapitres lus et terminés, réussite du premier coup aux exercices, consultations simulées, activité par jour ; chapitre par chapitre, l’achèvement et l’étape où l’on s’arrête ; les exercices qui bloquent ; le simulateur cas par cas ; la liste des apprenants. Les ouvertures de chapitre et le nombre d’essais par exercice sont désormais enregistrés.
 - **Carte « Entraînez-vous » sur le tableau de bord** : elle remplace le patient du jour et affiche les patients du simulateur pas encore reçus.
 - **Chapitre « L’arbre de décision complet » animé** : ouverture « Le nom du tissu » avec M. Dupont, histoire à choix « Le filet » avec Thomas, tri « Ça décide ? », les deux usages de l’arbre comparés, les embranchements qu’on saute en cartes, texte mis en évidence. L’arbre reste l’exercice final. Le premier point clé reprend l’ordre des quatre axes de la grille. Plan illustré pour l’ouverture.
