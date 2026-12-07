@@ -908,6 +908,17 @@ partie demandent désormais aussi le cas final.
 Chaque ouverture se joue sur son plan illustré (`cas-final-*-ouverture`,
 migration `20261207_lombaire_109_plans_cas_finaux.sql`).
 
+## Fiches mémoire
+
+Une page par parcours (`/regions/<slug>/fiches`), lien « Fiches mémoire » sur la page du parcours. Deux sortes de fiches : **pathologie** (une par tableau clinique) et **antisèche** (un geste d’examen, un tri). Pilote : lombaire, avec l’antisèche « Examen neurologique lombaire » et les fiches radiculopathie, queue de cheval et sténose (migration `20261207_lombaire_112_fiches_pilote.sql`).
+
+- **Table** `region_fiches` (migration `20261207_region_fiches.sql`) : `kind`, `title`, `subtitle`, `personnage` (`id/expression`, vignette), `chapitres` (slugs des chapitres « Vu dans »), `blocs` (JSON), `references_biblio`.
+- **Accès** : lecture si `academie_brouillons_visibles()` (admins, testeurs) ou parcours publié et `a_acces_osteoupgrade()`. Un compte gratuit ne reçoit rien de la base ; la page affiche alors le message réservé aux abonnés.
+- **Blocs** (`lib/fiches.ts`, rendu `components/regions/fiches/BlocsFiche.tsx`) : `essentiel` (bandeau violet), `liste` et `encart` avec un ton (`alerte` rouge, `piege` ambre, `cle` violet, `pratique` bleu, `rassurant` vert), `tableau` (colonnes, lignes, note), `colonnes` (deux blocs côte à côte). Gras en `**...**`, aucun HTML.
+- **Impression** : bouton « Imprimer », règles `@media print` dans `app/globals.css` (menu, neige et bulle d’aide masqués, couleurs conservées).
+- **Rédaction** : une fiche n’est pas un résumé du chapitre. On revérifie chaque chiffre à la source, on corrige le chapitre si la fiche révèle une erreur, et on ne cite pas une valeur introuvable (Slump : « plus sensible que le Lasègue dans les études qui les comparent », sans chiffre).
+- **Suite** : valider le format, puis les autres pathologies et antisèches lombaires (examen vasculaire, drapeaux rouges, tests de la hanche), et les illustrations à générer.
+
 ## Le casting et le circuit des images
 
 Les planches de référence viennent de la Bible des vidéos OsteoUpgrade (dossier

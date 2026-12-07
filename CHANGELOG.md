@@ -14,6 +14,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Fiches mémoire** (pilote, parcours lombaire) : une page « Fiches mémoire » par parcours, avec des fiches pathologie (radiculopathie, queue de cheval, sténose) et des antisèches d’examen (examen neurologique lombaire). Chaque fiche résume ce qui oriente, ce qui inquiète et ce qu’on fait, en tableaux et encarts colorés, renvoie aux chapitres qui l’expliquent, cite ses sources et s’imprime proprement. Réservées aux abonnés OsteoUpgrade (contrôle en base). Les chiffres ont été revérifiés à la source.
 - **Disque, vertèbre, bassin et colonne redessinés** : nouvelles images détourées, sans signe dessiné (le site anime lui-même gouttes, points d’interrogation et étoiles), et décor du tribunal.
 - **Quatre cas finaux de partie** dans le parcours lombaire, en dernier chapitre de « Comprendre » (Mme Martin veut savoir quel tissu), « Traiter » (six semaines avec M. Dupont), « Situations particulières » (Sophie, Léa et Mme Lefèvre dans la même matinée) et « Orienter » (Thomas, neuf semaines et un plateau). Ils travaillent ce que le simulateur ne couvre pas : ce qu’on dit au patient, le suivi dans le temps, les situations particulières, la réorientation et le courrier. Chaque ouverture a son plan illustré.
 - **Dix visuels interactifs de plus** dans les chapitres 1, 6, 8, 12, 13, 17 et 21 du parcours lombaire (frises, comparatifs, cartes), et le plan illustré de l’ouverture des « Fausses croyances ».
@@ -110,6 +111,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Chapitre « Syndrome de la queue de cheval »** : le délai opératoire n’est plus présenté comme déterminant de la récupération. La plus grande cohorte prospective (621 patients, 2023) ne trouve pas de lien entre délai et résultat à un an ; la forme incomplète reste celle de meilleur pronostic, et la conduite ne change pas (urgences le jour même). Point clé et section 3 réécrits.
 - **Lecteur animé, score du premier coup** : revenir sur un exercice avec « Précédent » et y répondre de nouveau remplaçait la première réponse dans le compteur de fin de chapitre et les points. Seule la première réponse compte désormais (la base gardait déjà le premier essai à part).
 - **Migration du schéma animé renommée** `20261128_lombaire_18b_region_mode_anime.sql` : rejouées dans l'ordre des noms, les migrations appliquaient le pilote animé avant la création de la colonne `anime`.
 - Parcours lombaire : dernières apostrophes droites remplacées par l'apostrophe typographique.
