@@ -317,7 +317,7 @@ export default function Dashboard() {
           <div className="pointer-events-none absolute bottom-1/3 left-1/2 w-56 h-56 bg-blue-300/25 rounded-full blur-2xl animate-pulse" style={{ animationDuration: '9s', animationDelay: '0.5s' }} />
 
           {/* Révisions espacées des points clés des chapitres terminés. */}
-          <Revisions userId={profile?.id ?? null} />
+          <Revisions userId={profile?.id ?? null} abonne={hasOsteoupgrade(profile)} />
 
           {/* Entraînement au simulateur : une invitation à pratiquer, avec les
               patients qui restent à découvrir. */}

@@ -17,7 +17,14 @@ const jourDe = (iso: string) => jourParis(new Date(iso))
  * terminés, à se rappeler avant de retourner la carte. Rien ne s'affiche
  * tant qu'aucun chapitre n'est terminé.
  */
-export default function Revisions({ userId }: { userId: string | null }) {
+export default function Revisions({
+  userId,
+  abonne,
+}: {
+  userId: string | null
+  /** Accès OsteoUpgrade : sans lui, seuls les chapitres en accès libre sont révisés. */
+  abonne: boolean
+}) {
   const [cartes, setCartes] = useState<Carte[] | null>(null)
   const [dejaFaites, setDejaFaites] = useState(0)
   const [n, setN] = useState(0)
@@ -37,7 +44,7 @@ export default function Revisions({ userId }: { userId: string | null }) {
       const [{ data: chapitres }, { data: lignes }] = await Promise.all([
         supabase
           .from('region_chapters')
-          .select('id, slug, title, key_points, order_index, region_modules(slug, order_index)')
+          .select('id, slug, title, key_points, order_index, is_free_access, region_modules(slug, order_index, is_free_access)')
           .in('id', faits.map((f: any) => f.chapter_id)),
         supabase
           .from('region_revisions')
@@ -45,7 +52,12 @@ export default function Revisions({ userId }: { userId: string | null }) {
           .eq('user_id', userId),
       ])
       const termineLe = new Map(faits.map((f: any) => [f.chapter_id, f.completed_at ? jourDe(f.completed_at) : '0000-00-00']))
-      const points: PointCle[] = (chapitres || []).flatMap((c: any) =>
+      // Un compte sans formule OsteoUpgrade (abonnement résilié, par exemple)
+      // ne révise que les chapitres en accès libre : les autres sont fermés.
+      const ouverts = (chapitres || []).filter(
+        (c: any) => abonne || c.is_free_access || c.region_modules?.is_free_access
+      )
+      const points: PointCle[] = ouverts.flatMap((c: any) =>
         (Array.isArray(c.key_points) ? c.key_points : []).map((texte: string, index: number) => ({
           chapterId: c.id,
           index,
@@ -64,7 +76,7 @@ export default function Revisions({ userId }: { userId: string | null }) {
     return () => {
       annule = true
     }
-  }, [userId])
+  }, [userId, abonne])
 
   if (!userId || cartes === null) return null
   // Rien de dû et rien fait aujourd'hui : pas de carte vide sur le tableau de bord.
