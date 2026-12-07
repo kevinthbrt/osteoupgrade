@@ -76,7 +76,7 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
     nom: 'Le disque',
     role: 'Le disque',
     defaut: 'neutre',
-    expressions: ['neutre', 'effraye', 'accuse', 'soulage', 'etirement'],
+    expressions: ['neutre', 'effraye', 'accuse', 'soulage', 'etirement', 'hernie'],
   },
   vertebre: {
     nom: 'La vertèbre',
@@ -127,6 +127,7 @@ export type AnimationPersonnage = 'apparait' | 'saute' | 'tremble'
  * se fassent face. À renseigner pour chaque nouvelle image orientée.
  */
 export const REGARDS: Record<string, 'gauche' | 'droite'> = {
+  'disque/hernie': 'droite',
   'osteo/sourire': 'droite',
   'osteo/debout': 'gauche',
   'dupont/douleur': 'droite',

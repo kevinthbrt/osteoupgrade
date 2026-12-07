@@ -69,7 +69,7 @@ export default function FichePage() {
         <header className="flex items-center gap-5 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 print:rounded-xl print:p-3">
           {image && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={image} alt="" className="h-24 w-auto shrink-0 object-contain sm:h-28 print:h-14" />
+            <img src={image} alt="" className="h-28 w-auto shrink-0 object-contain sm:h-36 print:h-20" />
           )}
           <div className="min-w-0">
             <p className={`text-xs font-bold uppercase tracking-widest ${fiche.kind === 'antiseche' ? 'text-amber-600' : 'text-violet-600'}`}>
