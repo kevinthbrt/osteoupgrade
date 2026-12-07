@@ -44,8 +44,8 @@ function HernieRacine() {
       <ellipse cx="94" cy="144" {...pedicule} />
       <ellipse cx="246" cy="144" {...pedicule} />
       <text x="76" y="20" textAnchor="middle" {...petit}>pédicule</text>
-      {/* Sac dural */}
-      <rect x="150" y="4" width="40" height="292" rx="18" fill="#e0f2fe" stroke="#7dd3fc" strokeWidth="1.5" />
+      {/* Sac dural : se termine vers S2 */}
+      <rect x="150" y="4" width="40" height="252" rx="18" fill="#e0f2fe" stroke="#7dd3fc" strokeWidth="1.5" />
       {/* Racines : chacune sort sous le pédicule de son numéro */}
       <path d="M190 40 C 214 52, 236 66, 262 72 L 340 80" stroke={COULEURS_RACINES.L4.trait} {...racine} />
       <path d="M190 186 C 204 200, 210 224, 214 246 C 218 266, 240 276, 340 286" stroke={COULEURS_RACINES.S1.trait} {...racine} opacity="0.75" />
