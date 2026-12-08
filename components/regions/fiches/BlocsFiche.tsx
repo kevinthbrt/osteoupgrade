@@ -229,7 +229,15 @@ function Bloc({ bloc }: { bloc: BlocFiche }) {
             <p className="mx-auto w-fit rounded-xl bg-slate-900 px-4 py-2 text-center text-sm font-bold text-white print:[print-color-adjust:exact]">
               <TexteRiche texte={bloc.depart} />
             </p>
-            <div className={`mt-2 grid gap-3 ${bloc.branches.length > 1 ? 'sm:grid-cols-2 print:grid-cols-2' : ''}`}>
+            <div
+              className={`mt-2 grid gap-3 ${
+                bloc.branches.length === 3
+                  ? 'md:grid-cols-3 print:grid-cols-3'
+                  : bloc.branches.length > 1
+                    ? 'sm:grid-cols-2 print:grid-cols-2'
+                    : ''
+              }`}
+            >
               {bloc.branches.map((b, i) => (
                 <div key={i} className="flex flex-col items-center">
                   <ArrowDown className="h-5 w-5 text-slate-400" />

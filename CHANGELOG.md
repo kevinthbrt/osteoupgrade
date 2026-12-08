@@ -14,6 +14,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Neuf fiches pathologie et trois antisèches lombaires** au format mémo. Nouvelles fiches : lombalgie inflammatoire, discogénique et non spécifique, facettaire, instabilité et spondylolisthésis, sacro-iliaque, fracture ostéoporotique. Nouvelle antisèche « Drapeaux rouges » (trois niveaux de conduite, ce qui pèse vraiment, les douleurs qui ne viennent pas du dos). L’antisèche « Examen neurologique » passe au même format, avec un schéma des territoires sensitifs. Les chiffres ont été revérifiés : la spécificité des critères ASAS tombe à 72 % en validation, la règle de Hicks repose sur 54 patients.
+
 - **Fiches pathologie au format mémo** : courtes, statiques et pensées pour l’impression (une feuille recto-verso au plus). Chacune a un schéma dessiné (quelle hernie touche quelle racine, la queue de cheval écrasée par une hernie médiane, le canal qui s’ouvre en flexion), des racines en couleur, un arbre de conduite, des critères avec leur règle (« un seul signe suffit : urgences ») et des barres pour les chiffres. Rien à cliquer. La fiche radiculopathie s’ouvre sur le disque dont la hernie appuie sur la racine.
 - **Fiche à remplir « Examen neurologique lombaire »**, parmi les antisèches : drapeaux rouges, force, réflexes, sensibilité, tests neurodynamiques et conclusion par les trois plans, avec une colonne pour le premier examen et une pour la réévaluation. Elle s’imprime en recto-verso A4.
 - **Fiches mémoire** (pilote, parcours lombaire) : une page « Fiches mémoire » par parcours, avec des fiches pathologie (radiculopathie, queue de cheval, sténose) et des antisèches d’examen (examen neurologique lombaire). Chaque fiche résume ce qui oriente, ce qui inquiète et ce qu’on fait, en tableaux et encarts colorés, renvoie aux chapitres qui l’expliquent, cite ses sources et s’imprime proprement. Réservées aux abonnés OsteoUpgrade (contrôle en base). Les chiffres ont été revérifiés à la source.
@@ -113,6 +115,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrigé
 
+- **Chapitre « Douleur discogénique »** : l’étude d’O’Keeffe testait « bombement discal », pas « hernie discale », sur des scénarios en ligne, et son effet se retrouve avec ou sans mal de dos.
 - **Chapitre « Syndrome de la queue de cheval »** : le délai opératoire n’est plus présenté comme déterminant de la récupération. La plus grande cohorte prospective (621 patients, 2023) ne trouve pas de lien entre délai et résultat à un an ; la forme incomplète reste celle de meilleur pronostic, et la conduite ne change pas (urgences le jour même). Point clé et section 3 réécrits.
 - **Lecteur animé, score du premier coup** : revenir sur un exercice avec « Précédent » et y répondre de nouveau remplaçait la première réponse dans le compteur de fin de chapitre et les points. Seule la première réponse compte désormais (la base gardait déjà le premier essai à part).
 - **Migration du schéma animé renommée** `20261128_lombaire_18b_region_mode_anime.sql` : rejouées dans l'ordre des noms, les migrations appliquaient le pilote animé avant la création de la colonne `anime`.
