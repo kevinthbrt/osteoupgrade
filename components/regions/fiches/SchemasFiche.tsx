@@ -61,6 +61,44 @@ function HernieRacine() {
   )
 }
 
+/** Territoires sensitifs simplifiés, jambe droite de face et de dos. Indicatif : ils se chevauchent d'une personne à l'autre. */
+function Dermatomes() {
+  const c = COULEURS_RACINES
+  const zone = { stroke: '#ffffff', strokeWidth: 1.5, strokeLinejoin: 'round' as const }
+  const etiquette = { fontSize: 12, fontWeight: 700, textAnchor: 'middle' as const, fontFamily: 'inherit' }
+  return (
+    <svg viewBox="-40 0 360 310" className="h-auto w-full" role="img" aria-label="Territoires sensitifs : L2 et L3 en avant de la cuisse, L4 face médiale de jambe, L5 face latérale de jambe et dos du pied, S1 mollet, talon et bord latéral du pied">
+      {/* De face : jambe droite, latéral à gauche, médial à droite */}
+      <path d="M50 20 L120 20 L116 62 L54 62 Z" fill={c.L2.trait} fillOpacity="0.55" {...zone} />
+      <path d="M54 62 L116 62 L108 135 L62 135 Z" fill={c.L3.trait} fillOpacity="0.5" {...zone} />
+      <path d="M86 135 L108 135 L100 245 L86 245 Z" fill={c.L4.trait} fillOpacity="0.6" {...zone} />
+      <path d="M62 135 L86 135 L86 245 L70 245 Z" fill={c.L5.trait} fillOpacity="0.55" {...zone} />
+      <path d="M73 245 L104 245 L112 285 Q 92 292 73 289 Z" fill={c.L5.trait} fillOpacity="0.55" {...zone} />
+      <path d="M66 245 L73 245 L73 289 Q 64 288 58 285 Z" fill={c.S1.trait} fillOpacity="0.65" {...zone} />
+      {/* De dos */}
+      <path d="M200 20 L270 20 L258 135 L212 135 Z" fill="#e2e8f0" {...zone} />
+      <path d="M212 135 L223 135 L227 245 L220 245 Z" fill="#e2e8f0" {...zone} />
+      <path d="M249 135 L258 135 L250 245 L243 245 Z" fill="#e2e8f0" {...zone} />
+      <path d="M223 135 L249 135 L243 245 L227 245 Z" fill={c.S1.trait} fillOpacity="0.65" {...zone} />
+      <path d="M218 245 L252 245 L251 276 Q 235 286 219 276 Z" fill={c.S1.trait} fillOpacity="0.65" {...zone} />
+      <text x="85" y="46" {...etiquette} fill="#0c4a6e">L2</text>
+      <text x="85" y="104" {...etiquette} fill="#312e81">L3</text>
+      <text x="97" y="196" {...etiquette} fill="#7c2d12">L4</text>
+      <text x="75" y="196" {...etiquette} fill="#14532d">L5</text>
+      <text x="90" y="274" {...etiquette} fill="#14532d">L5</text>
+      <text x="235" y="196" {...etiquette} fill="#713f12">S1</text>
+      <text x="235" y="268" {...etiquette} fill="#713f12">S1</text>
+      <text x="85" y="306" textAnchor="middle" {...petit}>de face</text>
+      <text x="235" y="306" textAnchor="middle" {...petit}>de dos</text>
+      <text x="40" y="200" textAnchor="end" {...petit}>latéral</text>
+      <path d="M42 196 L64 196" stroke="#94a3b8" strokeWidth="1" />
+      <text x="114" y="226" {...petit}>médial</text>
+      <text x="54" y="300" textAnchor="end" {...petit}>bord latéral : S1</text>
+      <path d="M56 296 L64 287" stroke="#94a3b8" strokeWidth="1" />
+    </svg>
+  )
+}
+
 /** Coupe horizontale : une hernie médiane volumineuse écrase toutes les racines du canal. */
 function QueueDeCheval() {
   const racines = [
@@ -125,12 +163,14 @@ function StenosePosture() {
   )
 }
 
-export type NomSchema = 'hernie-racine' | 'queue-de-cheval' | 'stenose-posture'
+export type NomSchema = 'dermatomes' | 'hernie-racine' | 'queue-de-cheval' | 'stenose-posture'
 
 export default function SchemaFiche({ nom }: { nom: NomSchema }) {
   switch (nom) {
     case 'hernie-racine':
       return <HernieRacine />
+    case 'dermatomes':
+      return <Dermatomes />
     case 'queue-de-cheval':
       return <QueueDeCheval />
     case 'stenose-posture':
