@@ -14,6 +14,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Antisèche « Examen vasculaire » lombaire** : pouls, peau et palpation de l’aorte, ce qu’elle vaut selon le tour de taille, quand envoyer aux urgences ou demander un avis, le piège de la claudication fessière (syndrome de Leriche), la lecture de l’IPS et le dépistage de l’anévrisme recommandé par la HAS.
 - **Neuf fiches pathologie et trois antisèches lombaires** au format mémo. Nouvelles fiches : lombalgie inflammatoire, discogénique et non spécifique, facettaire, instabilité et spondylolisthésis, sacro-iliaque, fracture ostéoporotique. Nouvelle antisèche « Drapeaux rouges » (trois niveaux de conduite, ce qui pèse vraiment, les douleurs qui ne viennent pas du dos). L’antisèche « Examen neurologique » passe au même format, avec un schéma des territoires sensitifs. Les chiffres ont été revérifiés : la spécificité des critères ASAS tombe à 72 % en validation, la règle de Hicks repose sur 54 patients.
 
 - **Fiches pathologie au format mémo** : courtes, statiques et pensées pour l’impression (une feuille recto-verso au plus). Chacune a un schéma dessiné (quelle hernie touche quelle racine, la queue de cheval écrasée par une hernie médiane, le canal qui s’ouvre en flexion), des racines en couleur, un arbre de conduite, des critères avec leur règle (« un seul signe suffit : urgences ») et des barres pour les chiffres. Rien à cliquer. La fiche radiculopathie s’ouvre sur le disque dont la hernie appuie sur la racine.

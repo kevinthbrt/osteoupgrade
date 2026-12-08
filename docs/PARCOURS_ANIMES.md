@@ -921,7 +921,9 @@ Une page par parcours (`/regions/<slug>/fiches`), lien « Fiches mémoire » sur
 - **Impression** : bouton « Imprimer », règles `@media print` dans `app/globals.css` (menu, neige et bulle d’aide masqués, couleurs conservées).
 - **Rédaction** : une fiche n’est pas un résumé du chapitre. On revérifie chaque chiffre à la source, on corrige le chapitre si la fiche révèle une erreur, et on ne cite pas une valeur introuvable (Slump : « plus sensible que le Lasègue dans les études qui les comparent », sans chiffre).
 - **Gras** : `**...**` est interprété dans les textes, listes et tableaux, pas dans les cellules d’un `comparatif`.
-- **Suite** : antisèches examen vasculaire et tests de la hanche . Vignettes des six fiches de la migration 121 : `thomas/nuit`, `disque/extension`, `vertebre/extension`, `lea/cambre`, `sophie/fortin`, `lefevre/sac` (migration 123).
+- **Antisèche « Examen vasculaire »** (migration 124) : pouls, peau, souffles et palpation de l’aorte, sensibilité de la palpation selon le tour de taille (Fink 2000), conduite en quatre branches, syndrome de Leriche, lecture de l’IPS (ACC/AHA 2024), dépistage HAS de l’anévrisme. Vignette provisoire `osteo/sourire`.
+- **Périmètre arrêté** : fiches pathologie et antisèches importantes seulement. Pas de fiche pour les autres chapitres ni d’antisèche des tests de la hanche.
+- Vignettes des six fiches de la migration 121 : `thomas/nuit`, `disque/extension`, `vertebre/extension`, `lea/cambre`, `sophie/fortin`, `lefevre/sac` (migration 123).
 
 ## Le casting et le circuit des images
 
