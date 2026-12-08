@@ -31,6 +31,7 @@ import {
   ChevronRight,
   ClipboardList,
   Clock,
+  FileText,
   Flame,
   GraduationCap,
   Layers,
@@ -275,6 +276,13 @@ export default function RegionModulePage() {
                     </span>
                   </Link>
                 )}
+                <Link
+                  href={`/regions/${module.slug}/fiches`}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold ring-1 ring-white/15 transition hover:bg-white/15"
+                >
+                  <FileText className="h-4 w-4 text-violet-300" />
+                  Fiches mémoire
+                </Link>
                 {progression && (
                   <>
                     <span className="inline-flex items-center gap-1.5 rounded-2xl bg-white/10 px-4 py-3 text-sm font-semibold ring-1 ring-white/10">

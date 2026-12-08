@@ -21,19 +21,19 @@ type Fiche = {
 }
 
 export const PERSONNAGES: Record<PersonnageId, Fiche> = {
-  osteo: { nom: 'Votre guide', role: 'Votre guide', defaut: 'sourire', expressions: ['sourire', 'debout', 'attention'] },
+  osteo: { nom: 'Votre guide', role: 'Votre guide', defaut: 'sourire', expressions: ['sourire', 'debout', 'attention', 'urgences'] },
   dupont: {
     nom: 'M. Dupont',
     role: 'M. Dupont',
     defaut: 'neutre',
-    expressions: ['neutre', 'douleur', 'raconte', 'reflechit', 'soulage', 'inquiet'],
+    expressions: ['neutre', 'douleur', 'raconte', 'reflechit', 'soulage', 'inquiet', 'caddie'],
   },
   // Thomas, 29 ans : le patient jeune (lombalgie inflammatoire).
   thomas: {
     nom: 'Thomas',
     role: 'Thomas',
     defaut: 'neutre',
-    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet'],
+    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'nuit'],
   },
   // Léa, 15 ans : la gymnaste, fille de Mme Martin (spondylolyse, enfant et
   // adolescent, sportif).
@@ -41,14 +41,14 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
     nom: 'Léa',
     role: 'Léa',
     defaut: 'neutre',
-    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet'],
+    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'cambre'],
   },
   // Sophie, 32 ans, enceinte de sept mois : grossesse et post-partum.
   sophie: {
     nom: 'Sophie',
     role: 'Sophie',
     defaut: 'neutre',
-    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet'],
+    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'fortin'],
   },
   // Mme Martin, 45 ans : la patiente des drapeaux jaunes, et les patientes de
   // moins de 50 ans du simulateur.
@@ -64,7 +64,7 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
     nom: 'Mme Lefèvre',
     role: 'Mme Lefèvre',
     defaut: 'neutre',
-    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet'],
+    expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'sac'],
   },
   scientifique: {
     nom: 'Le scientifique',
@@ -76,13 +76,13 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
     nom: 'Le disque',
     role: 'Le disque',
     defaut: 'neutre',
-    expressions: ['neutre', 'effraye', 'accuse', 'soulage', 'etirement'],
+    expressions: ['neutre', 'effraye', 'accuse', 'soulage', 'etirement', 'hernie', 'extension'],
   },
   vertebre: {
     nom: 'La vertèbre',
     role: 'La vertèbre',
     defaut: 'heureux',
-    expressions: ['heureux', 'stresse', 'perplexe', 'fier'],
+    expressions: ['heureux', 'stresse', 'perplexe', 'fier', 'extension'],
   },
   colonne: { nom: 'La colonne', role: 'La colonne', defaut: 'neutre', expressions: ['neutre'] },
   bassin: {
@@ -127,8 +127,17 @@ export type AnimationPersonnage = 'apparait' | 'saute' | 'tremble'
  * se fassent face. À renseigner pour chaque nouvelle image orientée.
  */
 export const REGARDS: Record<string, 'gauche' | 'droite'> = {
+  'disque/hernie': 'droite',
   'osteo/sourire': 'droite',
   'osteo/debout': 'gauche',
+  'osteo/urgences': 'droite',
+  'dupont/caddie': 'droite',
+  'disque/extension': 'droite',
+  'lea/cambre': 'gauche',
+  'lefevre/sac': 'droite',
+  'sophie/fortin': 'droite',
+  'thomas/nuit': 'droite',
+  'vertebre/extension': 'droite',
   'dupont/douleur': 'droite',
   'dupont/inquiet': 'droite',
   'thomas/douleur': 'droite',

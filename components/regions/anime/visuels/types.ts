@@ -59,6 +59,24 @@ export type VisuelFauxPositifs = Ancre & {
 
 export type VisuelCentralisation = Ancre & { type: 'centralisation' }
 
+/**
+ * Des barres horizontales pour comparer des chiffres : une valeur par série
+ * (deux séries au plus, avec leur légende). echelle 'log' pour les rapports
+ * de vraisemblance, où 2 et 10 doivent être aussi loin de 1 que 0,5 et 0,1.
+ */
+export type VisuelBarres = Ancre & {
+  type: 'barres'
+  series?: string[]
+  /** Ajouté après chaque valeur (« % ») ; prefixe avant (« RV+ »). */
+  unite?: string
+  prefixe?: string
+  echelle?: 'lineaire' | 'log'
+  /** Bout de l'axe ; par défaut la plus grande valeur (100 pour des %). */
+  max?: number
+  reperes?: { valeur: number; label: string }[]
+  items: { label: string; valeurs: number[]; texte?: string }[]
+}
+
 export type Visuel =
   | VisuelComparatif
   | VisuelFrise
@@ -67,3 +85,7 @@ export type Visuel =
   | VisuelEchelleRv
   | VisuelFauxPositifs
   | VisuelCentralisation
+  | VisuelBarres
+
+/** Un visuel sans ancre de paragraphe, pour les fiches mémoire. */
+export type VisuelLibre = Visuel extends infer V ? (V extends Visuel ? Omit<V, keyof Ancre> : never) : never

@@ -571,3 +571,32 @@
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
 }
+
+/* Fiches mémoire : à l'impression, seule la fiche sort, sans le cadre du site. */
+@media print {
+  body:has(.fiche-memoire) aside,
+  body:has(.fiche-memoire) .noel-neige,
+  body:has(.fiche-memoire) .noel-guirlande,
+  body:has(.fiche-memoire) button.fixed,
+  body:has(.fiche-memoire) .fixed {
+    display: none !important;
+  }
+  body:has(.fiche-memoire) main {
+    margin-left: 0 !important;
+  }
+  body:has(.fiche-memoire) main > div {
+    padding: 0 !important;
+  }
+  .fiche-memoire {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  @page {
+    margin: 12mm;
+  }
+  /* Fiches mémoire : un peu réduites pour tenir sur une feuille recto-verso.
+     Le zoom porte sur la racine, sinon la pagination ignore la réduction. */
+  html:has(.fiche-compacte) {
+    zoom: 0.8;
+  }
+}

@@ -4,15 +4,16 @@ import { useState } from 'react'
 import type { VisuelFrise } from './types'
 
 /** Une séquence qui se dévoile étape par étape. */
-export default function Frise({ v }: { v: VisuelFrise }) {
-  const [vues, setVues] = useState(1)
+export default function Frise({ v, complet = false }: { v: Pick<VisuelFrise, 'etapes'>; complet?: boolean }) {
+  const [etat, setVues] = useState(1)
+  const vues = complet ? v.etapes.length : etat
   const fini = vues >= v.etapes.length
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4">
       <ol className="relative space-y-3">
         {v.etapes.slice(0, vues).map((e, i) => (
-          <li key={e.titre} className="visuel-entre relative flex gap-3">
+          <li key={e.titre} className={`relative flex gap-3 break-inside-avoid ${complet ? '' : 'visuel-entre'}`}>
             {i < vues - 1 && <span className="absolute left-[15px] top-8 h-[calc(100%-12px)] w-0.5 bg-violet-200" aria-hidden />}
             <span
               className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
@@ -34,6 +35,7 @@ export default function Frise({ v }: { v: VisuelFrise }) {
           </li>
         ))}
       </ol>
+      {!complet && (
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
         <span>
           Étape {Math.min(vues, v.etapes.length)} sur {v.etapes.length}
@@ -57,6 +59,7 @@ export default function Frise({ v }: { v: VisuelFrise }) {
           </button>
         )}
       </div>
+      )}
     </div>
   )
 }
