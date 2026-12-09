@@ -10,7 +10,9 @@
  * méthode, le patient le vécu, les personnages anatomiques les mécanismes.
  */
 
-export type PersonnageId = 'osteo' | 'dupont' | 'thomas' | 'martin' | 'lea' | 'sophie' | 'lefevre' | 'scientifique' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
+export type PersonnageId =
+  | 'osteo' | 'dupont' | 'thomas' | 'martin' | 'lea' | 'sophie' | 'lefevre' | 'scientifique' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
+  | 'roux' | 'benali' | 'camille' | 'colin' | 'vasseur' | 'cervicale'
 
 type Fiche = {
   nom: string
@@ -91,6 +93,23 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
     defaut: 'fier',
     expressions: ['fier', 'joie', 'panique', 'perplexe', 'zen'],
   },
+  // Parcours cervical (docs/PARCOURS_CERVICAL.md, « Les personnages »).
+  // Mme Roux, 38 ans, graphiste : céphalée cervicogénique, travail sur écran.
+  roux: { nom: 'Mme Roux', role: 'Mme Roux', defaut: 'neutre', expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'cephalee', 'ecran'] },
+  // M. Benali, 46 ans, plombier : radiculopathie cervicale.
+  benali: { nom: 'M. Benali', role: 'M. Benali', defaut: 'neutre', expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'bras', 'main-sur-tete'] },
+  // Camille, 27 ans, commerciale : coup du lapin.
+  camille: { nom: 'Camille', role: 'Camille', defaut: 'neutre', expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'raide'] },
+  // Mme Colin, 76 ans : vertiges, chutes, fracture du sujet âgé.
+  colin: { nom: 'Mme Colin', role: 'Mme Colin', defaut: 'neutre', expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'vertige'] },
+  // M. Vasseur, 64 ans : mains maladroites, myélopathie.
+  vasseur: { nom: 'M. Vasseur', role: 'M. Vasseur', defaut: 'neutre', expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'boutons'] },
+  cervicale: {
+    nom: 'La vertèbre cervicale',
+    role: 'La vertèbre cervicale',
+    defaut: 'neutre',
+    expressions: ['neutre', 'inquiet', 'perplexe', 'fier'],
+  },
 }
 
 /**
@@ -151,6 +170,16 @@ export const REGARDS: Record<string, 'gauche' | 'droite'> = {
   'sophie/soulage': 'droite',
   'sophie/inquiet': 'droite',
   'scientifique/presente': 'gauche',
+  'roux/ecran': 'droite',
+  'roux/inquiet': 'droite',
+  'benali/inquiet': 'droite',
+  'benali/main-sur-tete': 'droite',
+  'camille/inquiet': 'droite',
+  'camille/raide': 'droite',
+  'colin/inquiet': 'droite',
+  'colin/vertige': 'droite',
+  'cervicale/inquiet': 'droite',
+  'cervicale/fier': 'gauche',
 }
 
 export function regardPersonnage(id: string, expression?: string | null): 'gauche' | 'droite' | 'face' {
@@ -206,6 +235,33 @@ const EMOTIONS_PAR_DEFAUT: Record<string, Emotion> = {
   'bassin/panique': 'exclamation',
   'bassin/perplexe': 'question',
   'bassin/joie': 'etoiles',
+  'roux/douleur': 'eclair',
+  'roux/inquiet': 'sueur',
+  'roux/reflechit': 'question',
+  'roux/soulage': 'etoiles',
+  'benali/douleur': 'eclair',
+  'benali/inquiet': 'sueur',
+  'benali/reflechit': 'question',
+  'benali/soulage': 'etoiles',
+  'camille/douleur': 'eclair',
+  'camille/inquiet': 'sueur',
+  'camille/reflechit': 'question',
+  'camille/soulage': 'etoiles',
+  'colin/douleur': 'eclair',
+  'colin/inquiet': 'sueur',
+  'colin/reflechit': 'question',
+  'colin/soulage': 'etoiles',
+  'vasseur/douleur': 'eclair',
+  'vasseur/inquiet': 'sueur',
+  'vasseur/reflechit': 'question',
+  'vasseur/soulage': 'etoiles',
+  'roux/cephalee': 'eclair',
+  'benali/bras': 'eclair',
+  'colin/vertige': 'etoiles',
+  'vasseur/boutons': 'question',
+  'cervicale/inquiet': 'sueur',
+  'cervicale/perplexe': 'question',
+  'cervicale/fier': 'etoiles',
 }
 
 export function emotionPar(id: string, expression?: string | null): Emotion {
