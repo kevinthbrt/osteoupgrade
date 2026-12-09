@@ -1,0 +1,131 @@
+# Parcours cervical
+
+Deuxième parcours régional, après le lombaire. Directives communes à tous les
+parcours : `docs/PARCOURS_REGIONAUX.md`, section « Créer un nouveau parcours
+régional ».
+
+## L'objectif
+
+Permettre une **prise en charge complète** du patient qui consulte pour le
+cou : de la question « est-ce que cela relève de moi ? » jusqu'au suivi et à
+la réorientation, en passant par les céphalées, les vertiges, le bras et le
+traumatisme, qui font l'essentiel des consultations cervicales difficiles.
+
+Le parcours se suit seul, sans avoir fait le lombaire. Les notions
+strictement identiques (calcul des rapports de vraisemblance, biais du
+praticien) tiennent en un rappel court avec un lien vers le chapitre lombaire.
+
+## Statut
+
+- **9 décembre 2026** : ébauche du sommaire, à valider par l'équipe avant
+  toute rédaction. Les outils et sources cités ci-dessous sont des pistes :
+  chacun sera vérifié à la source au moment d'écrire le chapitre.
+
+## Sommaire proposé
+
+Même ossature que le lombaire (les quatre axes : sécurité, mécanisme, profil,
+risque), répertoire des tableaux propre au cou.
+
+### Comprendre
+
+| Chapitre | Contenu | Pistes de sources |
+|---|---|---|
+| La cervicalgie en chiffres | Fréquence, évolution, récidive, ce que ces chiffres changent dans le discours au patient | Global Burden of Disease, cohortes de pronostic |
+| Les catégories de cervicalgie | Quatre catégories : mobilité réduite, trouble de la coordination (coup du lapin), céphalée, douleur irradiée ; aiguë, subaiguë, chronique | JOSPT 2017 (Blanpied) |
+| Décider avec des probabilités | Rappel court, puis ce que valent les tests cervicaux | Revues de précision diagnostique |
+| Cas final | | |
+
+### Trier
+
+| Chapitre | Contenu | Pistes de sources |
+|---|---|---|
+| Drapeaux rouges cervicaux | Ce qu'ils valent, conduite graduée | Revues de drapeaux rouges, IFOMPT |
+| Après un traumatisme : faut-il une radio ? | Règle canadienne de la colonne cervicale, critères NEXUS, sujet âgé et chute de sa hauteur | Stiell 2001 et 2003, Hoffman 2000 |
+| Dissection artérielle et manipulation | Signes d'alerte, cadre de raisonnement avant tout geste cervical, consentement, ce que dit vraiment le risque | Cadre IFOMPT 2020 |
+| La myélopathie cervicale | Fréquente, lente, souvent ratée : signes, cluster clinique, urgence ou non | Cook 2010, AO Spine |
+| Quand la douleur ne vient pas du cou | Cœur, tumeur de l'apex pulmonaire, méningite, hémorragie méningée, artérite temporale, thyroïde | Recommandations spécifiques à chaque cause |
+| Rhumatismes inflammatoires et cou | Atteinte C1-C2 de la polyarthrite, spondyloarthrite, pseudopolyarthrite rhizomélique | Recommandations EULAR |
+
+### Interroger et examiner
+
+| Chapitre | Contenu | Pistes de sources |
+|---|---|---|
+| L'anamnèse cervicale structurée | Céphalées, vertiges, bras, traumatisme, sommeil, déglutition, signes médullaires | JOSPT 2017 |
+| Drapeaux jaunes et pronostic | Outils de repérage, poids particulier dans le coup du lapin, Neck Disability Index | Sterling, Walton, Carroll |
+| L'examen physique cervical | Mobilité, flexion-rotation, segments, fléchisseurs profonds, membre supérieur | JOSPT 2017, Jull |
+| Examen neurologique du membre supérieur | Racines C5 à T1, signes médullaires (Hoffmann, réflexes vifs), tests neurodynamiques du membre supérieur | Wainner 2003 |
+
+### Classer pour décider
+
+| Chapitre | Contenu |
+|---|---|
+| Quel mécanisme de douleur domine ? | Rappel de la grille, puis le cou : douleur nociplastique après coup du lapin, radiculopathie |
+| Quel profil de réponse au traitement ? | Les profils appliqués au cou |
+| La grille de décision | Croiser les axes pour le cou |
+
+### Répertoire des tableaux cliniques
+
+| Chapitre | Contenu | Pistes de sources |
+|---|---|---|
+| Radiculopathie cervicale | Cluster de Wainner, évolution, quand adresser | Wainner 2003, JOSPT 2017 |
+| Cervicalgie mécanique et douleur facettaire | Ce qu'on peut affirmer, ce qu'on ne peut pas | Revues sur les blocs facettaires |
+| Le coup du lapin | Classification québécoise, pronostic, prise en charge par phase | Spitzer 1995, Sterling |
+| Céphalée cervicogénique | Critères, test de flexion-rotation, la distinguer de la migraine et de la céphalée de tension | ICHD-3, Hall |
+| Vertiges et cou | Vertige cervicogénique, vertige positionnel paroxystique bénin (manœuvres), signes centraux à ne pas manquer | Recommandations sur le vertige positionnel, HINTS |
+| Instabilité cranio-cervicale | Polyarthrite, trisomie 21, après traumatisme : quand ne pas toucher | IFOMPT |
+| Le torticolis aigu | Tableau, évolution, ce qu'on fait | |
+| Le cou et l'épaule | Tri cou ou épaule, douleur projetée | |
+| Autres diagnostics de voisinage | Défilé thoracobrachial, articulation temporo-mandibulaire, nerfs du membre supérieur (canal carpien, double compression), charnière cervico-thoracique | |
+| Le rachis cervical opéré | Arthrodèse, prothèse discale : ce qui change pour le praticien | |
+
+### Traiter
+
+| Chapitre | Contenu | Pistes de sources |
+|---|---|---|
+| Ce que recommandent réellement les guidelines | Par catégorie et par durée | JOSPT 2017, Ontario (OPTIMa), NICE si pertinent |
+| Thérapie manuelle cervicale et thoracique | Mobilisation, manipulation, thoracique pour le cou, bénéfice et risque | Cochrane, JOSPT 2017 |
+| Exercice | Fléchisseurs profonds, renforcement, contrôle sensorimoteur (vertiges, coup du lapin) | Jull, Treleaven |
+| Adjuvants | Neurodynamique, puncture sèche, traction, collier : ce qui sert, ce qui ne sert pas | |
+| Éducation et adaptation au profil | Discours après un traumatisme, peur du mouvement, rassurer sans minimiser | |
+| Cas final | | |
+
+### Situations particulières
+
+| Chapitre | Contenu |
+|---|---|
+| L'enfant et l'adolescent | Torticolis, syndrome de Grisel, plagiocéphalie, ce qui doit inquiéter |
+| Le sujet âgé | Fracture de l'odontoïde après une chute, myélopathie, polymédication |
+| Le sportif | Traumatismes de contact, brûlure du plexus (« burner »), retour au jeu |
+| Le travail et les écrans | Ce que dit la littérature sur la posture, aménagement, maintien en emploi |
+| Cas final | |
+
+### Déjouer les pièges
+
+| Chapitre | Contenu |
+|---|---|
+| Les tests qu'il faut cesser d'utiliser | Tests artériels de préposition, tests de « blocage » |
+| Les fausses croyances | « Usure », « posture », « vertèbre déplacée », « cou de texto » |
+| Pourquoi tout semble marcher | Rappel court, exemples cervicaux |
+
+### Orienter
+
+| Chapitre | Contenu |
+|---|---|
+| Ce que le médecin propose | Médicaments, infiltrations, chirurgie |
+| L'imagerie cervicale | Quand la demander, lire un compte rendu (arthrose, protrusions) |
+| Réorienter : qui, quand, comment | Urgences, ORL, neurologue, rhumatologue, médecin traitant |
+| Cas final | |
+
+### Intégrer
+
+| Chapitre | Contenu |
+|---|---|
+| L'arbre de décision cervical | Grille en quatre axes, comme le lombaire |
+
+## Ce qui reste à décider
+
+- Les personnages : quels patients récurrents, et les nouvelles images
+  (vertèbres cervicales, patients propres au cou).
+- Les briques à créer : tests cervicaux manquants dans `orthopedic_tests`,
+  questionnaires (Neck Disability Index, Dizziness Handicap Inventory),
+  exercices.
