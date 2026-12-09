@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import { stripe, referralFreeMonthAmount, PARTNER_PROMO_PURPOSE, STRIPE_PLANS, planFromSubscription, planTypeFromSubscription, billingIntervalFromSubscription } from '@/lib/stripe'
 import { upsellVariablesFor } from '@/lib/offers'
 import { planLabel, describePlanChange, type Plan } from '@/lib/entitlements'
+import { estApporteurActif } from '@/lib/apporteurs'
 import { supabaseAdmin } from '@/lib/supabase-server'
 import { sendTransactionalEmail } from '@/lib/mailing'
 import { notifyAdmin } from '@/lib/admin-notify'
@@ -141,10 +142,15 @@ async function creditReferral(params: {
     console.error('Error crediting referred user free month')
   }
 
+  // Un partenaire apporteur touche une commission à la place de son mois
+  // offert (contrat d'apporteur, article 4) : on ne le crédite pas, et on ne
+  // lui envoie pas l'email « 1 mois offert ». Son filleul garde le sien.
+  const apporteur = await estApporteurActif(referrerUserId).catch(() => false)
+
   // 2️⃣ Créditer LE PARRAIN (mois suivant offert)
   let referrerCredited = false
   try {
-    if (referrerProfile?.stripe_customer_id) {
+    if (referrerProfile?.stripe_customer_id && !apporteur) {
       await stripe.customers.createBalanceTransaction(referrerProfile.stripe_customer_id, {
         amount: -freeMonthAmount,
         currency: 'eur',
@@ -168,9 +174,11 @@ async function creditReferral(params: {
       subscription_type: plan,
       subscription_plan: STRIPE_PLANS[planType]?.isAnnual ? 'annual' : 'monthly',
       subscription_amount: freeMonthAmount,
-      // On stocke la valeur du mois offert (sert d'historique de la récompense)
-      commission_amount: freeMonthAmount,
-      commission_status: referrerCredited ? 'available' : 'pending',
+      // On stocke la valeur du mois offert (sert d'historique de la récompense).
+      // Pour un apporteur, pas de mois offert : sa commission est calculée à
+      // part, depuis Stripe (lib/apporteurs.ts).
+      commission_amount: apporteur ? 0 : freeMonthAmount,
+      commission_status: apporteur ? 'cancelled' : referrerCredited ? 'available' : 'pending',
       stripe_subscription_id: subscriptionId
     })
 
@@ -179,7 +187,7 @@ async function creditReferral(params: {
   }
 
   // 4️⃣ Notifier le parrain (mois offert)
-  if (referrerProfile?.email) {
+  if (referrerProfile?.email && !apporteur) {
     try {
       await fetch(`${process.env.NEXT_PUBLIC_URL || 'http://localhost:3000'}/api/automations/trigger`, {
         method: 'POST',
