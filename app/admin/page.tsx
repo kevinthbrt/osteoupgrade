@@ -113,12 +113,20 @@ export default function AdminPage() {
       href: '/admin/stats',
     },
     {
-      title: 'Parcours régionaux',
+      title: 'Académie',
       description: 'Publication des parcours et démonstrations vidéo restant à tourner',
-      icon: Route,
+      icon: GraduationCap,
       iconColor: 'text-indigo-600',
       iconBg: 'bg-indigo-100',
       href: '/admin/regions',
+    },
+    {
+      title: 'Suivi de l’Académie',
+      description: 'Qui utilise les parcours, où l’on décroche, les exercices qui bloquent, le simulateur',
+      icon: GraduationCap,
+      iconColor: 'text-violet-600',
+      iconBg: 'bg-violet-100',
+      href: '/admin/regions/suivi',
     },
     {
       title: 'Questionnaires',

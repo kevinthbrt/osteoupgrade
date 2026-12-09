@@ -22,7 +22,7 @@ import {
   Film,
   Link2,
   Loader2,
-  Route,
+  GraduationCap,
   Trash2,
 } from 'lucide-react'
 
@@ -241,14 +241,17 @@ export default function AdminRegionsPage() {
 
         <header>
           <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
-            <Route className="h-6 w-6 text-sky-600" />
-            Parcours régionaux
+            <GraduationCap className="h-6 w-6 text-violet-600" />
+            Académie
           </h1>
           <p className="mt-2 text-slate-600">
             Publication des parcours et suivi des démonstrations vidéo à produire. Le contenu des
             chapitres est géré par migration : cette page pilote ce qui change souvent, la
             visibilité et les vidéos.
           </p>
+          <Link href="/admin/regions/suivi" className="mt-2 inline-block text-sm font-medium text-violet-700 hover:text-violet-900">
+            Voir le suivi d’utilisation
+          </Link>
         </header>
 
         <section>

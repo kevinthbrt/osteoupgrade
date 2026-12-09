@@ -264,7 +264,7 @@ export default function SupportWidget() {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         style={btnStyle()}
-        className={`z-50 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 shadow-lg hover:shadow-xl flex items-center justify-center transition-shadow duration-200 select-none relative ${dragging ? 'cursor-grabbing shadow-2xl scale-105' : 'cursor-grab'}`}
+        className={`print:hidden z-50 w-14 h-14 rounded-full bg-indigo-600 hover:bg-indigo-700 shadow-lg hover:shadow-xl flex items-center justify-center transition-shadow duration-200 select-none relative ${dragging ? 'cursor-grabbing shadow-2xl scale-105' : 'cursor-grab'}`}
         title="Support"
       >
         {open && !dragging
@@ -280,7 +280,7 @@ export default function SupportWidget() {
 
       {/* Panel */}
       {open && !dragging && (
-        <div style={panelStyle()} className="z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden">
+        <div style={panelStyle()} className="print:hidden z-50 bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden">
           <div className="bg-indigo-600 px-4 py-3 flex items-center gap-2 shrink-0">
             {(view === 'form' || view === 'success' || view === 'chat') && (
               <button onClick={reset} className="text-white/70 hover:text-white mr-1">

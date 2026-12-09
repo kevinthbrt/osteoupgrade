@@ -2,26 +2,24 @@
 
 import { useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase'
-import ArbreDecisionVisuel from './ArbreDecisionVisuel'
+import { melangerStable } from '@/lib/melange'
+import GrilleDecision from './GrilleDecision'
+import SceneDialogue from './anime/SceneDialogue'
+import QueDire from './anime/QueDire'
+import TrouverNiveau from './anime/TrouverNiveau'
 import {
+  consigneActivite,
   likelihoodRatios,
   posteriorProbability,
-  type ArbreNoeud,
   type ArbrePayload,
   type RegionActivity,
 } from '@/lib/region-modules'
 import {
-  AlertTriangle,
-  ArrowLeft,
   Check,
   ChevronRight,
   Lightbulb,
   RotateCcw,
-  GitBranch,
-  MousePointerClick,
-  Send,
   Sparkles,
-  Stethoscope,
   Target,
   X,
 } from 'lucide-react'
@@ -47,26 +45,10 @@ export default function ChapterActivities({ activities, userId, solved }: Props)
 
   const record = async (activityId: string, isCorrect: boolean) => {
     setDone((prev) => ({ ...prev, [activityId]: isCorrect }))
-    if (!userId) return
-    try {
-      await supabase
-        .from('region_activity_attempts')
-        .upsert(
-          { user_id: userId, activity_id: activityId, is_correct: isCorrect, answered_at: new Date().toISOString() },
-          { onConflict: 'user_id,activity_id' }
-        )
-    } catch (error) {
-      // L'exercice reste jouable même si l'enregistrement échoue : ne rien
-      // interrompre pour une progression non sauvegardée.
-      console.error('Progression non enregistrée:', error)
-    }
+    await enregistrerTentative(userId, activityId, isCorrect)
   }
 
-  // Le calculateur et l'arbre ne sont pas des questions à réponse juste : on
-  // les sort du compteur plutôt que de leur inventer un score.
-  const scored = activities.filter(
-    (a) => a.kind !== 'probabilite' && a.kind !== 'arbre_decision'
-  )
+  const scored = activities.filter(estNotee)
   const correct = scored.filter((a) => done[a.id]).length
 
   if (activities.length === 0) return null
@@ -95,23 +77,10 @@ export default function ChapterActivities({ activities, userId, solved }: Props)
               {activity.title && (
                 <h3 className="font-semibold text-slate-900">{activity.title}</h3>
               )}
-              {activity.prompt && <p className="mt-1.5 text-sm text-slate-700">{activity.prompt}</p>}
+              {consigneActivite(activity) && <p className="mt-1.5 text-sm text-slate-700">{consigneActivite(activity)}</p>}
 
               <div className="mt-4">
-                {activity.kind === 'qcm' && (
-                  <Qcm activity={activity} onResolved={(ok) => record(activity.id, ok)} />
-                )}
-                {activity.kind === 'vrai_faux' && (
-                  <VraiFaux activity={activity} onResolved={(ok) => record(activity.id, ok)} />
-                )}
-                {activity.kind === 'tri_drapeaux' && (
-                  <TriDrapeaux activity={activity} onResolved={(ok) => record(activity.id, ok)} />
-                )}
-                {activity.kind === 'cas_etape' && (
-                  <CasEtape activity={activity} onResolved={(ok) => record(activity.id, ok)} />
-                )}
-                {activity.kind === 'probabilite' && <Probabilite activity={activity} />}
-                {activity.kind === 'arbre_decision' && <Arbre activity={activity} />}
+                <ActiviteContenu activity={activity} onResolved={(ok) => record(activity.id, ok)} />
               </div>
             </div>
           </article>
@@ -119,6 +88,72 @@ export default function ChapterActivities({ activities, userId, solved }: Props)
       </div>
     </section>
   )
+}
+
+/**
+ * Enregistre le dernier état d'une activité, et compte les essais pour le
+ * suivi d'utilisation (`noter_tentative` garde aussi le résultat du premier).
+ * Si la fonction manque, on retombe sur l'enregistrement du seul dernier état.
+ * L'exercice reste jouable même si l'enregistrement échoue : ne rien
+ * interrompre pour une progression non sauvegardée.
+ */
+export async function enregistrerTentative(userId: string | null, activityId: string, isCorrect: boolean) {
+  if (!userId) return
+  try {
+    const { error } = await supabase.rpc('noter_tentative', { p_activity: activityId, p_correct: isCorrect })
+    if (!error) return
+    await supabase
+      .from('region_activity_attempts')
+      .upsert(
+        { user_id: userId, activity_id: activityId, is_correct: isCorrect, answered_at: new Date().toISOString() },
+        { onConflict: 'user_id,activity_id' }
+      )
+  } catch (error) {
+    console.error('Progression non enregistrée:', error)
+  }
+}
+
+/**
+ * Le calculateur, l'arbre et les scènes ne sont pas des questions à réponse
+ * juste : on les sort du compteur plutôt que de leur inventer un score.
+ */
+export function estNotee(activity: RegionActivity) {
+  return !['probabilite', 'arbre_decision', 'scene'].includes(activity.kind)
+}
+
+/** Le corps d'une activité, quel que soit son format. Utilisé aussi par le lecteur pas à pas. */
+export function ActiviteContenu({
+  activity,
+  onResolved,
+  onSuite,
+}: {
+  activity: RegionActivity
+  onResolved: (ok: boolean) => void
+  /** Pour une scène : ce que font les flèches après la dernière réplique. */
+  onSuite?: () => void
+}) {
+  switch (activity.kind) {
+    case 'qcm':
+      return <Qcm activity={activity} onResolved={onResolved} />
+    case 'vrai_faux':
+      return <VraiFaux activity={activity} onResolved={onResolved} />
+    case 'tri_drapeaux':
+      return <TriDrapeaux activity={activity} onResolved={onResolved} />
+    case 'cas_etape':
+      return <CasEtape activity={activity} onResolved={onResolved} />
+    case 'probabilite':
+      return <Probabilite activity={activity} />
+    case 'arbre_decision':
+      return <Arbre activity={activity} />
+    case 'scene':
+      return <SceneDialogue payload={activity.payload} onSuite={onSuite} />
+    case 'que_dire':
+      return <QueDire payload={activity.payload} graine={activity.id} onResolved={onResolved} />
+    case 'trouver_niveau':
+      return <TrouverNiveau payload={activity.payload} onResolved={onResolved} />
+    default:
+      return null
+  }
 }
 
 function Explanation({ text }: { text: string | null }) {
@@ -150,7 +185,10 @@ function Feedback({ correct, text }: { correct: boolean; text?: string }) {
 }
 
 function Qcm({ activity, onResolved }: { activity: RegionActivity; onResolved: (ok: boolean) => void }) {
-  const options: any[] = activity.payload?.options || []
+  const options: any[] = useMemo(
+    () => melangerStable(activity.payload?.options || [], activity.id),
+    [activity.payload, activity.id]
+  )
   const multiple: boolean = Boolean(activity.payload?.multiple)
   const [picked, setPicked] = useState<number[]>([])
   const [checked, setChecked] = useState(false)
@@ -343,7 +381,7 @@ function TriDrapeaux({ activity, onResolved }: { activity: RegionActivity; onRes
   // suggérerait une hiérarchie qui n'existe pas. On ne garde donc la palette
   // d'urgence que lorsque les niveaux en sont réellement.
   const urgencyScale = niveaux.some((n) => n.startsWith('Urgence'))
-  const neutral = ['bg-violet-600', 'bg-sky-600', 'bg-teal-600', 'bg-slate-600']
+  const neutral = ['bg-violet-600', 'bg-sky-600', 'bg-teal-600', 'bg-fuchsia-600', 'bg-indigo-600', 'bg-slate-600']
 
   const tone = (niveau: string) => {
     if (!urgencyScale) return neutral[niveaux.indexOf(niveau) % neutral.length]
@@ -433,7 +471,14 @@ function TriDrapeaux({ activity, onResolved }: { activity: RegionActivity; onRes
 }
 
 function CasEtape({ activity, onResolved }: { activity: RegionActivity; onResolved: (ok: boolean) => void }) {
-  const steps: any[] = activity.payload?.steps || []
+  const steps: any[] = useMemo(
+    () =>
+      (activity.payload?.steps || []).map((s: any, i: number) => ({
+        ...s,
+        options: melangerStable(s?.options || [], `${activity.id}:${i}`),
+      })),
+    [activity.payload, activity.id]
+  )
   const [current, setCurrent] = useState(0)
   const [picked, setPicked] = useState<Record<number, number>>({})
   const [mistakes, setMistakes] = useState(0)
@@ -629,210 +674,9 @@ function Probabilite({ activity }: { activity: RegionActivity }) {
   )
 }
 
-/**
- * Deux façons de lire le même arbre.
- *
- * Le schéma complet d'abord, parce que c'est lui qui montre le raisonnement :
- * toutes les branches sont à l'écran, y compris celles qu'on n'aurait pas
- * prises. Le parcours pas à pas ensuite, pour le dérouler sur un patient
- * précis, où l'intérêt est au contraire de ne voir qu'une question à la fois.
- */
+/** L'arbre de décision, organisé sur les quatre axes du parcours. */
 function Arbre({ activity }: { activity: RegionActivity }) {
-  const [mode, setMode] = useState<'schema' | 'pas_a_pas'>('schema')
-
-  return (
-    <div>
-      <div className="mb-3 inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
-        {([
-          ['schema', 'Arbre complet', GitBranch],
-          ['pas_a_pas', 'Dérouler pas à pas', MousePointerClick],
-        ] as const).map(([valeur, libelle, Icone]) => (
-          <button
-            key={valeur}
-            onClick={() => setMode(valeur)}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-              mode === valeur ? 'bg-violet-600 text-white' : 'text-slate-600 hover:bg-slate-50'
-            }`}
-          >
-            <Icone className="h-3.5 w-3.5" />
-            {libelle}
-          </button>
-        ))}
-      </div>
-
-      {mode === 'schema' ? (
-        <>
-          <ArbreDecisionVisuel payload={activity.payload} />
-          <Explanation text={activity.explanation} />
-        </>
-      ) : (
-        <ArbreDecision activity={activity} />
-      )}
-    </div>
-  )
-}
-
-/**
- * Parcours pas à pas.
- *
- * On avance nœud par nœud en gardant la trace du chemin suivi, parce que c'est
- * le chemin qui enseigne quelque chose : au bout, le praticien voit sur quoi sa
- * décision s'est réellement jouée. Rien n'est noté, on peut remonter à
- * n'importe quelle étape et essayer l'autre branche.
- */
-const ARBRE_TONS = {
-  urgence: {
-    carte: 'border-rose-300 bg-rose-50',
-    titre: 'text-rose-900',
-    pastille: 'bg-rose-600',
-    icone: AlertTriangle,
-    libelle: 'Urgence',
-  },
-  orienter: {
-    carte: 'border-amber-300 bg-amber-50',
-    titre: 'text-amber-900',
-    pastille: 'bg-amber-500',
-    icone: Send,
-    libelle: 'Réorienter',
-  },
-  traiter: {
-    carte: 'border-emerald-300 bg-emerald-50',
-    titre: 'text-emerald-900',
-    pastille: 'bg-emerald-600',
-    icone: Stethoscope,
-    libelle: 'Prendre en charge',
-  },
-} as const
-
-function ArbreDecision({ activity }: { activity: RegionActivity }) {
-  const arbre: ArbrePayload = activity.payload || { racine: '', noeuds: {} }
-  const noeuds = arbre.noeuds || {}
-
-  // Chaque pas retient le nœud quitté et l'option choisie : de quoi reconstituer
-  // le fil, et de quoi revenir en arrière sans rejouer depuis le début.
-  const [chemin, setChemin] = useState<{ de: string; label: string; axe?: string }[]>([])
-  const [courant, setCourant] = useState<string>(arbre.racine)
-
-  const noeud: ArbreNoeud | undefined = noeuds[courant]
-  if (!noeud) return null
-
-  const choisir = (option: { label: string; vers: string }) => {
-    if (noeud.type !== 'question') return
-    setChemin((prev) => [...prev, { de: courant, label: option.label, axe: noeud.axe }])
-    setCourant(option.vers)
-  }
-
-  const revenirA = (index: number) => {
-    const cible = chemin[index]
-    if (!cible) return
-    setChemin(chemin.slice(0, index))
-    setCourant(cible.de)
-  }
-
-  const recommencer = () => {
-    setChemin([])
-    setCourant(arbre.racine)
-  }
-
-  return (
-    <div>
-      {chemin.length > 0 && (
-        <ol className="mb-4 space-y-1.5">
-          {chemin.map((pas, index) => (
-            <li key={index} className="flex items-start gap-2 text-sm">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[11px] font-semibold text-white">
-                {index + 1}
-              </span>
-              <button
-                onClick={() => revenirA(index)}
-                className="text-left text-slate-600 hover:text-violet-700 hover:underline"
-                title="Revenir à cette étape"
-              >
-                {pas.axe && (
-                  <span className="mr-1.5 text-xs font-medium uppercase tracking-wide text-violet-500">
-                    {pas.axe} :
-                  </span>
-                )}
-                {pas.label}
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      {noeud.type === 'question' ? (
-        <div>
-          {noeud.axe && (
-            <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">
-              {noeud.axe}
-            </p>
-          )}
-          <p className="mt-1 font-medium text-slate-900">{noeud.texte}</p>
-
-          <div className="mt-3 space-y-2">
-            {noeud.options.map((option, index) => (
-              <button
-                key={index}
-                onClick={() => choisir(option)}
-                className="flex w-full items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 text-left text-sm text-slate-800 transition-colors hover:border-violet-300 hover:bg-violet-50/60"
-              >
-                <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" />
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <Conclusion noeud={noeud} />
-      )}
-
-      <div className="mt-4 flex flex-wrap gap-3">
-        {chemin.length > 0 && (
-          <>
-            <button
-              onClick={() => revenirA(chemin.length - 1)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Étape précédente
-            </button>
-            <button
-              onClick={recommencer}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Repartir du début
-            </button>
-          </>
-        )}
-      </div>
-
-      {noeud.type === 'conclusion' && <Explanation text={activity.explanation} />}
-    </div>
-  )
-}
-
-function Conclusion({ noeud }: { noeud: Extract<ArbreNoeud, { type: 'conclusion' }> }) {
-  const ton = ARBRE_TONS[noeud.ton] || ARBRE_TONS.traiter
-  const Icone = ton.icone
-
-  return (
-    <div className={`rounded-2xl border p-5 ${ton.carte}`}>
-      <span
-        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-white ${ton.pastille}`}
-      >
-        <Icone className="h-3.5 w-3.5" />
-        {ton.libelle}
-      </span>
-
-      <h4 className={`mt-2.5 text-lg font-semibold ${ton.titre}`}>{noeud.titre}</h4>
-      <p className="mt-2 text-sm text-slate-700">{noeud.conduite}</p>
-
-      {noeud.pourquoi && (
-        <p className="mt-3 border-t border-white/70 pt-3 text-sm italic text-slate-600">
-          {noeud.pourquoi}
-        </p>
-      )}
-    </div>
-  )
+  const grille = (activity.payload as ArbrePayload | null)?.grille
+  if (!grille) return null
+  return <GrilleDecision grille={grille} />
 }

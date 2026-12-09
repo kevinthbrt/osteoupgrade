@@ -1,0 +1,17 @@
+{
+  "name": "Espace équipe OsteoUpgrade × MyOsteoflow",
+  "short_name": "Équipe",
+  "description": "Le cockpit de l'équipe : boîte mail, clients, tâches, idées, calendrier éditorial, compta.",
+  "id": "/equipe",
+  "start_url": "/equipe",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#7c3aed",
+  "lang": "fr",
+  "icons": [
+    { "src": "/equipe-app/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/equipe-app/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/equipe-app/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

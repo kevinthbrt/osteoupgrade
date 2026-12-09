@@ -247,6 +247,56 @@
   text-decoration: underline;
 }
 
+/* Mise en évidence dans les sections, volontairement limitée à quatre
+   procédés pour rester lisible :
+   - mark : l'idée essentielle d'un paragraphe (une ou deux au plus),
+     surlignée au stabilo, le trait se dessine à l'apparition ;
+   - .chiffre : un chiffre clé, en violet ;
+   - strong : un terme ou un intitulé (« Premier fait ») ;
+   - .alerte : un signe grave, en rouge, réservé aux chapitres de tri. */
+.region-html mark {
+  color: #0f172a;
+  background-color: transparent;
+  background-image: linear-gradient(transparent 38%, #fde68a 38%, #fde68a 94%, transparent 94%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  padding: 0 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: surligne 0.9s 0.35s ease-out both;
+}
+
+@keyframes surligne {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+
+.region-html .chiffre {
+  font-weight: 800;
+  color: #6d28d9;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.region-html .alerte {
+  font-weight: 700;
+  color: #be123c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .region-html mark { animation: none; }
+}
+
+/* Visuels des chapitres animés (components/regions/anime/visuels). */
+.visuel-entre { animation: visuel-entre 0.45s ease-out both; }
+@keyframes visuel-entre {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visuel-entre { animation: none; }
+}
+
 /* Champ de rédaction de la newsletter (components/newsletter/RichText.tsx).
    Tailwind remet les listes et le gras à zéro : sans ces règles, une liste
    écrite dans l'éditeur n'aurait pas de puces alors qu'elle en aura dans
@@ -268,3 +318,285 @@
 }
 
 .newsletter-richtext li { margin-bottom: 0.25rem; }
+
+/* Parcours animés : les personnages respirent au repos et réagissent par une
+   animation courte (apparition, saut, tremblement) avant de revenir au repos.
+   Seuls transform et opacity sont animés, pour rester fluide sur mobile. */
+.perso-repos { animation: perso-respire 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.perso-apparait { animation: perso-apparait 0.45s cubic-bezier(.3, 1.6, .5, 1); transform-origin: 50% 100%; }
+.perso-saute { animation: perso-saute 0.7s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 50% 100%; }
+.perso-tremble { animation: perso-tremble 0.5s ease-in-out; }
+.bulle-entre { animation: bulle-entre 0.35s ease-out; }
+.etape-entre { animation: etape-entre 0.4s ease-out; }
+.fin-coche { stroke-dasharray: 40; animation: fin-coche 0.6s 0.2s ease-out both; }
+
+@keyframes perso-respire { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 0.985) translateY(1px); } }
+@keyframes perso-apparait { 0% { transform: scale(.85, 1.12); opacity: .4; } 60% { transform: scale(1.06, .95); opacity: 1; } 100% { transform: none; } }
+@keyframes perso-saute { 0% { transform: translateY(0) scale(1.08, .9); } 35% { transform: translateY(-24px) scale(.95, 1.06); } 70% { transform: translateY(0) scale(1.06, .94); } 100% { transform: none; } }
+@keyframes perso-tremble { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px) rotate(-3deg); } 40% { transform: translateX(7px) rotate(2deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@keyframes bulle-entre { from { transform: translateY(6px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes etape-entre { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fin-coche { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .perso-repos, .perso-apparait, .perso-saute, .perso-tremble, .bulle-entre, .etape-entre, .fin-coche { animation: none; }
+}
+
+/* Parcours animés : icônes d'émotion, entrées en scène. */
+.emotion-surgit { animation: emotion-surgit 0.5s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 100%; }
+.emotion-flotte { animation: emotion-flotte 2.4s ease-in-out 0.5s infinite; }
+@keyframes emotion-surgit { 0% { transform: translateY(8px) scale(.3); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes emotion-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.curseur-ecriture::after { content: "▍"; margin-left: 1px; animation: curseur 0.8s steps(1) infinite; color: #8b5cf6; }
+@keyframes curseur { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .emotion-surgit, .emotion-flotte, .curseur-ecriture::after { animation: none; }
+}
+
+/* Parcours animés : les plans (scènes entières illustrées) zooment lentement,
+   et un changement de plan se fait en fondu. */
+.plan-zoom { animation: plan-zoom 16s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+.plan-entre { animation: plan-entre 0.6s ease-out, plan-zoom 16s ease-in-out 0.6s infinite alternate; }
+@keyframes plan-zoom { from { transform: scale(1); } to { transform: scale(1.07); } }
+@keyframes plan-entre { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .plan-zoom, .plan-entre { animation: none; }
+}
+
+/* Académie : la figure apparaît et flotte doucement, le panneau de la région
+   choisie glisse à chaque changement de zone. */
+@keyframes academie-flotte {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes academie-entre {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.academie-figure {
+  animation: academie-entre 0.6s ease-out both;
+}
+.academie-flotte {
+  animation: academie-flotte 6s ease-in-out 0.6s infinite;
+}
+.academie-panneau {
+  animation: academie-entre 0.35s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .academie-figure,
+  .academie-flotte,
+  .academie-panneau {
+    animation: none;
+  }
+}
+
+/* ── Thème de Noël (components/noel/Noel.tsx) ──────────────────────────── */
+
+.noel-neige {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+.noel-neige-locale {
+  position: absolute;
+  z-index: 0;
+}
+.noel-flocon {
+  position: absolute;
+  top: -24px;
+  line-height: 1;
+  color: #93c5fd;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.95), 0 0 1px rgba(59, 130, 246, 0.5);
+  animation-name: noel-chute, noel-balance;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  animation-direction: normal, alternate;
+  will-change: transform;
+}
+.dark .noel-flocon {
+  color: #ffffff;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+}
+@keyframes noel-chute {
+  from { top: -24px; }
+  to { top: 102%; }
+}
+@keyframes noel-balance {
+  from { transform: translateX(0) rotate(0deg); }
+  to { transform: translateX(var(--noel-derive, 30px)) rotate(160deg); }
+}
+
+.noel-guirlande {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 16px;
+  display: flex;
+  justify-content: space-between;
+  overflow: hidden;
+  pointer-events: none;
+  padding: 0 6px;
+  z-index: 1;
+}
+.noel-guirlande-fil {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 10px;
+}
+.noel-guirlande-fil path {
+  stroke: #166534;
+  stroke-width: 0.8;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.noel-ampoule {
+  position: relative;
+  flex: 0 0 auto;
+  margin-top: 3px;
+  width: 6px;
+  height: 9px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--noel-couleur);
+  box-shadow: 0 0 6px 1px var(--noel-couleur);
+  animation: noel-scintille 2.4s ease-in-out infinite;
+}
+.noel-ampoule:nth-child(odd) { margin-top: 6px; }
+.noel-ampoule::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: -3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: #3f3f46;
+}
+@keyframes noel-scintille {
+  0%, 100% { opacity: 1; box-shadow: 0 0 7px 2px var(--noel-couleur); }
+  50% { opacity: 0.45; box-shadow: 0 0 1px 0 var(--noel-couleur); }
+}
+
+.noel-bonnet {
+  position: absolute;
+  pointer-events: none;
+  transform: rotate(-18deg);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+  z-index: 2;
+}
+
+.noel-bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  color: #94a3b8;
+  transition: color 0.2s, background-color 0.2s;
+}
+.noel-bouton:hover { background-color: rgba(148, 163, 184, 0.15); }
+.noel-bouton-actif { color: #3b82f6; }
+.noel-bouton-actif svg { animation: noel-tourne 12s linear infinite; }
+@keyframes noel-tourne { to { transform: rotate(360deg); } }
+
+.noel-banniere {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  background-color: #b91c1c;
+  background-image: radial-gradient(circle at 85% 20%, rgba(250, 204, 21, 0.25), transparent 45%), linear-gradient(120deg, #7f1d1d 0%, #b91c1c 45%, #dc2626 100%);
+  box-shadow: 0 10px 30px -12px rgba(185, 28, 28, 0.55);
+}
+@media (min-width: 640px) {
+  .noel-banniere { padding: 1.25rem 1.75rem; }
+}
+.noel-banniere::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  background:
+    radial-gradient(circle at 10px 14px, #fff 10px, transparent 11px) 0 0 / 28px 14px repeat-x;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.noel-boule { animation: noel-scintille-boule 2s ease-in-out infinite; }
+@keyframes noel-scintille-boule { 50% { opacity: 0.55; } }
+.noel-etoile { transform-origin: 40px 9px; animation: noel-etoile 3s ease-in-out infinite; }
+@keyframes noel-etoile { 50% { transform: scale(1.15); filter: drop-shadow(0 0 4px #fde047); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .noel-neige { display: none; }
+  .noel-ampoule,
+  .noel-bouton-actif svg,
+  .noel-boule,
+  .noel-etoile { animation: none; }
+}
+
+/* ── Espace équipe sur téléphone ─────────────────────────────────────────
+ * Safari sur iPhone zoome dès qu'on touche un champ dont le texte fait moins
+ * de 16 px, et la page reste ensuite agrandie : on peut la faire glisser de
+ * côté. Tous les champs de l'espace (pages admin intégrées comprises) passent
+ * donc à 16 px sur petit écran. `overflow-x: clip` garde la page à la largeur
+ * de l'écran sans créer de zone de défilement (les barres collantes restent
+ * collantes, ce que `hidden` casserait). */
+@media (max-width: 1023px) {
+  .espace-equipe input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  .espace-equipe textarea,
+  .espace-equipe select {
+    font-size: 16px !important;
+  }
+}
+/* Une colonne de grille ne s'élargit jamais pour loger un texte long : il
+ * se coupe ou passe à la ligne. Sans cette règle, un seul titre de
+ * publication poussait toute une carte hors de l'écran. `:where` lui donne
+ * une priorité nulle : une largeur minimale écrite sur l'élément l'emporte. */
+:where(.espace-equipe .grid > *) {
+  min-width: 0;
+}
+.espace-equipe select,
+.espace-equipe input,
+.espace-equipe textarea {
+  max-width: 100%;
+}
+.espace-equipe {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+/* Fiches mémoire : à l'impression, seule la fiche sort, sans le cadre du site. */
+@media print {
+  body:has(.fiche-memoire) aside,
+  body:has(.fiche-memoire) .noel-neige,
+  body:has(.fiche-memoire) .noel-guirlande,
+  body:has(.fiche-memoire) button.fixed,
+  body:has(.fiche-memoire) .fixed {
+    display: none !important;
+  }
+  body:has(.fiche-memoire) main {
+    margin-left: 0 !important;
+  }
+  body:has(.fiche-memoire) main > div {
+    padding: 0 !important;
+  }
+  .fiche-memoire {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  @page {
+    margin: 12mm;
+  }
+  /* Fiches mémoire : un peu réduites pour tenir sur une feuille recto-verso.
+     Le zoom porte sur la racine, sinon la pagination ignore la réduction. */
+  html:has(.fiche-compacte) {
+    zoom: 0.8;
+  }
+}

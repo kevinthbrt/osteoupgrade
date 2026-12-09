@@ -1,3 +1,4 @@
+import type { Visuel } from '@/components/regions/anime/visuels/types'
 /**
  * Parcours régionaux : types partagés et libellés d'affichage.
  *
@@ -40,6 +41,8 @@ export type RegionChapter = {
   estimated_minutes: number | null
   order_index: number
   is_free_access: boolean
+  /** Chapitre affiché dans le lecteur pas à pas, avec personnages. */
+  anime?: boolean
 }
 
 export type SectionCallout =
@@ -52,6 +55,12 @@ export type RegionSection = {
   body_html: string
   callout: SectionCallout
   order_index: number
+  /** Personnage facultatif qui accompagne la section (voir lib/personnages.ts). */
+  personnage?: string | null
+  expression?: string | null
+  replique?: string | null
+  /** Visuels interactifs du chapitre animé (components/regions/anime/visuels/types.ts). */
+  visuels?: Visuel[] | null
 }
 
 export type TechniqueApproach =
@@ -97,6 +106,7 @@ export const PART_ORDER = [
   'Classer pour décider',
   'Répertoire des tableaux cliniques',
   'Traiter',
+  'Situations particulières',
   'Déjouer les pièges',
   'Orienter',
   'Intégrer',
@@ -206,33 +216,78 @@ export type ActivityKind =
   | 'probabilite'
   | 'tri_drapeaux'
   | 'arbre_decision'
+  | 'scene'
+  | 'que_dire'
+  | 'trouver_niveau'
+
+/** Charge d'une activité « arbre de décision ». */
+export type ArbrePayload = {
+  grille?: GrillePayload
+}
 
 /**
- * Arbre de décision : un dictionnaire de nœuds et la clé du premier.
+ * Arbre de décision organisé sur les quatre axes de « Croiser les axes ».
  *
- * Les nœuds « question » portent l'axe de raisonnement auquel ils appartiennent,
- * ce qui permet d'afficher le chemin parcouru en montrant sur quoi la décision
- * s'est jouée. Les nœuds « conclusion » portent un ton, qui décide de la couleur
- * de la carte finale : urgence, orienter ou traiter.
+ * Trois sortes de nœuds. Une question oriente vers le nœud suivant. Un constat
+ * est une ligne de la conclusion : on le lit, puis on continue vers `suite`.
+ * Une conclusion arrête le raisonnement : ce sont les orientations du tri de
+ * sécurité, après lesquelles tout le reste est sans objet. La synthèse, enfin,
+ * rassemble les constats du chemin suivi en quatre lignes.
  */
-export type ArbreNoeud =
+export type GrilleAxeCle = 'securite' | 'mecanisme' | 'profil' | 'intention' | 'risque' | 'tableau'
+
+export type GrilleAxe = {
+  cle: GrilleAxeCle
+  /** Numéro de l'axe dans la grille ; absent pour ce qui n'est pas un axe. */
+  numero?: number
+  /** Une étape rattachée à un axe, comme la première intention au profil. */
+  rattache?: GrilleAxeCle
+  titre: string
+  question: string
+  chapitre?: string
+}
+
+export type GrilleNoeud =
   | {
       type: 'question'
-      axe?: string
+      axe: GrilleAxeCle
+      chapitre?: string
       texte: string
       options: { label: string; vers: string }[]
     }
   | {
+      type: 'constat'
+      axe: GrilleAxeCle
+      titre: string
+      conduite: string
+      pourquoi?: string
+      suite: string
+    }
+  | {
       type: 'conclusion'
+      axe: GrilleAxeCle
       ton: 'urgence' | 'orienter' | 'traiter'
       titre: string
       conduite: string
       pourquoi?: string
     }
+  | { type: 'synthese'; titre: string; texte: string }
 
-export type ArbrePayload = {
+export type GrillePayload = {
+  version: 2
   racine: string
-  noeuds: Record<string, ArbreNoeud>
+  axes: GrilleAxe[]
+  noeuds: Record<string, GrilleNoeud>
+  consigne?: string
+  explication?: string
+}
+
+/**
+ * La consigne affichée au-dessus d'une activité. L'arbre en quatre axes porte
+ * la sienne, rangée avec lui tant que l'ancien arbre reste en base.
+ */
+export function consigneActivite(activity: { prompt?: string | null; payload?: any }): string | null {
+  return activity.payload?.grille?.consigne ?? activity.prompt ?? null
 }
 
 export type RegionActivity = {
@@ -244,6 +299,8 @@ export type RegionActivity = {
   payload: any
   explanation: string | null
   order_index: number
+  /** order_index de la section après laquelle l'activité s'affiche ; null : en fin de chapitre. */
+  after_section?: number | null
 }
 
 /**

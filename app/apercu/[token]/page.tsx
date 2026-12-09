@@ -1,12 +1,13 @@
 import { notFound } from 'next/navigation'
 import { supabaseAdmin } from '@/lib/supabase-server'
-import ArbreDecisionVisuel from '@/components/regions/ArbreDecisionVisuel'
+import { GrilleCarte } from '@/components/regions/GrilleDecision'
 import {
   APPROACH_LABELS,
   EVIDENCE_LABELS,
   KIND_LABELS,
   PATHOLOGY_ROLE_LABELS,
   SOURCE_TYPE_LABELS,
+  consigneActivite,
   formatDuration,
   sortParts,
   type RegionChapterKind,
@@ -310,15 +311,6 @@ export default async function PageApercu({ params }: { params: { token: string }
                         </span>
                       ))}
                     </span>
-                    {!lien.questionnaire?.traduction_officielle && (
-                      <span className="mt-0.5 block text-xs text-amber-700">
-                        Formulation non officiellement validée
-                        {lien.questionnaire?.licence_statut !== 'libre' &&
-                          lien.questionnaire?.licence_statut !== 'obtenue' &&
-                          `, licence à régler auprès de ${lien.questionnaire?.licence || 'son détenteur'}`}
-                        .
-                      </span>
-                    )}
                   </div>
                 ))}
               </Bloc>
@@ -329,7 +321,7 @@ export default async function PageApercu({ params }: { params: { token: string }
                 {(par.activities[chapter.id] || []).map((activity: Row) => (
                   <div key={activity.id} className="text-sm text-slate-700">
                     <strong>{activity.title}</strong>
-                    {activity.prompt && <span className="block text-slate-600">{activity.prompt}</span>}
+                    {consigneActivite(activity) && <span className="block text-slate-600">{consigneActivite(activity)}</span>}
                     <CorrigeActivite activity={activity} />
                     {activity.explanation && (
                       <span className="mt-1 block italic text-slate-500">{activity.explanation}</span>
@@ -467,7 +459,7 @@ function CorrigeActivite({ activity }: { activity: Row }) {
     // sur laquelle il peut juger, une liste à plat ne dirait rien des branches.
     return (
       <div className="mt-2">
-        <ArbreDecisionVisuel payload={payload} />
+        {payload.grille && <GrilleCarte grille={payload.grille} />}
       </div>
     )
   }
