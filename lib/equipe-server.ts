@@ -221,6 +221,7 @@ export async function envoyerPush(
 export function categorieAlerte(type: string, titre: string): { categorie: NotifCategorie; url: string } {
   if (type === 'inbox') return { categorie: 'email', url: '/equipe/emails' }
   if (type === 'signup') return { categorie: 'inscription', url: '/equipe/clients' }
+  if (titre.startsWith('Apporteur')) return { categorie: 'vente', url: '/equipe/apporteurs' }
   if (type === 'new_subscription' || type === 'referral' || type === 'partner_discount') return { categorie: 'vente', url: '/equipe/compta' }
   if (type === 'bug_report') return { categorie: 'alerte', url: '/equipe/support' }
   if (titre.startsWith('[Support')) return { categorie: 'support', url: '/equipe/support' }

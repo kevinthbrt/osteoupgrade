@@ -8,7 +8,7 @@ export default function PolitiqueConfidentialitePage() {
         <header className="space-y-3">
           <h1 className="text-3xl font-bold text-slate-900">Politique de confidentialité</h1>
           <p className="text-slate-600">
-            Dernière mise à jour : <strong>8 juillet 2026</strong>
+            Dernière mise à jour : <strong>9 décembre 2026</strong>
           </p>
         </header>
 
@@ -48,7 +48,13 @@ export default function PolitiqueConfidentialitePage() {
             <li>Facturation & paiements (obligation légale / contrat).</li>
             <li>Support client (intérêt légitime).</li>
             <li>Amélioration produit & sécurité (intérêt légitime).</li>
+            <li>Rémunération des partenaires apporteurs (exécution du contrat qui nous lie à eux, intérêt légitime).</li>
           </ul>
+          <p className="text-slate-700">
+            Si vous vous abonnez avec le code d’un partenaire apporteur, ou si ce partenaire nous a signalé votre intérêt avec votre accord,
+            nous lui communiquons, pour le calcul de sa commission, vos nom et prénom, la date de votre souscription, l’offre choisie et les
+            montants encaissés. Le partenaire est tenu de ne les utiliser qu’à cette fin et de les garder confidentielles.
+          </p>
         </section>
 
         <section className="space-y-4">

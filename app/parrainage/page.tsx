@@ -27,6 +27,7 @@ export default function ParrainagePage() {
   const [referralCode, setReferralCode] = useState<string | null>(null)
   const [earnings, setEarnings] = useState<any>(null)
   const [copied, setCopied] = useState<'code' | 'link' | null>(null)
+  const [apporteur, setApporteur] = useState(false)
 
   useEffect(() => { loadData() }, [])
 
@@ -41,6 +42,9 @@ export default function ParrainagePage() {
         if (codeRes.ok) { const d = await codeRes.json(); setReferralCode(d.referralCode) }
         if (earningsRes.ok) { const d = await earningsRes.json(); setEarnings(d) }
       }
+      // Un partenaire apporteur touche une commission à la place du mois
+      // offert : on le renvoie vers son espace dédié.
+      fetch('/api/apporteur').then((r) => setApporteur(r.ok)).catch(() => {})
     } finally { setLoading(false) }
   }
 
@@ -115,6 +119,16 @@ export default function ParrainagePage() {
           <div className="pointer-events-none absolute bottom-0 left-0 w-72 h-72 bg-indigo-400/25 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '7s', animationDelay: '1s' }} />
 
           <div className="relative space-y-8">
+
+            {apporteur && (
+              <Link href="/apporteur" className="block rounded-2xl bg-violet-600 text-white shadow-xl p-5 hover:bg-violet-700 transition">
+                <p className="font-semibold flex items-center gap-2"><TrendingUp className="h-5 w-5" /> Vous êtes partenaire apporteur</p>
+                <p className="text-sm text-violet-100 mt-1">
+                  Votre code vous rapporte une commission à la place du mois offert. Vos filleuls, vos commissions et vos relevés sont dans votre espace apporteur.
+                </p>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold">Ouvrir mon espace apporteur <ArrowRight className="h-4 w-4" /></span>
+              </Link>
+            )}
 
             {/* Comment ça marche */}
             <div>
