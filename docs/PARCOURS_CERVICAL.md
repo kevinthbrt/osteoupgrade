@@ -17,9 +17,16 @@ praticien) tiennent en un rappel court avec un lien vers le chapitre lombaire.
 
 ## Statut
 
-- **9 décembre 2026** : ébauche du sommaire, à valider par l'équipe avant
-  toute rédaction. Les outils et sources cités ci-dessous sont des pistes :
-  chacun sera vérifié à la source au moment d'écrire le chapitre.
+- **9 décembre 2026** : sommaire validé. Les outils et sources cités
+  ci-dessous sont des pistes : chacun est vérifié à la source au moment
+  d'écrire le chapitre.
+- **Lot 1 rédigé et en base** (module `cervical` en brouillon, migration
+  `20261209_cervical_01_comprendre_trier.sql`) : `epidemiologie`,
+  `classification`, `valeur-des-tests`, `drapeaux-rouges`. Au passage, la
+  fiche du test de Sharp-Purser a été corrigée (Uitvlugt 1988 : Se 69 %,
+  Sp 96 %).
+- **Prochain lot** : myélopathie, artères cervicales, traumatisme et règle
+  canadienne, charnière cranio-cervicale.
 
 ## Sommaire proposé
 
@@ -124,8 +131,10 @@ risque), répertoire des tableaux propre au cou.
 
 ## Ce qui reste à décider
 
-- Les personnages : quels patients récurrents, et les nouvelles images
-  (vertèbres cervicales, patients propres au cou).
+- Les personnages : de nouvelles têtes, dans le même esprit que le
+  lombaire. Patients déjà nommés dans le texte : Mme Roux (38 ans, cou et
+  céphalées sur écran) et M. Benali (46 ans, douleur dans le bras). Casting
+  complet et images à arrêter avant la mise en scène.
 - Les briques à créer : tests cervicaux manquants dans `orthopedic_tests`,
   questionnaires (Neck Disability Index, Dizziness Handicap Inventory),
   exercices.
