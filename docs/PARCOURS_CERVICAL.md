@@ -129,12 +129,31 @@ risque), répertoire des tableaux propre au cou.
 |---|---|
 | L'arbre de décision cervical | Grille en quatre axes, comme le lombaire |
 
+## Les personnages
+
+Mêmes guides que le lombaire (ostéopathes, scientifique, gourou), nouveaux
+patients. Les noms déjà pris par le lombaire (Léa, Mme Lefèvre, M. Garnier…)
+ne sont pas réutilisés.
+
+| Personnage (id) | Profil | Rôle dans le parcours |
+|---|---|---|
+| Mme Roux (`roux`) | 38 ans, graphiste | Céphalée cervicogénique, travail sur écran, posture |
+| M. Benali (`benali`) | 46 ans, plombier | Radiculopathie, examen neurologique, cluster de Wainner |
+| Camille (`camille`) | 27 ans, commerciale | Coup du lapin, règle canadienne, pronostic |
+| Mme Colin (`colin`) | 76 ans, retraitée | Vertiges, peur de tomber, fracture du sujet âgé |
+| M. Vasseur (`vasseur`) | 64 ans, professeur retraité | Mains maladroites : le piège de la myélopathie |
+| La vertèbre cervicale (`cervicale`) | Personnage anatomique | Mécanismes, à la première personne |
+
+Attitudes communes : neutre, douleur (main sur la nuque), inquiet, raconte,
+reflechit, soulage. Attitudes propres : `roux/cephalee`, `roux/ecran`,
+`benali/bras`, `benali/main-sur-tete`, `camille/raide`, `colin/vertige`,
+`vasseur/boutons`. Vertèbre : neutre, inquiet, perplexe, fier.
+
 ## Ce qui reste à décider
 
-- Les personnages : de nouvelles têtes, dans le même esprit que le
-  lombaire. Patients déjà nommés dans le texte : Mme Roux (38 ans, cou et
-  céphalées sur écran) et M. Benali (46 ans, douleur dans le bras). Casting
-  complet et images à arrêter avant la mise en scène.
+- Les images des personnages : prompts déposés le 9 décembre dans
+  `Parcours animés/2-a-generer` sur le Mac (planches dans `casting/`),
+  en attente de génération.
 - Les briques à créer : tests cervicaux manquants dans `orthopedic_tests`,
   questionnaires (Neck Disability Index, Dizziness Handicap Inventory),
   exercices.
