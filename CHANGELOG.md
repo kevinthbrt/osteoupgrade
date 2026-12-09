@@ -11,6 +11,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 - **Patient du jour** : le même cas pour tous dans la journée n’apportait rien de plus que le simulateur. Remplacé par la carte d’entraînement.
 - **Chapitre « Cas cliniques intégratifs »** du parcours lombaire : ses six cas faisaient doublon avec le simulateur. L’arbre de décision devient le chapitre 40.
+- **Ancien arbre de décision et anciens champs du simulateur** (conclusion attendue unique, dossier du patient destiné au modèle de langage) : remplacés par l’arbre en quatre axes et les réponses écrites de chaque cas, ils ne servaient plus.
 
 ### Ajouté
 

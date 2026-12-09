@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation'
 import { supabaseAdmin } from '@/lib/supabase-server'
-import ArbreDecisionVisuel from '@/components/regions/ArbreDecisionVisuel'
 import { GrilleCarte } from '@/components/regions/GrilleDecision'
 import {
   APPROACH_LABELS,
@@ -460,7 +459,7 @@ function CorrigeActivite({ activity }: { activity: Row }) {
     // sur laquelle il peut juger, une liste à plat ne dirait rien des branches.
     return (
       <div className="mt-2">
-        {payload.grille ? <GrilleCarte grille={payload.grille} /> : <ArbreDecisionVisuel payload={payload} />}
+        {payload.grille && <GrilleCarte grille={payload.grille} />}
       </div>
     )
   }

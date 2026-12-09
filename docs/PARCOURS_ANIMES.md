@@ -377,9 +377,9 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   la conduite (sténose, ceinture pelvienne, charnière, clunéaux). L’ancien
   arbre n’avait pas d’axe 4, plaçait les tableaux avant le profil et
   obligeait à choisir entre extension et manipulation. Le nouvel arbre vit
-  dans `payload.grille`, à côté de l’ancien (`racine`, `noeuds`) que lit
-  encore la version en production : une migration de nettoyage le
-  retirera après fusion. Composant `components/regions/GrilleDecision.tsx` :
+  dans `payload.grille` ; l’ancien (`racine`, `noeuds`) et son composant
+  `ArbreDecisionVisuel` ont été retirés après fusion
+  (`…_125_nettoyage_apres_fusion.sql`). Composant `components/regions/GrilleDecision.tsx` :
   déroulé pas à pas avec une conclusion en quatre lignes, ou carte
   complète par bandes d’axe, chaque question renvoyant à son chapitre.
 - **Simulateur sans IA, le 6 décembre** (`…_101_simulateur_sans_ia.sql`) :
@@ -430,8 +430,8 @@ sections. Depuis le lot 2, chaque migration de chapitre pose ses visuels.
   tableau évocateur, les mots qui changent l’attente, ce qui doit faire
   changer d’hypothèse ; 21, les quatre tableaux de voisinage comparés. Plan
   « Huit ans plus tard » intégré (`…_106_plan_fausses_croyances.sql`).
-- **Ensuite** : la migration de nettoyage de l’ancien arbre et des anciens champs du
-  simulateur après fusion.
+- **Nettoyage après fusion, le 9 décembre** (`…_125_nettoyage_apres_fusion.sql`) :
+  ancien arbre, `expected.issue` et colonne `secret` du simulateur retirés.
   Par lots de quatre : relecture entre deux lots, prompts des plans donnés
   d’un coup. Pour chaque chapitre : proposer le scénario, écrire les prompts
   des images manquantes, passer les sections au crible des visuels
@@ -788,7 +788,7 @@ obtiennent les mêmes réponses.
 - **Interroger** : 35 questions en cinq thèmes (histoire, douleur, drapeaux
   rouges, antécédents, vie et vécu), catalogue `QUESTIONS` de
   `lib/region-simulation.ts`. Chaque cas écrit ses réponses dans la colonne
-  `reponses` (tirées de son dossier, colonne `secret`) ; à défaut, la
+  `reponses` ; à défaut, la
   réponse ordinaire du catalogue. Le patient change d’expression selon la
   question, une question déjà posée est simplement répétée, et « Ce que le
   patient vous a dit » range les réponses par thème.
@@ -806,8 +806,8 @@ obtiennent les mêmes réponses.
   tableau, le piège. Trois étoiles : bonne décision à l’axe 1, tous les
   axes justes, rien de clé oublié.
 
-Les anciens champs (`expected.issue`, `secret`) restent en base tant que la
-version en production les lit.
+Les anciens champs (`expected.issue`, colonne `secret`) ont été retirés le
+9 décembre, après fusion.
 
 Les patients simulés gardent leur prénom ; un personnage les incarne
 (`acteurDuPatient`) : M. Dupont pour les hommes de 50 ans et plus, Thomas
