@@ -25,6 +25,12 @@ praticien) tiennent en un rappel court avec un lien vers le chapitre lombaire.
   `classification`, `valeur-des-tests`, `drapeaux-rouges`. Au passage, la
   fiche du test de Sharp-Purser a été corrigée (Uitvlugt 1988 : Se 69 %,
   Sp 96 %).
+- **Lot 1 mis en scène** (`20261209_cervical_02_mise_en_scene_lot1.sql`) :
+  personnages et répliques à chaque section, 8 visuels interactifs (courbe
+  d'un épisode, trois faits, les quatre grades, les quatre catégories, tests
+  du bras, clusters de Wainner et de Cook, conduite graduée), tests placés
+  dans leur section, mode animé. Méthode retenue : chaque lot est mis en
+  scène juste après sa rédaction.
 - **Prochain lot** : myélopathie, artères cervicales, traumatisme et règle
   canadienne, charnière cranio-cervicale.
 
@@ -144,16 +150,17 @@ ne sont pas réutilisés.
 | M. Vasseur (`vasseur`) | 64 ans, professeur retraité | Mains maladroites : le piège de la myélopathie |
 | La vertèbre cervicale (`cervicale`) | Personnage anatomique | Mécanismes, à la première personne |
 
-Attitudes communes : neutre, douleur (main sur la nuque), inquiet, raconte,
+Images livrées le 9 décembre (`public/personnages/<id>/`, originaux dans
+`Parcours animés/4-livrees/personnages/` sur le Mac, planches dans
+`1-references/`). Attitudes communes : neutre, douleur (main sur la nuque), inquiet, raconte,
 reflechit, soulage. Attitudes propres : `roux/cephalee`, `roux/ecran`,
 `benali/bras`, `benali/main-sur-tete`, `camille/raide`, `colin/vertige`,
 `vasseur/boutons`. Vertèbre : neutre, inquiet, perplexe, fier.
 
 ## Ce qui reste à décider
 
-- Les images des personnages : prompts déposés le 9 décembre dans
-  `Parcours animés/2-a-generer` sur le Mac (planches dans `casting/`),
-  en attente de génération.
+- Les plans (scènes entières) et les couvertures de parties du cervical :
+  à prévoir au fil des lots. Sans plan, une partie n'a pas de couverture.
 - Les briques à créer : tests cervicaux manquants dans `orthopedic_tests`,
   questionnaires (Neck Disability Index, Dizziness Handicap Inventory),
   exercices.
