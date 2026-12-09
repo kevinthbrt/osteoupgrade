@@ -220,33 +220,8 @@ export type ActivityKind =
   | 'que_dire'
   | 'trouver_niveau'
 
-/**
- * Arbre de décision : un dictionnaire de nœuds et la clé du premier.
- *
- * Les nœuds « question » portent l'axe de raisonnement auquel ils appartiennent,
- * ce qui permet d'afficher le chemin parcouru en montrant sur quoi la décision
- * s'est jouée. Les nœuds « conclusion » portent un ton, qui décide de la couleur
- * de la carte finale : urgence, orienter ou traiter.
- */
-export type ArbreNoeud =
-  | {
-      type: 'question'
-      axe?: string
-      texte: string
-      options: { label: string; vers: string }[]
-    }
-  | {
-      type: 'conclusion'
-      ton: 'urgence' | 'orienter' | 'traiter'
-      titre: string
-      conduite: string
-      pourquoi?: string
-    }
-
+/** Charge d'une activité « arbre de décision ». */
 export type ArbrePayload = {
-  racine: string
-  noeuds: Record<string, ArbreNoeud>
-  /** L'arbre réorganisé sur les quatre axes, prioritaire quand il est présent. */
   grille?: GrillePayload
 }
 
