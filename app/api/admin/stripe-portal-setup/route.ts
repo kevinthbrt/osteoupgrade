@@ -89,7 +89,7 @@ async function construireParametres(grille: Grille) {
     },
     default_return_url: RETOUR,
     features: {
-      customer_update: { enabled: true, allowed_updates: ['name', 'email', 'address', 'phone'] },
+      customer_update: { enabled: true, allowed_updates: ['name', 'email', 'address', 'phone', 'tax_id'] },
       invoice_history: { enabled: true },
       payment_method_update: { enabled: true },
       subscription_cancel: {
