@@ -35,8 +35,27 @@ praticien) tiennent en un rappel court avec un lien vers le chapitre lombaire.
   `ch4`) et leurs scènes dialoguées
   (`20261210_cervical_03_scenes_ouverture_lot1.sql`). Les plans des chapitres
   1 et 4 servent de couverture aux parties « Comprendre » et « Trier ».
-- **Prochain lot** : myélopathie, artères cervicales, traumatisme et règle
-  canadienne, charnière cranio-cervicale.
+- **Lot 2 rédigé et en base** (10 décembre,
+  `20261210_cervical_04_trier_lot2.sql`) : `traumatisme` (règle canadienne,
+  NEXUS, sujet âgé), `arteres-cervicales` (dissection, risque réel, tests
+  positionnels abandonnés, décret 2007-435), `myelopathie` (signes, cluster de
+  Cook, sévérité mJOA et conduite AO Spine), `douleur-non-cervicale` (cœur,
+  apex pulmonaire, méningite, hémorragie méningée, artérite à cellules
+  géantes, thyroïdite subaiguë). Sources lues pour chaque chiffre ; Légifrance
+  refusant les robots, le décret a été lu dans sa version publiée par l'ARS.
+- **Lot 2 mis en scène** (`20261210_cervical_05_mise_en_scene_lot2.sql`) :
+  personnages et répliques, 10 visuels (règle canadienne en frise, compteur
+  NEXUS, barres des deux règles, signes d'alerte de la dissection, avant tout
+  geste, ce que raconte le patient myélopathique, sévérité et conduite,
+  conduite à tenir, compteur des signes de méningite, conduite graduée), tests
+  médullaires et cluster de Cook placés, scènes d'ouverture, mode animé.
+- **Plans du lot 2 à générer** : prompts `plan-cervical-ch5-ouverture` à `ch8`
+  dans `2-a-generer` sur le Mac. Les scènes d'ouverture tournent pour l'instant
+  avec les personnages découpés ; à la livraison des images, ajouter
+  `"plan": "cervical-chN-ouverture", "bulles": "dessous"` à leur payload.
+- **Prochain lot** : rhumatismes inflammatoires et cou (dernier chapitre de
+  « Trier », avec l'instabilité C1-C2), puis la partie « Interroger et
+  examiner ».
 
 ## Sommaire proposé
 
