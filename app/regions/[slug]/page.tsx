@@ -98,6 +98,10 @@ const COUVERTURES_PARTIES: Record<string, Record<string, string>> = {
   Orienter: 'ch38-ouverture',
   Intégrer: 'arbre-ouverture',
   },
+  cervical: {
+    Comprendre: 'cervical-ch1-ouverture',
+    Trier: 'cervical-ch4-ouverture',
+  },
 }
 
 export default function RegionModulePage() {

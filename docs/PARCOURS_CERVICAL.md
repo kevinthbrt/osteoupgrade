@@ -31,6 +31,10 @@ praticien) tiennent en un rappel court avec un lien vers le chapitre lombaire.
   du bras, clusters de Wainner et de Cook, conduite graduée), tests placés
   dans leur section, mode animé. Méthode retenue : chaque lot est mis en
   scène juste après sa rédaction.
+- **Plans d'ouverture du lot 1** (`public/plans/cervical-ch1-ouverture` à
+  `ch4`) et leurs scènes dialoguées
+  (`20261210_cervical_03_scenes_ouverture_lot1.sql`). Les plans des chapitres
+  1 et 4 servent de couverture aux parties « Comprendre » et « Trier ».
 - **Prochain lot** : myélopathie, artères cervicales, traumatisme et règle
   canadienne, charnière cranio-cervicale.
 
@@ -159,8 +163,8 @@ reflechit, soulage. Attitudes propres : `roux/cephalee`, `roux/ecran`,
 
 ## Ce qui reste à décider
 
-- Les plans (scènes entières) et les couvertures de parties du cervical :
-  à prévoir au fil des lots. Sans plan, une partie n'a pas de couverture.
+- Les plans des lots suivants : prompts déposés avec chaque lot, dans
+  `2-a-generer`. Sans plan, une partie n'a pas de couverture.
 - Les briques à créer : tests cervicaux manquants dans `orthopedic_tests`,
   questionnaires (Neck Disability Index, Dizziness Handicap Inventory),
   exercices.
