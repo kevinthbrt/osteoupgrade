@@ -49,10 +49,9 @@ praticien) tiennent en un rappel court avec un lien vers le chapitre lombaire.
   geste, ce que raconte le patient myélopathique, sévérité et conduite,
   conduite à tenir, compteur des signes de méningite, conduite graduée), tests
   médullaires et cluster de Cook placés, scènes d'ouverture, mode animé.
-- **Plans du lot 2 à générer** : prompts `plan-cervical-ch5-ouverture` à `ch8`
-  dans `2-a-generer` sur le Mac. Les scènes d'ouverture tournent pour l'instant
-  avec les personnages découpés ; à la livraison des images, ajouter
-  `"plan": "cervical-chN-ouverture", "bulles": "dessous"` à leur payload.
+- **Plans d'ouverture du lot 2** (`public/plans/cervical-ch5-ouverture` à
+  `ch8`), posés sur les scènes d'ouverture
+  (`20261210_cervical_06_plans_lot2.sql`).
 - **Prochain lot** : rhumatismes inflammatoires et cou (dernier chapitre de
   « Trier », avec l'instabilité C1-C2), puis la partie « Interroger et
   examiner ».
