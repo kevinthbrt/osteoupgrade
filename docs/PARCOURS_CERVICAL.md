@@ -171,6 +171,7 @@ ne sont pas réutilisés.
 | Camille (`camille`) | 27 ans, commerciale | Coup du lapin, règle canadienne, pronostic |
 | Mme Colin (`colin`) | 76 ans, retraitée | Vertiges, peur de tomber, fracture du sujet âgé |
 | M. Vasseur (`vasseur`) | 64 ans, professeur retraité | Mains maladroites : le piège de la myélopathie |
+| M. Diallo (`diallo`, images à générer) | 31 ans, infirmier de nuit, rugby le week-end | Le sportif (brûlure du plexus, retour au jeu), le cou et l'épaule, le torticolis aigu |
 | La vertèbre cervicale (`cervicale`) | Personnage anatomique | Mécanismes, à la première personne |
 
 Images livrées le 9 décembre (`public/personnages/<id>/`, originaux dans
@@ -179,6 +180,12 @@ Images livrées le 9 décembre (`public/personnages/<id>/`, originaux dans
 reflechit, soulage. Attitudes propres : `roux/cephalee`, `roux/ecran`,
 `benali/bras`, `benali/main-sur-tete`, `camille/raide`, `colin/vertige`,
 `vasseur/boutons`. Vertèbre : neutre, inquiet, perplexe, fier.
+
+Diversité : le guide reste l'ostéopathe femme pour tout le parcours cervical,
+et le parcours lombaire n'est pas retouché. La variété passe par les patients
+des chapitres à venir : M. Diallo est le premier (prompts déposés le
+10 décembre, attitudes communes plus `diallo/bras-ballant` et `diallo/pret`).
+Il entre dans `lib/personnages.ts` à la livraison de ses images.
 
 ## Ce qui reste à décider
 
