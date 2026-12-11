@@ -58,6 +58,21 @@ Voir `docs/FUNNELS.md`. Points à ne pas oublier :
 - les tarifs Fondateur sont réservés aux comptes `is_founding_member` : ne
   jamais les pousser depuis un funnel destiné à des prospects.
 
+## Parcours régionaux
+
+Avant de créer ou modifier un parcours, lire `docs/PARCOURS_REGIONAUX.md`,
+section « Créer un nouveau parcours régional ». À retenir :
+
+- un parcours doit permettre une **prise en charge complète** du patient de
+  la région, et s'écrit comme un vrai cours, sources vérifiées, pas comme une
+  transposition du lombaire ;
+- **pas d'ordre entre parcours** : chaque parcours se suit seul. Presque tous
+  les chapitres s'adaptent à la région ; ce qui est strictement identique
+  tient en un rappel court avec un lien vers l'autre parcours, sans recopier ;
+- sommaire validé d'abord, puis rédaction par lots de quatre chapitres.
+
+Parcours cervical en cours : `docs/PARCOURS_CERVICAL.md`.
+
 ## Parcours animés
 
 Chantier en cours : la mise en scène des parcours régionaux avec les
