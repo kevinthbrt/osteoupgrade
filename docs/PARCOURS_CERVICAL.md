@@ -71,8 +71,9 @@ praticien) tiennent en un rappel court avec un lien vers le chapitre lombaire.
   chiffres du test de flexion-rotation, paliers du test cranio-cervical,
   deux usages de la palpation), tests placés, scènes d'ouverture sans plan,
   mode animé. Mme Roux garde sa céphalée gauche du chapitre « Classification ».
-- **Plans du lot 3** : prompts `plan-cervical-ch9` à `ch12-ouverture` déposés
-  sur le Mac ; à poser sur les scènes à la livraison.
+- **Plans d'ouverture du lot 3** (`public/plans/cervical-ch9-ouverture` à
+  `ch12`), posés sur les scènes d'ouverture
+  (`20261211_cervical_09_plans_lot3.sql`).
 - **Prochain lot** : examen neurologique du membre supérieur (dernier
   chapitre de « Interroger et examiner »), puis la partie « Classer pour
   décider ».
