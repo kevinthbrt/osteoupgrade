@@ -52,9 +52,30 @@ praticien) tiennent en un rappel court avec un lien vers le chapitre lombaire.
 - **Plans d'ouverture du lot 2** (`public/plans/cervical-ch5-ouverture` à
   `ch8`), posés sur les scènes d'ouverture
   (`20261210_cervical_06_plans_lot2.sql`).
-- **Prochain lot** : rhumatismes inflammatoires et cou (dernier chapitre de
-  « Trier », avec l'instabilité C1-C2), puis la partie « Interroger et
-  examiner ».
+- **Lot 3 rédigé et en base** (11 décembre, `20261210_cervical_07_lot3.sql`) :
+  `rhumatismes` (charnière C1-C2 de la polyarthrite, tests de la charnière
+  haute, rachis ankylosé, pseudopolyarthrite et critères EULAR/ACR 2012, dent
+  couronnée), `anamnese` (récit, carte des symptômes, tête, bras,
+  traumatisme, questions systématiques, attentes), `drapeaux-jaunes` (renvoi
+  au lombaire pour les outils communs, pronostic du coup du lapin, facteurs
+  de Walton, règle de Ritchie, NDI), `examen-physique` (mobilité,
+  flexion-rotation, flexion cranio-cervicale, erreur de repositionnement,
+  palpation selon Seffinger). Trois formulations adoucies à la relecture des
+  sources (aggravation de l'atteinte C1-C2, fiabilité de la palpation du
+  mouvement, seuil du test de flexion-rotation).
+- **Lot 3 mis en scène** (`20261210_cervical_08_mise_en_scene_lot3.sql`) :
+  personnages et répliques, 11 visuels (fragile ou imitateur, déficit des
+  rachis ankylosés, barème de la pseudopolyarthrite, trois objectifs de
+  l'anamnèse, céphalée cervicogénique comparée à la migraine, questions
+  systématiques, ce qui prédit après un coup du lapin, règle de Ritchie,
+  chiffres du test de flexion-rotation, paliers du test cranio-cervical,
+  deux usages de la palpation), tests placés, scènes d'ouverture sans plan,
+  mode animé. Mme Roux garde sa céphalée gauche du chapitre « Classification ».
+- **Plans du lot 3** : prompts `plan-cervical-ch9` à `ch12-ouverture` déposés
+  sur le Mac ; à poser sur les scènes à la livraison.
+- **Prochain lot** : examen neurologique du membre supérieur (dernier
+  chapitre de « Interroger et examiner »), puis la partie « Classer pour
+  décider ».
 
 ## Sommaire proposé
 
@@ -170,7 +191,7 @@ ne sont pas réutilisés.
 | Camille (`camille`) | 27 ans, commerciale | Coup du lapin, règle canadienne, pronostic |
 | Mme Colin (`colin`) | 76 ans, retraitée | Vertiges, peur de tomber, fracture du sujet âgé |
 | M. Vasseur (`vasseur`) | 64 ans, professeur retraité | Mains maladroites : le piège de la myélopathie |
-| M. Diallo (`diallo`, images à générer) | 31 ans, infirmier de nuit, rugby le week-end | Le sportif (brûlure du plexus, retour au jeu), le cou et l'épaule, le torticolis aigu |
+| M. Diallo (`diallo`) | 31 ans, infirmier de nuit, rugby le week-end | Le sportif (brûlure du plexus, retour au jeu), le cou et l'épaule, le torticolis aigu |
 | La vertèbre cervicale (`cervicale`) | Personnage anatomique | Mécanismes, à la première personne |
 
 Images livrées le 9 décembre (`public/personnages/<id>/`, originaux dans
@@ -182,9 +203,9 @@ reflechit, soulage. Attitudes propres : `roux/cephalee`, `roux/ecran`,
 
 Diversité : le guide reste l'ostéopathe femme pour tout le parcours cervical,
 et le parcours lombaire n'est pas retouché. La variété passe par les patients
-des chapitres à venir : M. Diallo est le premier (prompts déposés le
-10 décembre, attitudes communes plus `diallo/bras-ballant` et `diallo/pret`).
-Il entre dans `lib/personnages.ts` à la livraison de ses images.
+des chapitres à venir : M. Diallo est le premier (attitudes communes plus
+`diallo/bras-ballant` et `diallo/pret`, livrées le 11 décembre et déclarées
+dans `lib/personnages.ts`).
 
 ## Ce qui reste à décider
 

@@ -12,7 +12,7 @@
 
 export type PersonnageId =
   | 'osteo' | 'dupont' | 'thomas' | 'martin' | 'lea' | 'sophie' | 'lefevre' | 'scientifique' | 'disque' | 'vertebre' | 'colonne' | 'bassin'
-  | 'roux' | 'benali' | 'camille' | 'colin' | 'vasseur' | 'cervicale'
+  | 'roux' | 'benali' | 'camille' | 'colin' | 'vasseur' | 'diallo' | 'cervicale'
 
 type Fiche = {
   nom: string
@@ -104,6 +104,8 @@ export const PERSONNAGES: Record<PersonnageId, Fiche> = {
   colin: { nom: 'Mme Colin', role: 'Mme Colin', defaut: 'neutre', expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'vertige'] },
   // M. Vasseur, 64 ans : mains maladroites, myélopathie.
   vasseur: { nom: 'M. Vasseur', role: 'M. Vasseur', defaut: 'neutre', expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'boutons'] },
+  // M. Diallo, 31 ans, infirmier de nuit et rugbyman amateur : torticolis, épaule, sport.
+  diallo: { nom: 'M. Diallo', role: 'M. Diallo', defaut: 'neutre', expressions: ['neutre', 'raconte', 'douleur', 'reflechit', 'soulage', 'inquiet', 'bras-ballant', 'pret'] },
   cervicale: {
     nom: 'La vertèbre cervicale',
     role: 'La vertèbre cervicale',
@@ -255,6 +257,11 @@ const EMOTIONS_PAR_DEFAUT: Record<string, Emotion> = {
   'vasseur/inquiet': 'sueur',
   'vasseur/reflechit': 'question',
   'vasseur/soulage': 'etoiles',
+  'diallo/douleur': 'eclair',
+  'diallo/inquiet': 'sueur',
+  'diallo/reflechit': 'question',
+  'diallo/soulage': 'etoiles',
+  'diallo/bras-ballant': 'eclair',
   'roux/cephalee': 'eclair',
   'benali/bras': 'eclair',
   'colin/vertige': 'etoiles',
