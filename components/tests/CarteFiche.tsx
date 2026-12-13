@@ -35,13 +35,27 @@ export default function CarteFiche({
       <button type="button" onClick={onOuvrir} className="flex h-full flex-col text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
         <div className="relative h-36 w-full shrink-0 overflow-hidden bg-gradient-to-br from-violet-50 via-white to-fuchsia-50">
           {vignette ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={vignette}
-              alt=""
-              loading="lazy"
-              className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${miniature ? 'object-cover' : 'object-contain'}`}
-            />
+            <>
+              {/* Une image de fiche garde ses proportions (un schéma ne doit pas
+                  être rogné) ; un fond flouté de la même image comble les côtés. */}
+              {!miniature && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={vignette}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl"
+                />
+              )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={vignette}
+                alt=""
+                loading="lazy"
+                className={`relative h-full w-full transition-transform duration-500 group-hover:scale-105 ${miniature ? 'object-cover' : 'object-contain'}`}
+              />
+            </>
           ) : zone?.x !== undefined && zone.y !== undefined ? (
             <div className="flex h-full items-center justify-center">
               <Loupe figure={FIGURE_TESTS} point={{ x: zone.x, y: zone.y }} taille={96} zoom={3.2} />
