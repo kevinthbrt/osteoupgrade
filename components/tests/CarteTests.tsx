@@ -1,11 +1,10 @@
 'use client'
 
 import { Lock } from 'lucide-react'
-import { FIGURE } from '@/lib/academie'
-import { ZONES_CORPS } from '@/lib/tests-ortho'
+import { FIGURE_TESTS as FIGURE, ZONES_CORPS } from '@/lib/tests-ortho'
 
 /**
- * Le patient de l'Académie vu de dos, avec un repère par région : le nombre
+ * M. Diallo, le patient des tests, vu de dos, avec un repère par région : le nombre
  * de fiches (tests et clusters) de la région, un cadenas si la région est
  * réservée à l'abonnement, un repère éteint si elle n'a encore aucune fiche.
  */

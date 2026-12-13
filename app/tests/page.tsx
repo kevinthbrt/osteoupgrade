@@ -22,6 +22,7 @@ import {
   ZONES_CORPS,
   ZONES_GENERALES,
   correspond,
+  FIGURE_TESTS,
   forceRvNegatif,
   forceRvPositif,
   formater,
@@ -739,7 +740,7 @@ function PanneauZone({
     <aside className="academie-panneau flex flex-col rounded-3xl border border-violet-200 bg-white p-6 shadow-sm">
       <div className="flex items-center gap-4">
         {zone?.x !== undefined && zone.y !== undefined ? (
-          <Loupe point={{ x: zone.x, y: zone.y }} taille={88} zoom={3} />
+          <Loupe figure={FIGURE_TESTS} point={{ x: zone.x, y: zone.y }} taille={88} zoom={3} />
         ) : (
           <span className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-200 to-fuchsia-200 text-violet-700">
             {zone ? <Brain className="h-9 w-9" /> : <Stethoscope className="h-9 w-9" />}

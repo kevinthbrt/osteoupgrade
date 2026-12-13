@@ -2,13 +2,11 @@
  * Module Tests orthopédiques : zones de la carte du corps, lecture des valeurs
  * diagnostiques et recherche.
  *
- * La carte reprend le patient de l'Académie (`FIGURE`) et les positions de ses
- * zones, avec deux repères en plus (tête et ATM, sacro-iliaque). Les catégories
+ * La carte montre M. Diallo, le patient des tests (`FIGURE_TESTS`), avec un
+ * repère par région. Les catégories
  * sans place sur le corps (neurologique, vasculaire, systémique) forment les
  * « examens généraux », proposés sous la carte.
  */
-
-import { ZONES } from '@/lib/academie'
 
 export type TestOrtho = {
   id: string
@@ -42,24 +40,29 @@ export type ZoneTests = {
   y?: number
 }
 
-const position = (id: string) => {
-  const z = ZONES.find((zone) => zone.id === id)
-  return z ? { x: z.x, y: z.y } : {}
+/**
+ * M. Diallo, le patient des tests, vu de dos (image détourée, fond
+ * transparent). Les repères ci-dessous sont mesurés sur cette image : à
+ * remesurer si elle change.
+ */
+export const FIGURE_TESTS = {
+  image: '/personnages/diallo/dos.webp',
+  ratio: 519 / 1200,
 }
 
 /** Les repères posés sur le corps, de la tête aux pieds. */
 export const ZONES_CORPS: ZoneTests[] = [
-  { id: 'tete', nom: 'Tête et ATM', categories: ['ATM', 'Crâne'], x: 58, y: 11 },
-  { id: 'cervical', nom: 'Cervicales', categories: ['Cervical'], ...position('cervicales') },
-  { id: 'epaule', nom: 'Épaule', categories: ['Épaule'], ...position('epaule') },
-  { id: 'thoracique', nom: 'Dorsales et côtes', categories: ['Thoracique', 'Côtes'], ...position('dorsales') },
-  { id: 'coude', nom: 'Coude', categories: ['Coude'], ...position('coude') },
-  { id: 'poignet-main', nom: 'Poignet et main', categories: ['Poignet', 'Main'], ...position('poignet-main') },
-  { id: 'lombaire', nom: 'Lombaires', categories: ['Lombaire'], ...position('lombaires') },
-  { id: 'sacro-iliaque', nom: 'Sacro-iliaque', categories: ['Sacro-iliaque'], x: 60, y: 52 },
-  { id: 'hanche', nom: 'Hanche', categories: ['Hanche'], ...position('hanche') },
-  { id: 'genou', nom: 'Genou', categories: ['Genou'], ...position('genou') },
-  { id: 'cheville-pied', nom: 'Cheville et pied', categories: ['Cheville', 'Pied'], ...position('cheville-pied') },
+  { id: 'tete', nom: 'Tête et ATM', categories: ['ATM', 'Crâne'], x: 61, y: 8.5 },
+  { id: 'cervical', nom: 'Cervicales', categories: ['Cervical'], x: 46, y: 15 },
+  { id: 'epaule', nom: 'Épaule', categories: ['Épaule'], x: 76, y: 20.5 },
+  { id: 'thoracique', nom: 'Dorsales et côtes', categories: ['Thoracique', 'Côtes'], x: 49, y: 27.5 },
+  { id: 'coude', nom: 'Coude', categories: ['Coude'], x: 86, y: 40 },
+  { id: 'poignet-main', nom: 'Poignet et main', categories: ['Poignet', 'Main'], x: 90, y: 53.5 },
+  { id: 'lombaire', nom: 'Lombaires', categories: ['Lombaire'], x: 49, y: 41.5 },
+  { id: 'sacro-iliaque', nom: 'Sacro-iliaque', categories: ['Sacro-iliaque'], x: 57, y: 51 },
+  { id: 'hanche', nom: 'Hanche', categories: ['Hanche'], x: 25, y: 53 },
+  { id: 'genou', nom: 'Genou', categories: ['Genou'], x: 34, y: 73 },
+  { id: 'cheville-pied', nom: 'Cheville et pied', categories: ['Cheville', 'Pied'], x: 31, y: 91.5 },
 ]
 
 /** Les examens qui ne se rattachent pas à une région du corps. */

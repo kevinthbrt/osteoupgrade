@@ -3,7 +3,7 @@
 import { Edit, ImageIcon, Layers, PlayCircle, Trash2 } from 'lucide-react'
 import Loupe from '@/components/academie/Loupe'
 import { youtubeThumbnail } from '@/lib/region-modules'
-import { zoneDeCategorie, type ClusterOrtho, type TestOrtho } from '@/lib/tests-ortho'
+import { FIGURE_TESTS, zoneDeCategorie, type ClusterOrtho, type TestOrtho } from '@/lib/tests-ortho'
 import { BadgesUsage, PastillesValeurs } from './Valeurs'
 
 /**
@@ -44,7 +44,7 @@ export default function CarteFiche({
             />
           ) : zone?.x !== undefined && zone.y !== undefined ? (
             <div className="flex h-full items-center justify-center">
-              <Loupe point={{ x: zone.x, y: zone.y }} taille={96} zoom={3.2} />
+              <Loupe figure={FIGURE_TESTS} point={{ x: zone.x, y: zone.y }} taille={96} zoom={3.2} />
             </div>
           ) : (
             <div className="flex h-full items-center justify-center text-violet-300">
