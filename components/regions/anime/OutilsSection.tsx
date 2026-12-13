@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown, Layers, PlayCircle, Stethoscope } from 'lucide-react'
+import { ChevronDown, ImageIcon, Layers, PlayCircle, Stethoscope } from 'lucide-react'
 import { youtubeEmbed, youtubeThumbnail } from '@/lib/region-modules'
 
 /** Un test orthopédique tel que le renvoie la table orthopedic_tests. */
@@ -10,6 +10,7 @@ export type TestOrtho = {
   name: string
   description: string | null
   video_url: string | null
+  image_url?: string | null
   sensitivity: number | string | null
   specificity: number | string | null
   rv_positive: number | string | null
@@ -17,7 +18,8 @@ export type TestOrtho = {
   interest: string | null
 }
 
-export type ClusterOrtho = Omit<TestOrtho, 'video_url'>
+/** Un cluster porte les mêmes champs, vidéo et image comprises. */
+export type ClusterOrtho = TestOrtho
 
 /** Un test ou un cluster lié au chapitre, avec la section où il s'affiche. */
 export type TestLie = { note: string | null; order_index: number; section_index: number | null; test: TestOrtho }
@@ -51,10 +53,51 @@ function Valeurs({ item }: { item: ClusterOrtho }) {
   )
 }
 
-/** Un test dépliable : la réalisation, la vidéo, ce que vaut le test et ce qu'en dit le chapitre. */
+/** La vidéo (miniature cliquable, puis lecteur) et l'image d'un test ou d'un cluster. */
+function Medias({ item }: { item: ClusterOrtho }) {
+  const [lecture, setLecture] = useState(false)
+  const miniature = youtubeThumbnail(item.video_url)
+  if (!miniature && !item.image_url) return null
+  return (
+    <div className="space-y-3">
+      {miniature &&
+        (lecture ? (
+          <div className="aspect-video w-full max-w-lg overflow-hidden rounded-lg bg-black">
+            <iframe
+              src={youtubeEmbed(item.video_url) || ''}
+              className="h-full w-full"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+              title={item.name}
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setLecture(true)}
+            className="group relative block w-full max-w-xs overflow-hidden rounded-lg ring-1 ring-slate-200"
+            aria-label={`Voir la vidéo : ${item.name.trim()}`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={miniature} alt="" className="aspect-video w-full object-cover transition-transform group-hover:scale-105" />
+            <span className="absolute inset-0 flex items-center justify-center bg-slate-900/30">
+              <PlayCircle className="h-10 w-10 text-white drop-shadow" />
+            </span>
+          </button>
+        ))}
+      {item.image_url && (
+        <a href={item.image_url} target="_blank" rel="noopener noreferrer" className="block w-full max-w-lg">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={item.image_url} alt={item.name.trim()} className="w-full rounded-lg object-contain ring-1 ring-slate-200" />
+        </a>
+      )}
+    </div>
+  )
+}
+
+/** Un test dépliable : la réalisation, la vidéo ou l'image, ce que vaut le test et ce qu'en dit le chapitre. */
 export function FicheTest({ test, note }: { test: TestOrtho; note?: string | null }) {
   const [ouvert, setOuvert] = useState(false)
-  const [lecture, setLecture] = useState(false)
   const miniature = youtubeThumbnail(test.video_url)
 
   return (
@@ -74,6 +117,12 @@ export function FicheTest({ test, note }: { test: TestOrtho; note?: string | nul
                 Vidéo
               </span>
             )}
+            {test.image_url && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
+                <ImageIcon className="h-3 w-3" />
+                Image
+              </span>
+            )}
           </span>
           <span className="mt-1 block">
             <Valeurs item={test} />
@@ -91,31 +140,7 @@ export function FicheTest({ test, note }: { test: TestOrtho; note?: string | nul
               <p className="mt-1 whitespace-pre-line">{test.description}</p>
             </div>
           )}
-          {miniature &&
-            (lecture ? (
-              <div className="aspect-video w-full max-w-lg overflow-hidden rounded-lg bg-black">
-                <iframe
-                  src={youtubeEmbed(test.video_url) || ''}
-                  className="h-full w-full"
-                  allow="autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                  title={test.name}
-                />
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setLecture(true)}
-                className="group relative block w-full max-w-xs overflow-hidden rounded-lg ring-1 ring-slate-200"
-                aria-label={`Voir la vidéo : ${test.name.trim()}`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={miniature} alt="" className="aspect-video w-full object-cover transition-transform group-hover:scale-105" />
-                <span className="absolute inset-0 flex items-center justify-center bg-slate-900/30">
-                  <PlayCircle className="h-10 w-10 text-white drop-shadow" />
-                </span>
-              </button>
-            ))}
+          <Medias item={test} />
           {test.interest && (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Intérêt</p>
@@ -143,6 +168,9 @@ function FicheCluster({ lien, tests, notes }: { lien: ClusterLie; tests: TestOrt
       </div>
       {lien.note && <p className="mt-2 text-sm text-slate-700">{lien.note}</p>}
       {c.description && <p className="mt-2 whitespace-pre-line text-sm text-slate-600">{c.description}</p>}
+      <div className="mt-3 empty:hidden">
+        <Medias item={c} />
+      </div>
       {tests.length > 0 && (
         <div className="mt-3 space-y-2">
           {tests.map((t) => (

@@ -8,6 +8,7 @@ import FreeContentGate from '@/components/FreeContentGate'
 import ChapterActivities from '@/components/regions/ChapterActivities'
 import LecteurAnime from '@/components/regions/anime/LecteurAnime'
 import type { TestOrtho } from '@/components/regions/anime/OutilsSection'
+import TestMedia from '@/components/tests/TestMedia'
 import { BADGES_PARTIES, noterLecture, partiesTerminees, type Badge } from '@/lib/progression'
 import Passation from '@/components/questionnaires/Passation'
 import type { Questionnaire, QuestionnaireItem } from '@/lib/questionnaires'
@@ -623,6 +624,12 @@ export default function RegionChapterPage() {
                           {ratio(cluster.rv_negative) && <span>RV- {ratio(cluster.rv_negative)}</span>}
                         </div>
 
+                        {(cluster.video_url || cluster.image_url) && (
+                          <div className="mt-3 max-w-lg">
+                            <TestMedia videoUrl={cluster.video_url} imageUrl={cluster.image_url} title={cluster.name} />
+                          </div>
+                        )}
+
                         {cluster.interest && (
                           <p className="mt-3 border-t border-slate-100 pt-3 text-sm text-slate-600">
                             {cluster.interest}
@@ -692,6 +699,13 @@ export default function RegionChapterPage() {
                               </span>
                             </button>
                           )
+                        )}
+
+                        {test.image_url && (
+                          <a href={test.image_url} target="_blank" rel="noopener noreferrer" className="mt-3 block w-full max-w-lg">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={test.image_url} alt={test.name} className="w-full rounded-lg object-contain ring-1 ring-slate-200" />
+                          </a>
                         )}
                       </div>
                     )

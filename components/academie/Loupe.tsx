@@ -2,17 +2,31 @@ import { FIGURE, ZONES } from '@/lib/academie'
 
 /**
  * Une loupe ronde sur la région du corps d'un parcours : l'illustration du
- * patient de l'Académie, agrandie et centrée sur la zone. Rien si le parcours
- * ne correspond à aucune zone ou si l'illustration manque.
+ * patient de l'Académie, agrandie et centrée sur la zone (ou sur `point`).
+ * Rien si le parcours ne correspond à aucune zone ou si l'illustration manque.
  */
-export default function Loupe({ slug, taille = 136, zoom = 3 }: { slug: string; taille?: number; zoom?: number }) {
-  const zone = ZONES.find((z) => z.slugs.includes(slug))
-  if (!zone || !FIGURE.image) return null
+export default function Loupe({
+  slug,
+  point,
+  taille = 136,
+  zoom = 3,
+  figure = FIGURE,
+}: {
+  slug?: string
+  /** Un point de la figure (en %), à la place d'une zone de parcours. */
+  point?: { x: number; y: number }
+  taille?: number
+  zoom?: number
+  /** Une autre illustration que le patient de l'Académie (même forme). */
+  figure?: { image: string | null; ratio: number }
+}) {
+  const zone = point || ZONES.find((z) => slug && z.slugs.includes(slug))
+  if (!zone || !figure.image) return null
 
   // L'image fait `zoom` fois la hauteur de la loupe ; on la décale pour que
   // le point de la zone tombe au centre.
   const hauteur = taille * zoom
-  const largeur = hauteur * FIGURE.ratio
+  const largeur = hauteur * figure.ratio
   const gauche = taille / 2 - (zone.x / 100) * largeur
   const haut = taille / 2 - (zone.y / 100) * hauteur
 
@@ -24,7 +38,7 @@ export default function Loupe({ slug, taille = 136, zoom = 3 }: { slug: string; 
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={FIGURE.image}
+        src={figure.image}
         alt=""
         draggable={false}
         className="absolute max-w-none select-none"

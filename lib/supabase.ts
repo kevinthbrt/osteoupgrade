@@ -58,6 +58,8 @@ export type Database = {
         specificity: number | null
         rv_positive: number | null
         rv_negative: number | null
+        video_url: string | null
+        image_url: string | null
         created_by: string | null
         created_at: string
       }>
@@ -66,6 +68,7 @@ export type Database = {
         name: string
         description: string
         video_url: string | null
+        image_url: string | null
         sensitivity: number | null
         specificity: number | null
         rv_positive: number | null
