@@ -2,11 +2,22 @@ import { FIGURE, ZONES } from '@/lib/academie'
 
 /**
  * Une loupe ronde sur la région du corps d'un parcours : l'illustration du
- * patient de l'Académie, agrandie et centrée sur la zone. Rien si le parcours
- * ne correspond à aucune zone ou si l'illustration manque.
+ * patient de l'Académie, agrandie et centrée sur la zone (ou sur `point`).
+ * Rien si le parcours ne correspond à aucune zone ou si l'illustration manque.
  */
-export default function Loupe({ slug, taille = 136, zoom = 3 }: { slug: string; taille?: number; zoom?: number }) {
-  const zone = ZONES.find((z) => z.slugs.includes(slug))
+export default function Loupe({
+  slug,
+  point,
+  taille = 136,
+  zoom = 3,
+}: {
+  slug?: string
+  /** Un point de la figure (en %), à la place d'une zone de parcours. */
+  point?: { x: number; y: number }
+  taille?: number
+  zoom?: number
+}) {
+  const zone = point || ZONES.find((z) => slug && z.slugs.includes(slug))
   if (!zone || !FIGURE.image) return null
 
   // L'image fait `zoom` fois la hauteur de la loupe ; on la décale pour que
