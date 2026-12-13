@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import AuthLayout from '@/components/AuthLayout'
+import MediaFields from '@/components/tests/MediaFields'
 import {
   ArrowLeft,
   Save,
@@ -12,7 +13,8 @@ import {
   Search,
   Layers,
   Info,
-  Activity
+  Activity,
+  ImageIcon
 } from 'lucide-react'
 
 export default function EditClusterPage() {
@@ -38,6 +40,8 @@ export default function EditClusterPage() {
     rv_positive: '',
     rv_negative: '',
     sources: '',
+    video_url: '',
+    image_url: '',
     selectedTests: [] as string[],
   })
 
@@ -89,6 +93,8 @@ export default function EditClusterPage() {
         rv_positive: cluster.rv_positive != null ? String(cluster.rv_positive) : '',
         rv_negative: cluster.rv_negative != null ? String(cluster.rv_negative) : '',
         sources: cluster.sources || '',
+        video_url: cluster.video_url || '',
+        image_url: cluster.image_url || '',
         selectedTests: selected,
       })
 
@@ -135,6 +141,8 @@ export default function EditClusterPage() {
           rv_positive: form.rv_positive ? Number(form.rv_positive) : null,
           rv_negative: form.rv_negative ? Number(form.rv_negative) : null,
           sources: form.sources,
+          video_url: form.video_url || null,
+          image_url: form.image_url || null,
         })
         .eq('id', clusterId)
 
@@ -311,6 +319,20 @@ export default function EditClusterPage() {
                   />
                 </div>
               </div>
+            </div>
+
+            {/* Médias */}
+            <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-6 space-y-4">
+              <h2 className="text-lg font-semibold text-slate-800 pb-2 border-b border-blue-100 flex items-center gap-2">
+                <ImageIcon className="h-5 w-5 text-purple-500" />
+                Vidéo et image
+              </h2>
+              <MediaFields
+                videoUrl={form.video_url}
+                imageUrl={form.image_url}
+                onVideoChange={(url) => updateField('video_url', url)}
+                onImageChange={(url) => updateField('image_url', url)}
+              />
             </div>
 
             {/* Statistiques */}

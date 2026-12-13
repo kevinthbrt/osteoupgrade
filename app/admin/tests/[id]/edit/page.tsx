@@ -4,11 +4,11 @@ import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import AuthLayout from '@/components/AuthLayout'
+import MediaFields from '@/components/tests/MediaFields'
 import {
   Clipboard,
   Save,
   ArrowLeft,
-  PlayCircle,
   Info,
   Loader2,
   MapPin,
@@ -35,6 +35,7 @@ export default function EditTestPage() {
     description: '',
     category: '',
     video_url: '',
+    image_url: '',
     sensitivity: '',
     specificity: '',
     rv_positive: '',
@@ -92,6 +93,7 @@ export default function EditTestPage() {
         description: test.description || '',
         category: test.category || '',
         video_url: test.video_url || '',
+        image_url: test.image_url || '',
         sensitivity:
           test.sensitivity !== null && test.sensitivity !== undefined
             ? String(test.sensitivity)
@@ -137,6 +139,7 @@ export default function EditTestPage() {
         description: formData.description,
         category: formData.category,
         video_url: formData.video_url || null,
+        image_url: formData.image_url || null,
         sensitivity: formData.sensitivity ? parseFloat(formData.sensitivity) : null,
         specificity: formData.specificity ? parseFloat(formData.specificity) : null,
         rv_positive: formData.rv_positive ? parseFloat(formData.rv_positive) : null,
@@ -162,10 +165,6 @@ export default function EditTestPage() {
     }
   }
 
-  const extractYoutubeId = (url: string) => {
-    const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?]*)/)
-    return match ? match[1] : null
-  }
 
   if (loading) {
     return (
@@ -288,37 +287,12 @@ export default function EditTestPage() {
                   />
                 </div>
 
-                <div>
-                  <label className="text-sm font-medium text-slate-700 block mb-1.5">
-                    <PlayCircle className="h-4 w-4 inline mr-1" />
-                    URL de la vidéo YouTube
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="url"
-                      value={formData.video_url}
-                      onChange={(e) =>
-                        setFormData({ ...formData, video_url: e.target.value })
-                      }
-                      className="bg-white/70 backdrop-blur-sm border border-blue-200/60 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-purple-300 outline-none w-full"
-                      placeholder="https://www.youtube.com/watch?v=..."
-                    />
-                  </div>
-                  {formData.video_url && extractYoutubeId(formData.video_url) && (
-                    <div className="mt-2">
-                      <p className="text-sm text-slate-600 mb-2">Aperçu :</p>
-                      <div className="aspect-video max-w-md rounded-lg overflow-hidden bg-gray-100">
-                        <iframe
-                          src={`https://www.youtube.com/embed/${extractYoutubeId(
-                            formData.video_url
-                          )}`}
-                          className="w-full h-full"
-                          allowFullScreen
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <MediaFields
+                  videoUrl={formData.video_url}
+                  imageUrl={formData.image_url}
+                  onVideoChange={(url) => setFormData((f) => ({ ...f, video_url: url }))}
+                  onImageChange={(url) => setFormData((f) => ({ ...f, image_url: url }))}
+                />
               </div>
 
               {/* Statistiques */}

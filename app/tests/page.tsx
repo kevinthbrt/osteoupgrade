@@ -21,11 +21,14 @@ import {
   X,
   Layers,
   FolderOpen,
+  ImageIcon,
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import FreeContentGate from '@/components/FreeContentGate'
 import FreeUserBanner from '@/components/FreeUserBanner'
 import { planOf } from '@/lib/entitlements'
+import MediaFields from '@/components/tests/MediaFields'
+import TestMedia from '@/components/tests/TestMedia'
 
 const FREE_ACCESSIBLE_REGIONS = ['Épaule']
 
@@ -86,7 +89,9 @@ const CLUSTER_INITIAL_FORM = {
   sensitivity: '',
   specificity: '',
   rv_positive: '',
-  rv_negative: ''
+  rv_negative: '',
+  video_url: '',
+  image_url: ''
 }
 
 export default function ImprovedTestsPage() {
@@ -319,6 +324,8 @@ export default function ImprovedTestsPage() {
           indications: clusterForm.indications || null,
           interest: clusterForm.interest || null,
           sources: clusterForm.sources || null,
+          video_url: clusterForm.video_url || null,
+          image_url: clusterForm.image_url || null,
           sensitivity: clusterForm.sensitivity ? parseFloat(clusterForm.sensitivity) : null,
           specificity: clusterForm.specificity ? parseFloat(clusterForm.specificity) : null,
           rv_positive: clusterForm.rv_positive ? parseFloat(clusterForm.rv_positive) : null,
@@ -681,6 +688,20 @@ export default function ImprovedTestsPage() {
                                   className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl overflow-hidden hover:shadow-2xl transition-all cursor-pointer"
                                   onClick={() => handleClusterClick(cluster)}
                                 >
+                                  {(getYouTubeThumbnail(cluster.video_url) || cluster.image_url) && (
+                                    <div className="relative h-40 bg-gray-100">
+                                      <img
+                                        src={getYouTubeThumbnail(cluster.video_url) || cluster.image_url}
+                                        alt={`Vignette ${cluster.name}`}
+                                        className="w-full h-full object-cover"
+                                      />
+                                      {getYouTubeThumbnail(cluster.video_url) && (
+                                        <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+                                          <PlayCircle className="h-12 w-12 text-white opacity-90" />
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
                                   <div className="p-4">
                                     <div className="flex items-start justify-between mb-1">
                                       <h3 className="font-semibold text-gray-900">
@@ -838,7 +859,8 @@ export default function ImprovedTestsPage() {
                           {viewMode === 'grid' ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                               {categoryTests.map((test) => {
-                                const thumbnail = getYouTubeThumbnail(test.video_url)
+                                const videoThumbnail = getYouTubeThumbnail(test.video_url)
+                                const thumbnail = videoThumbnail || test.image_url || null
 
                                 return (
                                   <FreeContentGate key={test.id} isLocked={(profile?.role === 'free' || profile?.role === 'trial') && !test.is_free_access}>
@@ -854,9 +876,11 @@ export default function ImprovedTestsPage() {
                                           alt={`Vignette ${test.name}`}
                                           className="w-full h-full object-cover"
                                         />
-                                        <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
-                                          <PlayCircle className="h-12 w-12 text-white opacity-90" />
-                                        </div>
+                                        {videoThumbnail && (
+                                          <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+                                            <PlayCircle className="h-12 w-12 text-white opacity-90" />
+                                          </div>
+                                        )}
                                       </div>
                                     )}
 
@@ -865,7 +889,7 @@ export default function ImprovedTestsPage() {
                                         <h3 className="font-semibold text-gray-900">
                                           {test.name}
                                         </h3>
-                                        {!thumbnail && test.video_url && (
+                                        {!videoThumbnail && test.video_url && (
                                           <PlayCircle className="h-5 w-5 text-primary-600 flex-shrink-0" />
                                         )}
                                       </div>
@@ -947,6 +971,9 @@ export default function ImprovedTestsPage() {
                                         </h3>
                                         {test.video_url && (
                                           <PlayCircle className="h-4 w-4 text-primary-600" />
+                                        )}
+                                        {test.image_url && (
+                                          <ImageIcon className="h-4 w-4 text-primary-600" />
                                         )}
                                       </div>
                                     </div>
@@ -1101,6 +1128,14 @@ export default function ImprovedTestsPage() {
                       placeholder="Références et bibliographie (une par ligne)"
                     />
                   </div>
+
+                  <MediaFields
+                    videoUrl={clusterForm.video_url}
+                    imageUrl={clusterForm.image_url}
+                    onVideoChange={(url) => setClusterForm((f) => ({ ...f, video_url: url }))}
+                    onImageChange={(url) => setClusterForm((f) => ({ ...f, image_url: url }))}
+                    inputClassName="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  />
                 </div>
 
                 <div className="space-y-4">
@@ -1327,33 +1362,14 @@ export default function ImprovedTestsPage() {
     		{selectedTest.description}</p>
               </div>
 
-              {selectedTest.video_url && (
+              {(selectedTest.video_url || selectedTest.image_url) && (
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">
-                    Démonstration vidéo
-                  </h3>
-                  {selectedTest.video_url.includes('youtube.com') ||
-                  selectedTest.video_url.includes('youtu.be') ? (
-                    <div className="aspect-video rounded-lg overflow-hidden bg-gray-100">
-                      <iframe
-                        src={selectedTest.video_url
-                          .replace('watch?v=', 'embed/')
-                          .replace('youtu.be/', 'youtube.com/embed/')}
-                        className="w-full h-full"
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : (
-                    <a
-                      href={selectedTest.video_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700"
-                    >
-                      <PlayCircle className="h-5 w-5" />
-                      Voir la vidéo
-                    </a>
-                  )}
+                  <h3 className="font-semibold text-gray-900 mb-2">Démonstration</h3>
+                  <TestMedia
+                    videoUrl={selectedTest.video_url}
+                    imageUrl={selectedTest.image_url}
+                    title={selectedTest.name}
+                  />
                 </div>
               )}
 
@@ -1496,6 +1512,17 @@ export default function ImprovedTestsPage() {
   </div>
 )}
 
+
+              {(selectedCluster.video_url || selectedCluster.image_url) && (
+                <div>
+                  <h3 className="font-semibold text-gray-900 mb-2">Démonstration</h3>
+                  <TestMedia
+                    videoUrl={selectedCluster.video_url}
+                    imageUrl={selectedCluster.image_url}
+                    title={selectedCluster.name}
+                  />
+                </div>
+              )}
 
               {selectedCluster.tests && selectedCluster.tests.length > 0 && (
                 <div>
