@@ -97,8 +97,9 @@ praticien) tiennent en un rappel court avec un lien vers le chapitre lombaire.
   règle de Cleland, quatre questions, grille sur trois patients), tests et
   cluster placés, scènes d'ouverture sans plan, mode animé. M. Benali a une
   radiculopathie C6 droite.
-- **Plans du lot 4** : consignes `plan-cervical-ch13` à `ch16-ouverture` dans
-  `2-a-generer`, à générer.
+- **Plans d'ouverture du lot 4** (`public/plans/cervical-ch13-ouverture` à
+  `ch16`), posés sur les scènes d'ouverture
+  (`20261213_cervical_12_plans_lot4.sql`).
 - **Prochain lot** : le répertoire des tableaux cliniques, en commençant par
   la radiculopathie cervicale.
 
