@@ -74,9 +74,33 @@ praticien) tiennent en un rappel court avec un lien vers le chapitre lombaire.
 - **Plans d'ouverture du lot 3** (`public/plans/cervical-ch9-ouverture` à
   `ch12`), posés sur les scènes d'ouverture
   (`20261211_cervical_09_plans_lot3.sql`).
-- **Prochain lot** : examen neurologique du membre supérieur (dernier
-  chapitre de « Interroger et examiner »), puis la partie « Classer pour
-  décider ».
+- **Lot 4 rédigé et en base** (13 décembre, `20261213_cervical_10_lot4.sql`) :
+  `examen-neurologique` (racines C5 à T1, racine ou moelle, test
+  neurodynamique avec les critères de Wainner et la règle des trois
+  conditions du lombaire, cluster de Wainner, quand le déficit change la
+  conduite), `mecanismes-douleur` (renvoi au lombaire pour la grille,
+  douleur radiculaire ou projetée selon Dwyer 1990 et Cooper 2007,
+  hypersensibilité après un coup du lapin selon Sterling 2003 et 2005),
+  `profil-reponse` (Childs 2004, Fritz et Brennan 2007, première intention
+  par catégorie et par phase selon les recommandations de 2017, phase jugée
+  à l'irritabilité, trois profils retrouvés, règle de Cleland non validée en
+  2010), `croiser-les-axes` (quatre questions version cou, grille remplie sur
+  M. Benali, Camille et Mme Roux, conclusion en quatre lignes). Le texte
+  complet des recommandations de 2017 a été lu pour les premières intentions
+  et le lien phase et irritabilité. Aucune sensibilité du cluster de Wainner
+  n'est citée (24 % correspond à quatre tests sur quatre, pas à trois).
+- **Lot 4 mis en scène** (`20261213_cervical_11_mise_en_scene_lot4.sql`) :
+  personnages et répliques, 13 visuels (racines C5 à T1, racine ou moelle,
+  cluster de Wainner, déficit qui change la conduite, radiculaire ou
+  projetée, hypersensibilité après un coup du lapin, trois repères au
+  cabinet, première intention, irritabilité, de l'irritabilité au profil,
+  règle de Cleland, quatre questions, grille sur trois patients), tests et
+  cluster placés, scènes d'ouverture sans plan, mode animé. M. Benali a une
+  radiculopathie C6 droite.
+- **Plans du lot 4** : consignes `plan-cervical-ch13` à `ch16-ouverture` dans
+  `2-a-generer`, à générer.
+- **Prochain lot** : le répertoire des tableaux cliniques, en commençant par
+  la radiculopathie cervicale.
 
 ## Sommaire proposé
 
