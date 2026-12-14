@@ -8,7 +8,7 @@
  */
 
 import { supabase } from '@/lib/supabase'
-import { BADGES_PARTIES, POINTS_CHAPITRE, POINTS_EXERCICE, calculerSerie, partiesTerminees } from '@/lib/progression'
+import { badgePartie, POINTS_CHAPITRE, POINTS_EXERCICE, calculerSerie, partiesTerminees } from '@/lib/progression'
 import type { RegionModule } from '@/lib/region-modules'
 
 export type ZoneId =
@@ -70,7 +70,7 @@ export type Trophee = {
   description: string
   gagne: boolean
   /** Famille, pour l'icône et la couleur. */
-  famille: 'partie' | 'region' | 'serie' | 'debut'
+  famille: 'partie' | 'region' | 'serie' | 'debut' | 'jalon'
   /** Parcours concerné, pour les trophées de partie et de région. */
   parcours?: string
 }
@@ -103,6 +103,17 @@ const PALIERS_SERIE = [
   { jours: 3, nom: 'Sur la lancée', description: 'Étudier trois jours d’affilée.' },
   { jours: 7, nom: 'Semaine parfaite', description: 'Étudier sept jours d’affilée.' },
   { jours: 30, nom: 'Discipline de fer', description: 'Étudier trente jours d’affilée.' },
+]
+
+/** Trophées généraux : ils comptent sur toutes les régions à la fois. */
+const PALIERS_POINTS = [
+  { points: 500, nom: 'Bien lancé', description: 'Cumuler 500 points, toutes régions confondues.' },
+  { points: 2000, nom: 'Assidu', description: 'Cumuler 2 000 points, toutes régions confondues.' },
+  { points: 5000, nom: 'Pilier de l’Académie', description: 'Cumuler 5 000 points, toutes régions confondues.' },
+]
+const PALIERS_EXERCICES = [
+  { reussis: 25, nom: 'Réflexes cliniques', description: 'Réussir 25 exercices, toutes régions confondues.' },
+  { reussis: 100, nom: 'Cent sur le métier', description: 'Réussir 100 exercices, toutes régions confondues.' },
 ]
 
 /** Tout ce que la page de l'Académie affiche, en une fois. */
@@ -163,6 +174,9 @@ export async function chargerAcademie(userId: string): Promise<Academie> {
   const serie = calculerSerie(dates)
   const record = Math.max(meilleureSerie(dates), serie)
   const chapitresTermines = idsChapitres.filter((id) => termines.has(id)).length
+  const points = chapitresTermines * POINTS_CHAPITRE + reussis * POINTS_EXERCICE
+  const regionsTriees = parcours.filter((p) => p.partiesFaites.includes('Trier')).length
+  const regionsMaitrisees = parcours.filter((p) => p.chapitres > 0 && p.termines === p.chapitres).length
 
   const trophees: Trophee[] = [
     {
@@ -179,10 +193,38 @@ export async function chargerAcademie(userId: string): Promise<Academie> {
       gagne: record >= p.jours,
       famille: 'serie' as const,
     })),
+    ...PALIERS_POINTS.map((p) => ({
+      id: `points-${p.points}`,
+      nom: p.nom,
+      description: p.description,
+      gagne: points >= p.points,
+      famille: 'jalon' as const,
+    })),
+    ...PALIERS_EXERCICES.map((p) => ({
+      id: `exercices-${p.reussis}`,
+      nom: p.nom,
+      description: p.description,
+      gagne: reussis >= p.reussis,
+      famille: 'jalon' as const,
+    })),
+    {
+      id: 'vigie',
+      nom: 'Vigie',
+      description: 'Terminer la partie « Trier » dans deux régions.',
+      gagne: regionsTriees >= 2,
+      famille: 'jalon',
+    },
+    {
+      id: 'polyvalent',
+      nom: 'Polyvalent',
+      description: 'Terminer deux parcours régionaux en entier.',
+      gagne: regionsMaitrisees >= 2,
+      famille: 'jalon',
+    },
   ]
   for (const p of parcours) {
     for (const partie of p.parties) {
-      const badge = BADGES_PARTIES[partie]
+      const badge = badgePartie(p.slug, partie)
       if (!badge) continue
       trophees.push({
         id: `${p.slug}-${partie}`,
@@ -205,7 +247,7 @@ export async function chargerAcademie(userId: string): Promise<Academie> {
 
   return {
     parcours,
-    points: chapitresTermines * POINTS_CHAPITRE + reussis * POINTS_EXERCICE,
+    points,
     serie,
     meilleureSerie: record,
     chapitresTermines,

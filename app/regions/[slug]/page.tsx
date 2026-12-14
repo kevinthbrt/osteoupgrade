@@ -12,7 +12,7 @@ import { hasOsteoupgrade } from '@/lib/entitlements'
 import { imagePersonnage, type PersonnageId } from '@/lib/personnages'
 import { imagePlan } from '@/lib/plans'
 import CartePartie from '@/components/regions/CartePartie'
-import { BADGES_PARTIES, chargerProgression, type Progression } from '@/lib/progression'
+import { badgePartie, chargerProgression, type Progression } from '@/lib/progression'
 import {
   formatDuration,
   KIND_LABELS,
@@ -225,7 +225,7 @@ export default function RegionModulePage() {
 
   const locked = !unlocked && !module.is_free_access
   const zone = ZONES.find((z) => z.slugs.includes(module.slug))
-  const badgesParcours = grouped.filter(({ part }) => BADGES_PARTIES[part])
+  const badgesParcours = grouped.filter(({ part }) => badgePartie(module.slug, part))
   const badgesGagnes = badgesParcours.filter(({ part }) => progression?.partiesTerminees.has(part)).length
   // Numérotation continue des chapitres sur tout le parcours.
   const numero = new Map(chapters.map((c, i) => [c.id, i + 1]))
@@ -339,7 +339,7 @@ export default function RegionModulePage() {
             </div>
             <div className="flex gap-3 overflow-x-auto pb-1">
               {badgesParcours.map(({ part }) => {
-                const badge = BADGES_PARTIES[part]
+                const badge = badgePartie(module.slug, part)!
                 const gagne = Boolean(progression?.partiesTerminees.has(part))
                 return (
                   <div
@@ -387,7 +387,7 @@ export default function RegionModulePage() {
                     total={items.length}
                     visage={VISAGES_PARTIES[module.slug]?.[part]}
                     couverture={imagePlan(COUVERTURES_PARTIES[module.slug]?.[part]) ?? undefined}
-                    badge={BADGES_PARTIES[part]?.nom}
+                    badge={badgePartie(module.slug, part)?.nom}
                   >
                     {items.map((chapter) => {
                       const done = completed.has(chapter.id)

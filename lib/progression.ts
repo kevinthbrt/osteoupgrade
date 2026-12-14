@@ -16,8 +16,67 @@ export const POINTS_EXERCICE = 10
 
 export type Badge = { nom: string; description: string }
 
-/** Un badge par partie du parcours, gagné quand tous ses chapitres sont terminés. */
-export const BADGES_PARTIES: Record<string, Badge> = {
+/**
+ * Un badge par partie, gagné quand tous ses chapitres sont terminés. Chaque
+ * région a les siens ; une région sans badges propres prend les badges communs.
+ */
+const BADGES_COMMUNS: Record<string, Badge> = {
+  Comprendre: { nom: 'Bases solides', description: 'Vous savez ce que disent les chiffres, et ce qu’ils changent.' },
+  Trier: { nom: 'Détective des drapeaux rouges', description: 'Vous repérez ce qui ne relève pas de vous.' },
+  'Interroger et examiner': {
+    nom: 'Fin limier de l’anamnèse',
+    description: 'Votre examen teste une hypothèse au lieu de dérouler une batterie.',
+  },
+  'Classer pour décider': { nom: 'Stratège clinique', description: 'Mécanisme, profil, risque : vous décidez dans l’ordre.' },
+  'Répertoire des tableaux cliniques': {
+    nom: 'Œil clinique',
+    description: 'Vous reconnaissez les tableaux, et vous savez ce qu’on ne peut pas affirmer.',
+  },
+  Traiter: { nom: 'Main sûre', description: 'Vous choisissez un traitement dont l’effet est documenté.' },
+  'Situations particulières': { nom: 'Tout terrain', description: 'Vous adaptez la prise en charge au terrain du patient.' },
+  'Déjouer les pièges': { nom: 'Esprit critique', description: 'Vous savez pourquoi tout semble marcher.' },
+  Orienter: { nom: 'Bon aiguilleur', description: 'Vous adressez au bon moment, avec le bon courrier.' },
+  Intégrer: { nom: 'Expert du parcours', description: 'Vous avez tout assemblé, du tri au traitement.' },
+}
+
+const BADGES_CERVICAL: Record<string, Badge> = {
+  Comprendre: { nom: 'Le cou en chiffres', description: 'Vous savez ce que devient une cervicalgie, et ce que ces chiffres changent.' },
+  Trier: {
+    nom: 'Gardien des artères',
+    description: 'Dissection, moelle, fracture : vous repérez ce qui ne relève pas de vous.',
+  },
+  'Interroger et examiner': {
+    nom: 'Lecteur de racines',
+    description: 'Du récit au test de flexion-rotation, votre examen vérifie une hypothèse.',
+  },
+  'Classer pour décider': {
+    nom: 'Boussole cervicale',
+    description: 'Catégorie, irritabilité, pronostic : vous décidez dans l’ordre.',
+  },
+  'Répertoire des tableaux cliniques': {
+    nom: 'Œil du cou',
+    description: 'Racine, facette, coup du lapin, céphalée : vous reconnaissez les tableaux.',
+  },
+  Traiter: { nom: 'Geste juste', description: 'Thérapie manuelle et exercices : vous dosez ce qui a fait ses preuves.' },
+  'Situations particulières': {
+    nom: 'Tout terrain cervical',
+    description: 'Enfant, sujet âgé, sportif, écrans : vous adaptez.',
+  },
+  'Déjouer les pièges': {
+    nom: 'Briseur de mythes',
+    description: 'Usure, posture, vertèbre déplacée : vous savez ce qui ne tient pas.',
+  },
+  Orienter: { nom: 'Aiguilleur du cou', description: 'Urgences, ORL, neurologue : vous adressez au bon moment.' },
+  Intégrer: { nom: 'Expert du cou', description: 'Vous avez tout assemblé, du tri au traitement.' },
+}
+
+/** Le badge d'une partie, pour une région donnée (slug du parcours). */
+export function badgePartie(region: string | null | undefined, partie: string): Badge | null {
+  const propres = region ? BADGES_REGIONS[region] : undefined
+  return propres?.[partie] ?? BADGES_COMMUNS[partie] ?? null
+}
+
+const BADGES_LOMBAIRE: Record<string, Badge> = {
   Comprendre: { nom: 'Bases solides', description: 'Vous savez ce que disent les chiffres, et ce qu’ils changent.' },
   Trier: { nom: 'Détective des drapeaux rouges', description: 'Vous repérez ce qui ne relève pas de vous.' },
   'Interroger et examiner': {
@@ -37,6 +96,12 @@ export const BADGES_PARTIES: Record<string, Badge> = {
   'Déjouer les pièges': { nom: 'Esprit critique', description: 'Vous savez pourquoi tout semble marcher.' },
   Orienter: { nom: 'Bon aiguilleur', description: 'Vous adressez au bon moment, avec le bon courrier.' },
   Intégrer: { nom: 'Expert du parcours', description: 'Vous avez tout assemblé, du tri au traitement.' },
+}
+
+const BADGES_REGIONS: Record<string, Record<string, Badge>> = {
+  lombaire: BADGES_LOMBAIRE,
+  lombaires: BADGES_LOMBAIRE,
+  cervical: BADGES_CERVICAL,
 }
 
 /** La date du jour à Paris, au format AAAA-MM-JJ : la série suit le calendrier de l'utilisateur. */
