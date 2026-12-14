@@ -15,6 +15,15 @@ export default function Cartes({ v }: { v: VisuelCartes }) {
       <div className={`grid gap-3 ${colonnes}`}>
         {v.cartes.map((c, i) => {
           const ouverte = ouvertes[i]
+          // Une carte sans texte au dos reste une simple étiquette : rien à retourner.
+          if (!c.texte?.trim()) {
+            return (
+              <div key={c.titre} className="flex items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                {c.emoji && <span className="text-xl leading-none">{c.emoji}</span>}
+                <span className="font-semibold text-slate-900">{c.titre}</span>
+              </div>
+            )
+          }
           return (
             <button
               key={c.titre}

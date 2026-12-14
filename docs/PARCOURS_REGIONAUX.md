@@ -4,7 +4,8 @@ Environnements d’apprentissage par région anatomique, servis sur `/regions`.
 Un parcours reprend une région dans l’ordre où le problème se pose en
 consultation : trier, reconnaître le tableau clinique, traiter, réorienter.
 
-Premier parcours livré : **Région lombaire**, 26 chapitres.
+Premier parcours livré : **Région lombaire**, 45 chapitres. En cours : **Région
+cervicale** (plan et avancement dans `docs/PARCOURS_CERVICAL.md`).
 
 ## Pourquoi un module de plus
 
@@ -123,6 +124,58 @@ population définie. Les autres restent vides, et l’explication passe dans
 utilisé pour décider. Le chapitre « Décider avec des probabilités » dit
 explicitement au lecteur qu’une case vide est un choix, pas un oubli.
 
+## Créer un nouveau parcours régional
+
+Directives arrêtées en décembre 2026, au moment de lancer le parcours
+cervical. Elles valent pour toute nouvelle région.
+
+### L'objectif : une prise en charge complète
+
+Un parcours doit permettre de prendre en charge **de bout en bout** un patient
+qui consulte pour cette région : trier ce qui ne relève pas de l'ostéopathe,
+interroger et examiner, poser les quatre axes, reconnaître les tableaux,
+traiter, suivre, réorienter. Un praticien qui l'a suivi n'a pas besoin d'aller
+chercher ailleurs ce qu'il doit faire du patient assis en face de lui. Toute
+situation fréquente en cabinet pour cette région a donc sa place, et rien n'y
+entre qui ne serve pas la consultation.
+
+### Un vrai cours, pas une transposition
+
+Le contenu s'écrit à partir des recommandations et des revues de la région,
+vérifiées à la source (voir « D'où vient le contenu »). Le parcours lombaire
+donne l'ossature et le ton, pas le contenu : un chapitre cervical n'est pas un
+chapitre lombaire où l'on a remplacé « lombaire » par « cervical ».
+
+### Les thèmes communs
+
+Il n'y a pas d'ordre entre les parcours : un praticien peut commencer par le
+cervical sans avoir ouvert le lombaire. Chaque parcours se suit donc seul.
+
+- **Presque tous les chapitres s'adaptent à la région.** Mécanismes de
+  douleur, drapeaux jaunes, éducation, imagerie, travail : le principe est
+  commun, mais les tableaux, les outils, les chiffres et les pièges diffèrent.
+  Le chapitre est écrit **pour la région**, avec ses exemples et ses
+  spécificités, sans devenir plus long que son équivalent lombaire.
+- **Ce qui est vraiment identique tient en un rappel court.** La démonstration
+  générique (calcul des rapports de vraisemblance, biais du praticien, grille
+  des mécanismes) n'est pas recopiée : un paragraphe de rappel, un lien vers
+  le chapitre qui la développe dans l'autre parcours, puis tout de suite ce
+  qui change pour la région.
+- **Pas de progression partagée entre parcours.** Chaque chapitre se valide
+  dans son parcours. L'idée d'un chapitre unique validé partout a été écartée
+  quand il est apparu que presque tous les chapitres diffèrent selon la région.
+
+### La méthode
+
+1. Le sommaire d'abord, validé par l'équipe avant toute rédaction.
+2. La rédaction par lots de quatre chapitres, sources vérifiées, relecture
+   entre deux lots.
+3. Les briques existantes (tests, clusters, pathologies, questionnaires,
+   exercices, vidéos) sont citées, jamais recopiées ; celles qui manquent sont
+   créées dans leur table d'origine.
+4. Puis la mise en scène (`docs/PARCOURS_ANIMES.md`), les fiches mémoire,
+   l'arbre de décision et les cas du simulateur.
+
 ## L'axe du parcours : quatre décisions, pas une liste d'organes
 
 C'est le point de conception le plus important, et il a été corrigé après coup.
@@ -196,64 +249,21 @@ Sur les tests actuellement cités par le parcours lombaire, six portent une vid�
 
 ## L'arbre de décision
 
-Le chapitre `arbre-decisionnel` de la partie « Intégrer » porte une activité de type `arbre_decision`. Son `payload` est un dictionnaire de nœuds et la clé du premier :
+Le chapitre `arbre-decisionnel` de la partie « Intégrer » porte une activité de type `arbre_decision`. Son `payload.grille` organise l'arbre sur les quatre axes du parcours (sécurité, mécanisme, profil et première intention, risque), suivis des tableaux qui affinent la conduite. Rendu par `components/regions/GrilleDecision.tsx` : déroulé pas à pas avec une conclusion en quatre lignes, ou carte complète par bandes d'axe, chaque question renvoyant à son chapitre.
 
-```json
-{
-  "racine": "securite",
-  "noeuds": {
-    "securite": { "type": "question", "axe": "Axe 1, sécurité", "texte": "…",
-                  "options": [{ "label": "…", "vers": "fin_urgence" }] },
-    "fin_urgence": { "type": "conclusion", "ton": "urgence", "titre": "…",
-                     "conduite": "…", "pourquoi": "…" }
-  }
-}
-```
-
-Deux rendus pour le même payload, et le premier est celui qui compte.
-
-**Le schéma complet** (`components/regions/ArbreDecisionVisuel.tsx`) dessine les vingt-neuf nœuds d'un seul tenant : toutes les branches sont à l'écran, y compris celles qu'on n'aurait pas prises, et c'est là que se lit le raisonnement. La couleur d'une carte terminale et de la flèche qui y mène donne l'issue de la branche avant même qu'on l'ait lue.
-
-**Le parcours pas à pas** (`ChapterActivities.tsx`) déroule l'arbre une question à la fois en affichant le chemin suivi, chaque étape restant cliquable pour y revenir. Il sert à dérouler l'arbre sur un patient précis, où voir les autres branches ne sert à rien. L'arbre n'est noté dans aucun des deux modes et ne compte pas dans le score du chapitre.
-
-### La mise en page du schéma
-
-Elle est calculée dans le composant, sans bibliothèque de graphes : trente nœuds ne justifient pas une dépendance de plus.
-
-Les nœuds sont placés par couches, chacune à la profondeur de son plus long chemin depuis la racine, ce qui garantit que toutes les flèches descendent. À l'intérieur d'une couche, l'ordre suit le barycentre des parents, ce qui suffit à éviter l'essentiel des croisements.
-
-Le graphe n'étant pas un arbre au sens strict, les convergences reçoivent deux traitements opposés, et c'est le point à comprendre avant de modifier ce fichier :
-
-- **une question atteinte depuis plusieurs endroits reste unique.** Les mouvements répétés sont atteints par trois chemins, et c'est ce que le lecteur doit voir : quel que soit le détour, on y repasse ;
-- **une conclusion atteinte depuis plusieurs endroits est dessinée sous chacun de ses parents.** La partager obligerait à la poser sur la couche de son parent le plus profond, avec une flèche traversant tout le schéma. L'urgence, atteinte depuis le tri de sécurité et depuis l'examen neurologique, se lit bien mieux répétée sous les deux.
-
-Le texte est coupé à la main pour calculer les hauteurs de boîtes, avec une espace insécable devant la ponctuation double. C'est la règle française, et cela évite au passage qu'un point d'interrogation se retrouve seul sur la dernière ligne d'une question.
-
-Le `ton` d'une conclusion décide de la couleur de la carte finale : `urgence`, `orienter`, `traiter`. Il n'y a pas d'autre valeur, et le rendu retombe sur `traiter` si elle est inconnue.
+L'ancien arbre (`racine`, `noeuds`, composant `ArbreDecisionVisuel`) a été retiré le 9 décembre 2026. Le détail de la refonte est dans `docs/PARCOURS_ANIMES.md`.
 
 ## Simulateur de consultation
 
-`/regions/<slug>/simulateur`. Un patient est tiré au sort, le praticien mène l'anamnèse en langage libre, décide des examens, puis conclut. Deux tables : `region_simulation_cases` et `region_simulation_sessions`.
+`/regions/<slug>/simulateur`. Un patient est tiré au sort, le praticien l'interroge, l'examine, puis conclut. Deux tables : `region_simulation_cases` et `region_simulation_sessions`. Depuis le 6 décembre 2026, il fonctionne **sans modèle de langage** : description complète dans `docs/PARCOURS_ANIMES.md`, section « Le simulateur de consultation ».
 
-**Ce que le modèle fait, et ce qu'il ne fait pas.** Il joue le patient pendant l'anamnèse, c'est tout. Il ne décide jamais du résultat d'un examen : celui-ci est lu dans le cas, et à défaut c'est le résultat normal du catalogue `lib/region-simulation.ts` qui est renvoyé. Sans cette règle, le même test répété donnerait deux réponses différentes et la conclusion ne serait plus corrigeable. Il ne corrige pas non plus : la comparaison entre la conclusion choisie et la conclusion attendue est un test d'égalité, le modèle n'écrit que le commentaire.
+**Le résultat normal appartient au catalogue, pas au cas.** Un cas ne décrit que ce qu'il a d'anormal, dans `exams` et `reponses` ; le reste vient du catalogue `lib/region-simulation.ts`.
 
-**Le résultat normal appartient au catalogue, pas au cas.** Un cas ne décrit que ce qu'il a d'anormal. C'est ce qui le garde lisible et ce qui évite qu'un oubli produise un « sans particularité » invraisemblable sur un examen que personne n'a pensé à renseigner.
+**Les options de conclusion sont les axes de l'arbre.** Elles sont lues dans `payload.grille`, jamais recopiées. La correction compare la conclusion à `expected.axes`.
 
-**Les conclusions proposées sont les feuilles de l'arbre.** Elles ne sont pas recopiées dans le simulateur : la route les lit dans le `payload` de l'activité `arbre_decision` du parcours. Un cas dont l'`expected.issue` ne correspondrait à aucune feuille serait incorrigeable, et la migration des cas vérifie ce point dans sa propre transaction : elle échoue plutôt que de laisser passer un cas orphelin.
+**Les cas contiennent leur solution.** `region_simulation_cases` n'a aucune politique de lecture pour un utilisateur ordinaire : tout passe par la route `/api/regions/simulateur` et la clé service-role. Même logique pour l'écriture des sessions : un utilisateur lit les siennes, il ne les écrit pas.
 
-**Les cas contiennent leur solution.** `region_simulation_cases` n'a donc aucune politique de lecture pour un utilisateur ordinaire : tout passe par la route `/api/regions/simulateur` et la clé service-role. Le rendre lisible au navigateur reviendrait à afficher la réponse dans la console. Même logique pour l'écriture des sessions : un utilisateur lit les siennes, il ne les écrit pas, sinon le verdict serait modifiable par celui qu'il évalue.
-
-**Modèles.** Le patient répond avec un modèle intermédiaire, le débriefing avec le modèle supérieur, et la route redescend d'un cran si la clé n'a pas accès à ce dernier plutôt que de casser une consultation en cours. La consommation est journalisée dans `ai_cache_logs` sous les points d'entrée `simulateur-patient` et `simulateur-debrief`.
-
-**Écrire un cas.** Vingt cas couvrent les dix-sept feuilles de l'arbre lombaire, les trois orientations en urgence étant représentées par trois tableaux différents. Pour en ajouter un :
-
-1. choisir la feuille de l'arbre que le cas doit faire atteindre ;
-2. écrire `presentation` (ce que le praticien voit en entrant) et `secret` (ce que le patient sait et ne dira que si on le lui demande, avec un champ `a_ne_pas_dire_spontanement`) ;
-3. ne renseigner dans `exams` que les résultats anormaux ou spécifiques ;
-4. remplir `expected` : `issue`, `tableau`, `elements`, `examens_cles`, `piege` ;
-5. écrire `debrief`, la leçon du cas, affichée après la correction.
-
-Le champ `piege` mérite un soin particulier : c'est lui qui distingue un cas d'un exercice. Le patient qui réclame une manipulation alors qu'il fait une queue de cheval, celui qui arrive avec le diagnostic d'un confrère, celle qui tient à son IRM.
+**Écrire un cas.** `presentation` (ce que le praticien voit en entrant), `reponses` (les réponses propres au cas, par question du catalogue), `exams` (les seuls résultats anormaux), `expected` (`axes`, `explications`, `questions_cles`) et `debrief`. Le piège mérite un soin particulier : c'est lui qui distingue un cas d'un exercice.
 
 ## Les questionnaires que le parcours cite
 
