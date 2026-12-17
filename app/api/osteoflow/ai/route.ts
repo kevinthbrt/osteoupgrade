@@ -27,7 +27,9 @@ RÉPONDS UNIQUEMENT EN JSON valide avec ce format exact :
   "highlights": {
     "key_points": [{ "label": "Mécanisme", "text": "..." }],
     "yellow_flags": ["..."],
-    "to_explore": ["..."]
+    "to_explore": ["..."],
+    "pain_map": [{ "zone": "lombaire_g", "kind": "main" }],
+    "metrics": [{ "value": "7/10", "label": "EVA le matin" }]
   }
 }
 
@@ -70,6 +72,24 @@ relire toute l'anamnèse. Les sections gardent TOUT ; les points clés, eux, TRI
   sphinctériens non abordés » ; pour une cervicalgie post-traumatique : « Signes
   vasculaires non abordés »). Formule courte, 8 mots maximum. N'y mets pas les
   oublis sans conséquence. [] si l'essentiel a été couvert.
+- "pain_map" : où le patient a mal, pour une silhouette. Une entrée par zone,
+  choisie UNIQUEMENT dans cette liste (suffixe _g = gauche du patient, _d = droite) :
+  tete, atm, cervical, dorsal, thorax, abdomen, sacrum, coccyx,
+  epaule_g, epaule_d, bras_g, bras_d, coude_g, coude_d, poignet_main_g,
+  poignet_main_d, lombaire_g, lombaire_d, fesse_g, fesse_d, hanche_g, hanche_d,
+  cuisse_ant_g, cuisse_ant_d, cuisse_post_g, cuisse_post_d, genou_g, genou_d,
+  mollet_g, mollet_d, pied_g, pied_d.
+  "kind" : "main" pour le siège de la douleur, "radiation" pour une irradiation
+  ou une douleur secondaire. Une douleur lombaire médiane ou bilatérale donne
+  lombaire_g ET lombaire_d. Si le côté n'est pas dit pour une zone latéralisée,
+  mets les deux côtés. Ne place une zone que si la dictée la nomme : [] si la
+  localisation n'est pas précisée. N'ajoute jamais une zone par déduction.
+- "metrics" : 0 à 3 chiffres clés ÉNONCÉS dans la dictée, les plus parlants pour
+  ce motif, dans cet ordre de préférence : intensité (EVA ou note sur 10),
+  ancienneté, nombre d'épisodes ou de récidives, durée d'un arrêt de travail.
+  "value" : 8 caractères maximum (ex. « 7/10 », « J+5 », « 3 sem. », « 3e »).
+  "label" : 4 mots maximum (ex. « EVA le matin », « depuis le début », « épisode
+  cette année »). Aucun chiffre calculé ni estimé : [] si rien n'est chiffré.
 
 Inclus TOUJOURS les 7 sections dans cet ordre, même si certaines sont vides (elles
 servent de checklist au praticien). Garde les "id", "label", "icon" et "color"
@@ -262,7 +282,7 @@ export async function POST(req: Request) {
         // one-line summary, so a long consultation can overflow and truncate the
         // JSON (which then falls back to a card-less response). Les points clés
         // ("highlights") ajoutent quelques centaines de jetons : 4000 garde de la marge.
-        max_tokens: 4000,
+        max_tokens: 4500,
         system: [
           {
             type: 'text',
