@@ -1,6 +1,7 @@
 # Tutoriels MyOsteoflow : état des lieux
 
-Inventaire des fonctions de MyOsteoflow (version 1.21, relu à partir de
+Inventaire des fonctions de MyOsteoflow (version 1.21, tutoriels touchés par la
+1.26 retournés en décembre 2026 ; relu à partir de
 l’application et de tout le changelog) et des tutoriels qui les expliquent.
 Objectif : qu’un praticien trouve, pour chaque fonction, une vidéo d’une
 minute et ses étapes en capture.
@@ -19,30 +20,32 @@ minute et ses étapes en capture.
 Tournage : cabinet de démonstration aux données fictives uniquement. Ce qui
 dépend d’un service extérieur est simulé sur un cas inventé : test de
 connexion email, transcription et structuration de la dictée, hypothèses,
-rédaction des courriers, bibliothèque de tests `@ec`, envoi des relances. Les
+rédaction des courriers, bibliothèque de tests `@ec`, envoi des relances,
+dictée du traitement. La reconnaissance vocale de l’anamnèse est simulée mot à mot. Les
 réponses de suivi J+7, les relances passées et les techniques montrées sont
 des données de démonstration retirées après le tournage, comme les conversations
 de la messagerie, les patients importés et le cabinet créé pour la vidéo multi-cabinet.
 
-## Déjà en ligne (30)
+## Déjà en ligne (31)
 
 | Rubrique | Tutoriel | Ce qu’il couvre |
 |---|---|---|
 | Patients et suivi | `exercices` | Programme d’exercices par l’IA, appli patient, import du bilan |
 | Agenda et Doctolib | `doctolib` | Extension Chrome, synchronisation, validation des patients, agenda de la semaine |
-| Interface et raccourcis | `tableau-de-bord` | Organiser les blocs, météo |
+| Interface et raccourcis | `tableau-de-bord` | Accueil 1.26 : prochain patient, chiffres clés à choisir, Ma journée et À traiter, agenda en grille horaire, objectifs en courbe, activité, motifs, retours J+7, « Organiser » |
 | Interface et raccourcis | `onglets-et-recherche` | Onglets patients, Ctrl + K, bouton « Nouveau » |
-| Consultation | `consultation` | Feuille unique, brouillon, plein écran, raccourcis |
+| Consultation | `consultation` | Écran 1.26 : bandeau patient et antécédents, chiffres clés corrigeables, synthèse et silhouette, points à compléter, conseils en pastilles, Ctrl + Entrée |
 | Prise en main | `premiers-pas` | Complétude du profil, coordonnées et mentions, facturation, tampon, types de séance, objectifs, verrouillage |
 | Prise en main | `connexion-email` | Fournisseur, mot de passe d’application, test, synchronisation |
 | Prise en main | `sauvegarde` | Bouton de l’en-tête, disque externe ou clé USB, rappel quotidien, restauration |
-| Consultation | `dictee-anamnese` | Dictée, structuration en cartes, drapeaux rouges, informations détectées validées au dossier |
+| Consultation | `dictee-anamnese` | Dictée, informations détectées validées au dossier, synthèse en une phrase, silhouette, chiffres clés, points clés, « à compléter », vue détaillée |
 | Consultation | `aide-diagnostic` | Hypothèses classées, questions, tests positif ou négatif, saisie sur téléphone |
 | Consultation | `finaliser-consultation` | Fenêtre de fin de séance : facture, envoi, conseils post-séance, suivi à J+7, relance |
-| Agenda et Doctolib | `agenda` | Agenda de la semaine comme poste de travail : couleurs, 1re consultation, démarrer la séance, marquer vu, vérification sur place, Ma journée qui suit l’agenda |
-| Agenda et Doctolib | `ma-journee` | Ajouter, réordonner (flèches), créer un patient, « Vu », jours suivants, bloc « Aujourd’hui » |
+| Agenda et Doctolib | `agenda` | Agenda en grille horaire : heure actuelle, remplissage, démarrer la séance, marquer vu, « à vérifier », « Ouvrir en onglets », absents retirés |
+| Agenda et Doctolib | `ma-journee` | Ajouter, réordonner (flèches), « Séance » et « Vu », jours suivants, bloc « Ma journée » de l’accueil, « Ouvrir en onglets » |
 | Consultation | `pieces-jointes-telephone` | Envoi depuis le téléphone (QR code, Wi-Fi du cabinet, chiffré), aperçu, renommage, pièces jointes gardées avec le brouillon |
-| Consultation | `examen-clinique` | Techniques dans Contenu clinique, `@ec` + région avec résultat, `@tech` + région |
+| Consultation | `examen-clinique` | Dictée du traitement et des conseils, `@ec` + région avec résultat, `@tech` + région, conseils en pastilles et conseils personnalisés |
+| Consultation | `examens-guides` | Examen neurologique lombaire : topographie, « Tout normal », cotation, racine probable, aperçu, insertion |
 | Patients et suivi | `courriers` | Patient et consultation, adressage, destinataire et consigne, relecture, PDF avec tampon |
 | Patients et suivi | `relances` | Bloc de l’accueil, durée, recherche, relance unitaire ou groupée, programmées, déjà relancés |
 | Patients et suivi | `suivi-j7` | Questionnaire J+7, cloche, indicateurs, réponses, « Traité », en attente, emails programmés |
@@ -111,3 +114,13 @@ moins fréquentes. Priorité 3 : compléments.
 
 Le lot 1 étant en ligne, la visite guidée du premier démarrage peut
 renvoyer vers `premiers-pas` plutôt que de tout expliquer elle-même.
+
+## Retournage de la 1.26
+
+Six tutoriels ont été retournés avec les écrans de la 1.26 (`tableau-de-bord`,
+`consultation`, `dictee-anamnese`, `agenda`, `ma-journee`, `examen-clinique`) et
+`examens-guides` a été ajouté. **À mettre en ligne seulement après la sortie de
+MyOsteoflow 1.26** : avant, les praticiens verraient des écrans qu’ils n’ont pas.
+Les scripts de tournage (Playwright, curseur, légendes, cartons d’ouverture et de
+fin, export mp4 et captures) ne sont pas versionnés : ils vivaient dans le
+répertoire temporaire de la session.
