@@ -78,8 +78,35 @@ export async function GET(_request: Request, { params }: { params: { id: string 
       .limit(20),
   ])
 
+  // Mails de séquence automatique : rapprochés par l'adresse du contact de
+  // diffusion, qui peut précéder le compte (opt-in d'un funnel).
+  const { data: contacts } = await supabaseAdmin.from('mail_contacts').select('id').eq('email', email)
+  const contactIds = (contacts || []).map((c: any) => c.id)
+  const { data: mailsAuto } = contactIds.length
+    ? await supabaseAdmin
+        .from('mail_events')
+        .select('id, created_at, payload, provider_message_id, status, opened_at, clicked_at, open_count, click_count, automation:mail_automations(name)')
+        .in('contact_id', contactIds)
+        .eq('event_type', 'automation_sent')
+        .order('created_at', { ascending: false })
+        .limit(100)
+    : { data: [] as any[] }
+
   return NextResponse.json({
     client,
+    mailsAuto: (mailsAuto || []).map((m: any) => ({
+      id: m.id,
+      sent_at: m.created_at,
+      subject: m.payload?.subject || null,
+      sequence: (Array.isArray(m.automation) ? m.automation[0] : m.automation)?.name || null,
+      mesure: Boolean(m.provider_message_id),
+      rattrape: Boolean(m.payload?.suivi_rattrape),
+      status: m.status,
+      opened_at: m.opened_at,
+      clicked_at: m.clicked_at,
+      open_count: m.open_count,
+      click_count: m.click_count,
+    })),
     evenements: evenements.data || [],
     emails: emails.data || [],
     notes: notes.data || [],

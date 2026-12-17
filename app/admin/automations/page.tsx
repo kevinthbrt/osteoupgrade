@@ -16,7 +16,9 @@ import {
   FlaskConical,
   Send,
   X,
-  AlertCircle
+  AlertCircle,
+  Eye,
+  History
 } from 'lucide-react'
 import AuthLayout from '@/components/AuthLayout'
 import AdminBackButton from '@/components/AdminBackButton'
@@ -48,6 +50,21 @@ type Enrollment = {
   }
 }
 
+type Compteur = { envoyes: number; mesures: number; ouverts: number; cliques: number; rejetes: number }
+type SuiviAutomation = Compteur & { etapes: (Compteur & { step_order: number; subject: string | null })[] }
+type Suivi = { parAutomation: Record<string, SuiviAutomation>; total: number; sansSuivi: number }
+
+/**
+ * Taux de lecture d'un lot d'envois : ouvert OU cliqué, sur les seuls envois
+ * mesurés. Le pixel d'ouverture est trompeur (Apple Mail ouvre tout, d'autres
+ * bloquent les images) : le chiffre sert à comparer les étapes entre elles,
+ * pas à affirmer qu'un mail a été lu.
+ */
+function tauxLecture(c?: Compteur | null): string | null {
+  if (!c || !c.mesures) return null
+  return `${Math.round((Math.max(c.ouverts, c.cliques) / c.mesures) * 100)} %`
+}
+
 type TestResult = {
   step: number
   subject: string
@@ -65,6 +82,9 @@ export default function AutomationsManagementPage() {
   const [loadingEnrollments, setLoadingEnrollments] = useState(false)
   const [adminEmail, setAdminEmail] = useState('')
   const [togglingId, setTogglingId] = useState<string | null>(null)
+  const [suivi, setSuivi] = useState<Suivi | null>(null)
+  const [rattrapage, setRattrapage] = useState(false)
+  const [rattrapageMessage, setRattrapageMessage] = useState<string | null>(null)
 
   // Test modal state
   const [testModal, setTestModal] = useState<{ automationId: string; automationName: string } | null>(null)
@@ -96,7 +116,37 @@ export default function AutomationsManagementPage() {
     checkAccess()
   }, [router])
 
+  const loadSuivi = async () => {
+    const res = await fetch('/api/automations/suivi')
+    if (res.ok) setSuivi(await res.json())
+  }
+
+  /**
+   * Rattrape le statut des envois antérieurs au suivi, depuis l'historique
+   * Resend. Idempotent : on peut relancer s'il reste des envois.
+   */
+  const lancerRattrapage = async () => {
+    setRattrapage(true)
+    setRattrapageMessage(null)
+    try {
+      const res = await fetch('/api/automations/suivi', { method: 'POST' })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(json.error || 'Rattrapage impossible')
+      setRattrapageMessage(
+        `${json.rapproches} envoi(s) rattaché(s) à leur statut Resend.` +
+          (json.restants ? ` ${json.restants} introuvable(s) dans l'historique Resend (trop anciens ou envoyés à une autre adresse).` : '') +
+          (json.termine === false ? ' Relancez pour continuer.' : '')
+      )
+      await loadSuivi()
+    } catch (e: any) {
+      setRattrapageMessage(e.message)
+    } finally {
+      setRattrapage(false)
+    }
+  }
+
   const loadAutomations = async () => {
+    loadSuivi()
     try {
       const response = await fetch('/api/automations')
       if (!response.ok) return
@@ -349,6 +399,15 @@ export default function AutomationsManagementPage() {
                               <Mail className="h-3 w-3" />
                               <span>{auto.steps_count} étape{auto.steps_count > 1 ? 's' : ''}</span>
                             </div>
+                            {tauxLecture(suivi?.parAutomation[auto.id]) && (
+                              <div className="col-span-2 flex items-center gap-1 text-slate-600">
+                                <Eye className="h-3 w-3" />
+                                <span>
+                                  {tauxLecture(suivi?.parAutomation[auto.id])} lus sur{' '}
+                                  {suivi?.parAutomation[auto.id].mesures} envoi(s) mesuré(s)
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -381,6 +440,74 @@ export default function AutomationsManagementPage() {
                           <p className={`text-2xl font-bold ${bg}`}>{value}</p>
                         </div>
                       ))}
+                    </div>
+
+                    <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-6">
+                      <h3 className="font-semibold text-lg mb-1 text-slate-800 flex items-center gap-2">
+                        <Eye className="h-5 w-5 text-purple-600" /> Lecture par étape
+                      </h3>
+                      <p className="text-xs text-slate-500 mb-4">
+                        Ouvert ou cliqué, sur les seuls envois mesurés. L'ouverture est approximative (Apple Mail
+                        ouvre tout, d'autres messageries bloquent les images) : comparez les étapes entre elles,
+                        et fiez-vous aux clics.
+                      </p>
+                      {(() => {
+                        const s = selectedAutomation ? suivi?.parAutomation[selectedAutomation] : null
+                        if (!s || !s.envoyes) {
+                          return <p className="text-sm text-slate-500 text-center py-4">Aucun envoi pour le moment</p>
+                        }
+                        return (
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                              <thead>
+                                <tr className="text-left text-xs text-slate-500">
+                                  <th className="py-1.5 pr-3 font-medium">Étape</th>
+                                  <th className="py-1.5 pr-3 font-medium text-right">Envoyés</th>
+                                  <th className="py-1.5 pr-3 font-medium text-right">Mesurés</th>
+                                  <th className="py-1.5 pr-3 font-medium text-right">Lus</th>
+                                  <th className="py-1.5 font-medium text-right">Clics</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {s.etapes.map((e) => (
+                                  <tr key={e.step_order} className="border-t border-slate-100">
+                                    <td className="py-2 pr-3 text-slate-700">
+                                      <span className="text-slate-400 mr-1.5">{e.step_order}.</span>
+                                      {e.subject || '(objet inconnu)'}
+                                    </td>
+                                    <td className="py-2 pr-3 text-right text-slate-600">{e.envoyes}</td>
+                                    <td className="py-2 pr-3 text-right text-slate-600">{e.mesures}</td>
+                                    <td className="py-2 pr-3 text-right font-semibold text-slate-800">
+                                      {tauxLecture(e) || '·'}
+                                    </td>
+                                    <td className="py-2 text-right text-slate-600">
+                                      {e.mesures ? `${e.cliques}` : '·'}
+                                      {e.rejetes ? <span className="text-red-600"> · {e.rejetes} rejet(s)</span> : null}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )
+                      })()}
+                      {suivi && suivi.sansSuivi > 0 && (
+                        <div className="mt-4 rounded-xl bg-amber-50 border border-amber-200/70 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+                          <p className="text-xs text-amber-900 flex-1">
+                            {suivi.sansSuivi} envoi(s), toutes séquences confondues, datent d'avant le suivi et ne sont
+                            pas mesurés. Resend a conservé leur dernier statut : on peut le rattacher.
+                          </p>
+                          <button
+                            onClick={lancerRattrapage}
+                            disabled={rattrapage}
+                            className="px-3 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 disabled:opacity-60 inline-flex items-center gap-1.5 shrink-0"
+                          >
+                            {rattrapage ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <History className="h-3.5 w-3.5" />}
+                            {rattrapage ? 'Rattrapage…' : "Rattraper l'historique"}
+                          </button>
+                        </div>
+                      )}
+                      {rattrapageMessage && <p className="mt-2 text-xs text-slate-600">{rattrapageMessage}</p>}
                     </div>
 
                     <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-6">

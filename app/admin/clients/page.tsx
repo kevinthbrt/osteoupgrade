@@ -612,6 +612,7 @@ export default function SuiviClientsPage() {
           suggestion={
             cibleDirecte.enquete ? suggestedSurvey(cibleDirecte.client.lifecycle_stage) : null
           }
+          brouillonAuto
           onClose={() => setCibleDirecte(null)}
           onSent={(resume) => {
             setCibleDirecte(null)
