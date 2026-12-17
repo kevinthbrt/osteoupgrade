@@ -36,11 +36,16 @@ export async function POST(req: Request) {
       file,
       model: 'whisper-large-v3-turbo',
       language: 'fr',
-      response_format: 'text',
+      response_format: 'verbose_json',
       ...(prompt ? { prompt } : {}),
     })
 
-    return NextResponse.json({ transcript: transcription })
+    // Limiter la réponse au texte et aux repères utiles au schéma.
+    const result = transcription as unknown as { text: string; segments?: Array<{start: number; end: number; text: string}> }
+    return NextResponse.json({
+      transcript: result.text,
+      segments: result.segments?.map(({ start, end, text }) => ({ start, end, text })),
+    })
   } catch (err) {
     console.error('[transcribe proxy]', err)
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
