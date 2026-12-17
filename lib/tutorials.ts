@@ -366,7 +366,7 @@ export const TUTORIALS: Tutorial[] = [
     summary: 'Vous parlez, MyOsteoflow range tout et vous montre ce qui compte : une phrase, la silhouette, les points clés et ce qu’il reste à demander.',
     intro:
       'Plus besoin de taper pendant que le patient parle. Vous dictez l’interrogatoire, MyOsteoflow le transcrit puis le structure. L’IA ne retranscrit pas tout : elle retient les éléments qui comptent pour le raisonnement, situe la douleur sur une silhouette et signale les oublis importants pour ce motif. Le détail complet reste disponible et modifiable.',
-    duration: '52 s',
+    duration: '53 s',
     availability: 'Dans chaque consultation, encart « Dictée de l’anamnèse ». Le micro de l’ordinateur suffit.',
     steps: [
       { title: '« Démarrer l’écoute »', text: 'Parlez naturellement, sans citer le nom du patient. Jusqu’à 13 minutes par dictée.' },
@@ -851,7 +851,7 @@ export const TUTORIALS: Tutorial[] = [
     summary: 'Le patient en haut, ce qu’il vous dit à gauche, ce que vous faites à droite. Moins de clavier, plus d’essentiel.',
     intro:
       'La séance tient sur un seul écran. Le bandeau patient résume qui vous recevez. À gauche, l’anamnèse réduite à l’essentiel par l’IA : une phrase, la silhouette de la douleur, les points clés et les oublis à compléter. À droite, l’examen, le traitement et les conseils, à dicter ou à cocher.',
-    duration: '44 s',
+    duration: '46 s',
     availability: 'Avec MyOsteoflow 1.26.',
     steps: [
       { title: 'Le bandeau patient', text: 'Âge, métier, sport, dernière séance (un clic l’ouvre) et antécédents, ceux à surveiller en tête. « Dossier » ouvre le reste sur le côté.' },
