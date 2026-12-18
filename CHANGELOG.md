@@ -15,8 +15,8 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
-- **Suivi client : brouillons de Claude.** Dans « À traiter », le bouton « Écrire avec Claude » ouvre le composeur déjà rempli : Claude lit la fiche (signal, usage des deux produits, chronologie, mails déjà reçus et lus ou non, notes, réponses) et propose un message court et personnel, avec l'angle choisi. Une consigne peut orienter le brouillon. Rien ne part sans relecture.
-- **Mails automatiques mesurés.** Les ouvertures et clics des séquences sont enfin enregistrés (ils étaient perdus faute d'identifiant Resend). La page Automatisations affiche le taux de lecture par séquence et par étape, avec un bouton pour rattraper l'historique depuis Resend.
+- **Suivi client : brouillons de Claude.** Dans « À traiter », le bouton « Écrire avec Claude » ouvre le composeur déjà rempli : Claude lit la fiche (signal, usage des deux produits, chronologie, mails déjà reçus et lus ou non, notes, réponses) et propose un message court et personnel, avec l'angle choisi. Une consigne peut orienter le brouillon. Rien ne part sans relecture. Le composeur dit en tête s'il propose un message ou une enquête et pourquoi, explique la différence entre les deux, et réécrit le brouillon si l'on change de format.
+- **Mails automatiques mesurés.** Les ouvertures et clics des séquences sont enfin enregistrés (ils étaient perdus faute d'identifiant Resend). La page Automatisations affiche le taux de lecture par séquence et par étape, et l'historique est rattrapé seul chaque nuit depuis Resend.
 - **Mails automatiques sur la fiche client**, à part des relances : ils renseignent sans éteindre aucun signal.
 - **Signal « La séquence ne l'atteint pas »** : plusieurs mails automatiques d'affilée sans ouverture ni clic, à un moment utile. « Inscrit sans suite » attend désormais la fin de la séquence d'accueil.
 

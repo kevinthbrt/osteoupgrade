@@ -9,6 +9,10 @@
       "schedule": "0 8 23-30 11 *"
     },
     {
+      "path": "/api/automations/suivi/rattrapage",
+      "schedule": "10 3 * * *"
+    },
+    {
       "path": "/api/equipe/cron/quotidien",
       "schedule": "30 5 * * *"
     },

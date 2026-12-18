@@ -325,11 +325,15 @@ l'identifiant Resend dans `mail_events.provider_message_id`, et le webhook
 ouverture d'un mail de séquence repartait « unknown message », et on ne savait
 pas si un seul des 398 envois de l'année avait été lu.
 
-Les envois antérieurs se rattrapent depuis l'historique Resend (bouton
-« Rattraper l'historique » de `/admin/automations`, route
-`POST /api/automations/suivi`), par destinataire, heure à dix minutes près et
-objet. Resend ne donne que le dernier événement, sans sa date : une ouverture
-rattrapée est datée de l'envoi, et la ligne porte `payload.suivi_rattrape`.
+Les envois antérieurs se rattrapent seuls depuis l'historique Resend, chaque
+nuit (cron `/api/automations/suivi/rattrapage`, code dans
+`lib/suivi-mails-auto.ts`), par destinataire, heure à dix minutes près et
+objet. Rien à cliquer. Une fois tout l'historique Resend parcouru, les envois
+introuvables (trop anciens, adresse changée) sont marqués
+`payload.suivi_introuvable` et ne sont plus cherchés : le cron ne coûte ensuite
+qu'une requête. Resend ne donne que le dernier événement, sans sa date : une
+ouverture rattrapée est datée de l'envoi, et la ligne porte
+`payload.suivi_rattrape`.
 
 **2. Un mail de séquence n'est pas un contact.** La vue le compte à part
 (`auto_emails_*`), hors de `emails_sent` et de `last_contact_at`. Sinon un
@@ -365,9 +369,18 @@ les mails précédents n'ont pas été lus ; aucune remise ni fait inventé
 gabarit ; liens de bouton limités à une liste fermée.
 
 Depuis « À traiter », « Écrire avec Claude » ouvre le composeur et demande le
-brouillon d'emblée. Depuis une fiche, le bouton « Brouillon de Claude » est
-dans le composeur. En mode enquête, Claude n'écrit que l'introduction : la
-question reste celle de l'enquête, pour que les réponses restent comparables.
+brouillon d'emblée. Le format suit le signal : une enquête pour un départ à
+comprendre ou un inscrit resté sans suite (c'est une question qu'on pose), un
+message personnel pour tout le reste. Le composeur dit en tête ce que Claude
+propose et pourquoi. Depuis une fiche, le bouton « Rédiger avec Claude » est
+en tête du composeur.
+
+Changer de format après un brouillon le fait réécrire : un corps de message ne
+fait pas une introduction d'enquête. En enquête, Claude écrit le sujet et
+l'introduction ; la question et ses choix restent ceux des quatre enquêtes
+prédéfinies, pour que les réponses restent comparables et que l'onglet
+« Réponses » puisse classer les motifs. Le champ « Reformuler la question » a
+été retiré pour la même raison.
 
 ## Listes de travail
 
