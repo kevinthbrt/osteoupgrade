@@ -112,6 +112,24 @@ async function generateEmailContent(
   return { html, text, subject }
 }
 
+// Délai pendant lequel une étape de séquence attend après un email
+// personnel de l'équipe (envoyé depuis la fiche client, ou consigné).
+const PAUSE_APRES_CONTACT_MS = 24 * 60 * 60 * 1000
+
+async function contactePersonnellementRecemment(email: string): Promise<boolean> {
+  const depuis = new Date(Date.now() - PAUSE_APRES_CONTACT_MS).toISOString()
+  const { count, error } = await supabase
+    .from('customer_emails')
+    .select('id', { count: 'exact', head: true })
+    .eq('email', email)
+    .neq('status', 'failed')
+    .gte('sent_at', depuis)
+  // En cas d'erreur de lecture, on n'empêche pas l'envoi : une séquence
+  // bloquée est un défaut plus grave qu'un doublon.
+  if (error) return false
+  return (count ?? 0) > 0
+}
+
 // Résultat du traitement d'une inscription
 type ProcessResult = 'sent' | 'waiting' | 'completed' | 'error'
 
@@ -163,6 +181,22 @@ async function processEnrollment(
       return 'waiting'
     }
 
+    // Pas deux mails le même jour. Si l'équipe vient d'écrire personnellement
+    // à ce contact, l'étape de séquence attend : un message générique qui
+    // arrive le même jour qu'un mot écrit à la main en efface l'effet, et
+    // donne l'impression d'une maison qui ne se parle pas.
+    //
+    // Seules les étapes différées sont concernées (wait_minutes > 0). Une
+    // étape immédiate répond à un fait (paiement refusé, essai démarré,
+    // renouvellement) : la retarder, ce serait taire une information.
+    if (nextStep.wait_minutes > 0 && (await contactePersonnellementRecemment(contact.email))) {
+      await supabase
+        .from('mail_automation_enrollments')
+        .update({ status: 'pending' })
+        .eq('id', enrollment.id)
+      return 'waiting'
+    }
+
     // Générer le contenu de l'email (subject résolu inclus — Bug 1 fix)
     const { html, text, subject } = await generateEmailContent(
       nextStep.template_slug,
@@ -172,8 +206,10 @@ async function processEnrollment(
       nextStep.subject
     )
 
-    // Envoyer l'email
-    await sendTransactionalEmail({
+    // Envoyer l'email. L'identifiant renvoyé par Resend est ce qui permet au
+    // webhook `/api/emails/events` de rattacher ouvertures et clics : sans
+    // lui, le suivi de la séquence reste vide sans erreur apparente.
+    const envoi: any = await sendTransactionalEmail({
       to: contact.email,
       subject,
       html,
@@ -187,9 +223,11 @@ async function processEnrollment(
       automation_id: enrollment.automation_id,
       provider: 'resend',
       event_type: 'automation_sent',
+      provider_message_id: envoi?.id || null,
+      status: 'sent',
       payload: {
         step_order: nextStep.step_order,
-        subject: nextStep.subject
+        subject
       }
     })
 

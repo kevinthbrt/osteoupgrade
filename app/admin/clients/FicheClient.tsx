@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import {
   X, Loader2, Mail, StickyNote, Clock, LifeBuoy, Inbox, Tag, Trash2,
-  ExternalLink, Star, CreditCard, Gift, Pin, ClipboardCheck,
+  ExternalLink, Star, CreditCard, Gift, Pin, ClipboardCheck, Repeat,
 } from 'lucide-react'
 import { planLabel, planOf } from '@/lib/entitlements'
 import {
@@ -267,6 +267,17 @@ export default function FicheClient({
                 accent={client.emails_tracked && !client.emails_opened && !client.emails_clicked ? 'text-amber-600' : undefined}
               />
               <Carte
+                titre="Mails automatiques"
+                valeur={
+                  client.auto_emails_sent
+                    ? client.auto_emails_tracked
+                      ? `${client.auto_emails_sent} reçus · ${Math.max(client.auto_emails_opened || 0, client.auto_emails_clicked || 0)} lus`
+                      : `${client.auto_emails_sent} reçus · non mesurés`
+                    : 'Aucun'
+                }
+                accent={(client.auto_unengaged_streak || 0) >= 2 ? 'text-amber-600' : undefined}
+              />
+              <Carte
                 titre="Enquêtes"
                 valeur={`${client.surveys_answered || 0}/${client.surveys_sent || 0} répondues`}
               />
@@ -348,7 +359,7 @@ export default function FicheClient({
               {([
                 ['chronologie', 'Chronologie', data.evenements.length],
                 ['contenus', 'Contenus', null],
-                ['emails', 'Emails', data.emails.length],
+                ['emails', 'Emails', data.emails.length + (data.mailsAuto?.length || 0)],
                 ['notes', 'Notes', data.notes.length],
                 ['enquetes', 'Enquêtes', data.enquetes.length],
               ] as [Onglet, string, number | null][]).map(([cle, libelle, n]) => (
@@ -424,7 +435,7 @@ export default function FicheClient({
 
             {onglet === 'emails' && (
               <div className="space-y-2">
-                {data.emails.length === 0 && <Vide texte="Aucun email envoyé depuis cette fiche." />}
+                {data.emails.length === 0 && !data.mailsAuto?.length && <Vide texte="Aucun email envoyé depuis cette fiche." />}
                 {data.emails.map((e: any) => {
                   const statut =
                     e.provider === 'manuel'
@@ -450,6 +461,45 @@ export default function FicheClient({
                     </div>
                   )
                 })}
+
+                {data.mailsAuto?.length > 0 && (
+                  <div className="pt-3 space-y-2">
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                      Mails automatiques (séquences)
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      Ils renseignent la fiche sans compter comme une relance : un mail de séquence n'éteint aucun
+                      signal.
+                    </p>
+                    {data.mailsAuto.map((m: any) => {
+                      const statut = !m.mesure
+                        ? { label: 'Non mesuré', classes: 'bg-slate-100 text-slate-400' }
+                        : m.clicked_at
+                        ? EMAIL_STATUS_LABELS.clicked
+                        : m.opened_at
+                        ? EMAIL_STATUS_LABELS.opened
+                        : EMAIL_STATUS_LABELS[m.status] || EMAIL_STATUS_LABELS.sent
+                      return (
+                        <div key={m.id} className="rounded-xl bg-slate-50 border border-slate-200 p-3 flex gap-2.5">
+                          <Repeat className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-3">
+                              <p className="text-sm text-slate-700">{m.subject || '(objet inconnu)'}</p>
+                              <span className={`px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 ${statut.classes}`}>
+                                {statut.label}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-400 mt-0.5">
+                              {m.sequence ? `${m.sequence} · ` : ''}
+                              {dateHeure(m.sent_at)}
+                              {m.rattrape ? ' · statut rattrapé depuis Resend' : ''}
+                            </p>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
 
                 {(data.emailsRecus.length > 0 || data.tickets.length > 0) && (
                   <div className="pt-3 space-y-2">

@@ -14,8 +14,10 @@ export const dynamic = 'force-dynamic'
  * a été lu : c'est pourtant la différence entre « il ignore la relance » et
  * « il n'a rien reçu ».
  *
- * Seuls les emails envoyés depuis la fiche client (`customer_emails`) sont
- * concernés : un événement qui ne correspond à aucune ligne est ignoré sans
+ * Deux tables portent des envois suivis : `customer_emails` (écrits depuis la
+ * fiche client) et `mail_events` (étapes de séquence automatique). Le message
+ * est cherché dans la première, puis dans la seconde. Un événement qui ne
+ * correspond à aucune ligne (mail de connexion, newsletter) est ignoré sans
  * erreur, pour ne pas faire réessayer Resend indéfiniment.
  */
 export async function POST(request: Request) {
@@ -77,33 +79,78 @@ export async function POST(request: Request) {
   const messageId: string | undefined = event?.data?.email_id || event?.data?.id
   if (!messageId) return NextResponse.json({ received: true, ignored: 'no email id' })
 
+  const maintenant = new Date(event?.created_at || Date.now()).toISOString()
+
   const { data: ligne } = await supabaseAdmin
     .from('customer_emails')
     .select('id, status, open_count, click_count, opened_at, clicked_at')
     .eq('provider_message_id', messageId)
     .maybeSingle()
 
-  if (!ligne) return NextResponse.json({ received: true, ignored: 'unknown message' })
+  if (ligne) {
+    const patch = patchSuivi(ligne, event, maintenant)
+    if (patch === null) return NextResponse.json({ received: true, ignored: event.type })
+    if (Object.keys(patch).length) {
+      const { error } = await supabaseAdmin.from('customer_emails').update(patch).eq('id', ligne.id)
+      if (error) console.error('[resend-events] update failed:', error.message)
+    }
+    return NextResponse.json({ received: true })
+  }
 
-  const maintenant = new Date(event?.created_at || Date.now()).toISOString()
+  const { data: etape } = await supabaseAdmin
+    .from('mail_events')
+    .select('id, status, open_count, click_count, opened_at, clicked_at')
+    .eq('provider_message_id', messageId)
+    .eq('event_type', 'automation_sent')
+    .maybeSingle()
+
+  if (!etape) return NextResponse.json({ received: true, ignored: 'unknown message' })
+
+  const patch = patchSuivi(etape, event, maintenant)
+  if (patch === null) return NextResponse.json({ received: true, ignored: event.type })
+  // `mail_events` n'a pas de colonne d'erreur : le motif de rejet reste dans Resend.
+  delete patch.error
+  if (Object.keys(patch).length) {
+    const { error } = await supabaseAdmin.from('mail_events').update(patch).eq('id', etape.id)
+    if (error) console.error('[resend-events] automation update failed:', error.message)
+  }
+  return NextResponse.json({ received: true })
+}
+
+type LigneSuivie = {
+  status: string | null
+  open_count: number | null
+  click_count: number | null
+  opened_at: string | null
+  clicked_at: string | null
+}
+
+/**
+ * Colonnes à mettre à jour pour un événement Resend, ou `null` si l'événement
+ * n'est pas suivi. Le statut ne recule jamais : un email déjà ouvert ne
+ * redevient pas « seulement délivré », les événements pouvant arriver
+ * désordonnés.
+ */
+function patchSuivi(ligne: LigneSuivie, event: any, maintenant: string): Record<string, any> | null {
+  const statut = ligne.status || 'sent'
   const patch: Record<string, any> = {}
 
   switch (event.type) {
     case 'email.delivered':
-      patch.delivered_at = ligne.status === 'sent' ? maintenant : undefined
-      // Un email déjà ouvert ne redevient pas « seulement délivré » : le
-      // statut ne recule jamais, les événements pouvant arriver désordonnés.
-      if (ligne.status === 'sent') patch.status = 'delivered'
+      if (statut === 'sent') {
+        patch.delivered_at = maintenant
+        patch.status = 'delivered'
+      }
       break
     case 'email.opened':
       patch.open_count = (ligne.open_count || 0) + 1
       patch.opened_at = ligne.opened_at || maintenant
-      if (ligne.status === 'sent' || ligne.status === 'delivered') patch.status = 'opened'
+      if (statut === 'sent' || statut === 'delivered') patch.status = 'opened'
       break
     case 'email.clicked':
       patch.click_count = (ligne.click_count || 0) + 1
       patch.clicked_at = ligne.clicked_at || maintenant
-      if (ligne.status !== 'bounced' && ligne.status !== 'complained') patch.status = 'clicked'
+      if (statut !== 'bounced' && statut !== 'complained') patch.status = 'clicked'
       break
     case 'email.bounced':
       patch.status = 'bounced'
@@ -113,17 +160,8 @@ export async function POST(request: Request) {
       patch.status = 'complained'
       break
     default:
-      return NextResponse.json({ received: true, ignored: event.type })
+      return null
   }
 
-  for (const cle of Object.keys(patch)) {
-    if (patch[cle] === undefined) delete patch[cle]
-  }
-
-  if (Object.keys(patch).length) {
-    const { error } = await supabaseAdmin.from('customer_emails').update(patch).eq('id', ligne.id)
-    if (error) console.error('[resend-events] update failed:', error.message)
-  }
-
-  return NextResponse.json({ received: true })
+  return patch
 }

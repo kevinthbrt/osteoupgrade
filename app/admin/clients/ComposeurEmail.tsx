@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Send, X, Loader2, MessageSquareQuote, Mail } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Send, X, Loader2, MessageSquareQuote, Mail, Sparkles } from 'lucide-react'
 import {
   EMAIL_CATEGORIES,
   EMAIL_CATEGORY_LABELS,
@@ -27,11 +27,18 @@ export type Destinataire = { id: string; email: string; full_name?: string | nul
 export default function ComposeurEmail({
   destinataires,
   suggestion,
+  brouillonAuto = false,
   onClose,
   onSent,
 }: {
   destinataires: Destinataire[]
   suggestion?: SurveyKind | null
+  /**
+   * Demande un brouillon à Claude dès l'ouverture. Utilisé par la file
+   * « À traiter » : c'est la page blanche qui bloquait les relances, pas
+   * l'envoi.
+   */
+  brouillonAuto?: boolean
   onClose: () => void
   onSent: (resume: string) => void
 }) {
@@ -45,6 +52,60 @@ export default function ComposeurEmail({
   const [ctaUrl, setCtaUrl] = useState('')
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
+
+  const [redaction, setRedaction] = useState(false)
+  const [angle, setAngle] = useState<string | null>(null)
+  const [consigne, setConsigne] = useState('')
+  const unSeul = destinataires.length === 1
+  const dejaDemande = useRef(false)
+
+  /**
+   * Brouillon écrit par Claude à partir de la fiche complète du client :
+   * signal, usage, chronologie, mails déjà reçus (séquences comprises) et
+   * s'ils ont été lus. Il remplit les champs, rien de plus : l'envoi reste
+   * un geste de l'équipe, après relecture.
+   */
+  const rediger = async (pourMode: 'message' | 'enquete' = mode) => {
+    if (!unSeul) return
+    setRedaction(true)
+    setErreur(null)
+    try {
+      const res = await fetch('/api/admin/customers/brouillon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: destinataires[0].id,
+          mode: pourMode,
+          surveyKind: pourMode === 'enquete' ? surveyKind : undefined,
+          question: pourMode === 'enquete' ? question.trim() || undefined : undefined,
+          consigne: consigne.trim() || undefined,
+        }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(json.error || 'Claude n’a pas pu rédiger ce brouillon')
+      const b = json.brouillon
+      setAngle(b.angle || null)
+      setMessage(b.message || '')
+      if (pourMode === 'message') {
+        setSubject(b.objet || '')
+        setCtaLabel(b.bouton_libelle || '')
+        setCtaUrl(b.bouton_lien || '')
+      }
+    } catch (e: any) {
+      setErreur(e.message)
+    } finally {
+      setRedaction(false)
+    }
+  }
+
+  useEffect(() => {
+    if (brouillonAuto && unSeul && !dejaDemande.current) {
+      dejaDemande.current = true
+      rediger(suggestion ? 'enquete' : 'message')
+    }
+    // Une seule fois à l'ouverture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const def = SURVEY_DEFINITIONS[surveyKind]
   const pret = mode === 'enquete' ? true : Boolean(subject.trim() && message.trim())
@@ -123,6 +184,37 @@ export default function ComposeurEmail({
               <MessageSquareQuote className="h-4 w-4" /> Enquête
             </button>
           </div>
+
+          {unSeul && (
+            <div className="rounded-xl bg-violet-50 border border-violet-100 p-3.5 space-y-2.5">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  value={consigne}
+                  onChange={(e) => setConsigne(e.target.value)}
+                  placeholder="Consigne pour Claude (facultatif) : proposer un appel, ton plus direct…"
+                  className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2 text-sm"
+                />
+                <button
+                  onClick={() => rediger()}
+                  disabled={redaction}
+                  className="px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 disabled:opacity-60 inline-flex items-center justify-center gap-2 shrink-0"
+                >
+                  {redaction ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  {redaction ? 'Claude rédige…' : angle ? 'Autre brouillon' : 'Brouillon de Claude'}
+                </button>
+              </div>
+              {angle && (
+                <p className="text-xs text-violet-900">
+                  <span className="font-semibold">Angle choisi : </span>
+                  {angle}
+                </p>
+              )}
+              <p className="text-[11px] text-violet-700/70">
+                Claude lit la fiche (signal, usage, chronologie, mails déjà reçus et lus ou non). Relisez avant
+                d'envoyer, et complétez les passages marqués [À COMPLÉTER].
+              </p>
+            </div>
+          )}
 
           {mode === 'enquete' ? (
             <>
@@ -268,7 +360,7 @@ export default function ComposeurEmail({
             </button>
             <button
               onClick={envoyer}
-              disabled={envoi || !pret}
+              disabled={envoi || redaction || !pret}
               className="px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 disabled:opacity-50 inline-flex items-center gap-2"
             >
               {envoi ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}

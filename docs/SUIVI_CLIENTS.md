@@ -312,6 +312,63 @@ silencieux quelqu'un venant de cliquer sur la relance.
 Le statut ne recule jamais : un email déjà ouvert ne redevient pas
 « seulement délivré », les événements Resend pouvant arriver désordonnés.
 
+## Séquences automatiques et suivi personnel
+
+Les séquences (`mail_automations`) écrivent à tout le monde ; l'équipe écrit à
+ceux que les séquences n'ont pas touchés. Les deux ne doivent ni se
+contredire ni se doubler, d'où quatre règles.
+
+**1. Les mails de séquence sont mesurés.** L'envoi automatique range
+l'identifiant Resend dans `mail_events.provider_message_id`, et le webhook
+`/api/emails/events` cherche le message dans `customer_emails` puis dans
+`mail_events`. Avant ce changement, l'identifiant n'était pas gardé : chaque
+ouverture d'un mail de séquence repartait « unknown message », et on ne savait
+pas si un seul des 398 envois de l'année avait été lu.
+
+Les envois antérieurs se rattrapent depuis l'historique Resend (bouton
+« Rattraper l'historique » de `/admin/automations`, route
+`POST /api/automations/suivi`), par destinataire, heure à dix minutes près et
+objet. Resend ne donne que le dernier événement, sans sa date : une ouverture
+rattrapée est datée de l'envoi, et la ligne porte `payload.suivi_rattrape`.
+
+**2. Un mail de séquence n'est pas un contact.** La vue le compte à part
+(`auto_emails_*`), hors de `emails_sent` et de `last_contact_at`. Sinon un
+message générique éteindrait « Essai bientôt fini » ou « Payé, jamais ouvert »
+au moment précis où un mot personnel compte. Il apparaît sur la fiche, dans
+l'onglet Emails, sous « Mails automatiques ».
+
+**3. Le travail personnel commence où la séquence échoue.** Le signal « La
+séquence ne l'atteint pas » s'allume après deux mails de séquence mesurés
+d'affilée sans ouverture ni clic (`auto_unengaged_streak`), dans les trois
+semaines, si rien d'autre ne demande déjà d'écrire. « Inscrit sans suite »
+attend qu'aucun mail de séquence ne soit parti depuis une semaine : tant que la
+séquence d'accueil tourne, une enquête par-dessus ferait deux messages à
+quelqu'un qui n'a encore rien décidé.
+
+**4. Pas deux mails le même jour.** Une étape de séquence différée
+(`wait_minutes > 0`) attend 24 heures après un email personnel. Une étape
+immédiate répond à un fait (paiement refusé, essai démarré) et n'est jamais
+retardée.
+
+## Brouillons de Claude
+
+`POST /api/admin/customers/brouillon` met la fiche en texte (signaux, usage
+des contenus, chronologie, emails personnels et leur lecture, mails de
+séquence et leur lecture, réponses, emails reçus, tickets, notes) et la confie
+à Claude (`lib/relance-ia.ts`), qui renvoie un objet, un corps, un bouton
+facultatif et l'angle choisi, affiché à l'équipe seulement.
+
+Consignes données au modèle : un mot court écrit par une personne, ancré dans
+ce que fait ce client, sans lui montrer qu'il est observé ; changer d'angle si
+les mails précédents n'ont pas été lus ; aucune remise ni fait inventé
+(`[À COMPLÉTER]` à la place) ; ni salutation ni signature, ajoutées par le
+gabarit ; liens de bouton limités à une liste fermée.
+
+Depuis « À traiter », « Écrire avec Claude » ouvre le composeur et demande le
+brouillon d'emblée. Depuis une fiche, le bouton « Brouillon de Claude » est
+dans le composeur. En mode enquête, Claude n'écrit que l'introduction : la
+question reste celle de l'enquête, pour que les réponses restent comparables.
+
 ## Listes de travail
 
 Les filtres rapides du tableau existent pour agir, pas pour explorer :

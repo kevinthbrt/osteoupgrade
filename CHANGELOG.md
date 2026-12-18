@@ -15,6 +15,15 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ajouté
 
+- **Suivi client : brouillons de Claude.** Dans « À traiter », le bouton « Écrire avec Claude » ouvre le composeur déjà rempli : Claude lit la fiche (signal, usage des deux produits, chronologie, mails déjà reçus et lus ou non, notes, réponses) et propose un message court et personnel, avec l'angle choisi. Une consigne peut orienter le brouillon. Rien ne part sans relecture.
+- **Mails automatiques mesurés.** Les ouvertures et clics des séquences sont enfin enregistrés (ils étaient perdus faute d'identifiant Resend). La page Automatisations affiche le taux de lecture par séquence et par étape, avec un bouton pour rattraper l'historique depuis Resend.
+- **Mails automatiques sur la fiche client**, à part des relances : ils renseignent sans éteindre aucun signal.
+- **Signal « La séquence ne l'atteint pas »** : plusieurs mails automatiques d'affilée sans ouverture ni clic, à un moment utile. « Inscrit sans suite » attend désormais la fin de la séquence d'accueil.
+
+### Modifié
+
+- **Pas deux mails le même jour** : une étape de séquence différée attend 24 h après un email personnel envoyé depuis la fiche client. Les mails immédiats (paiement refusé, essai démarré, renouvellement) ne sont jamais retardés.
+
 - **Antisèche « Examen vasculaire » lombaire** : pouls, peau et palpation de l’aorte, ce qu’elle vaut selon le tour de taille, quand envoyer aux urgences ou demander un avis, le piège de la claudication fessière (syndrome de Leriche), la lecture de l’IPS et le dépistage de l’anévrisme recommandé par la HAS.
 - **Neuf fiches pathologie et trois antisèches lombaires** au format mémo. Nouvelles fiches : lombalgie inflammatoire, discogénique et non spécifique, facettaire, instabilité et spondylolisthésis, sacro-iliaque, fracture ostéoporotique. Nouvelle antisèche « Drapeaux rouges » (trois niveaux de conduite, ce qui pèse vraiment, les douleurs qui ne viennent pas du dos). L’antisèche « Examen neurologique » passe au même format, avec un schéma des territoires sensitifs. Les chiffres ont été revérifiés : la spécificité des critères ASAS tombe à 72 % en validation, la règle de Hicks repose sur 54 patients.
 

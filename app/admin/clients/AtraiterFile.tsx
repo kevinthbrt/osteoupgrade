@@ -1,6 +1,6 @@
 'use client'
 
-import { Mail, MessageSquareQuote, Wrench, CheckCircle2 } from 'lucide-react'
+import { MessageSquareQuote, Wrench, CheckCircle2, Sparkles } from 'lucide-react'
 import { planLabel, planOf } from '@/lib/entitlements'
 import { URGENCE_STYLES, lifecycleLabel, signauxDe, type Signal } from '@/lib/customer-tracking'
 
@@ -125,7 +125,7 @@ export default function AtraiterFile({
                   onClick={() => onEcrire(client)}
                   className="px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 inline-flex items-center gap-2"
                 >
-                  <Mail className="h-4 w-4" /> Écrire
+                  <Sparkles className="h-4 w-4" /> Écrire avec Claude
                 </button>
               )}
             </div>
