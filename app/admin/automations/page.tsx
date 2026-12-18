@@ -17,8 +17,7 @@ import {
   Send,
   X,
   AlertCircle,
-  Eye,
-  History
+  Eye
 } from 'lucide-react'
 import AuthLayout from '@/components/AuthLayout'
 import AdminBackButton from '@/components/AdminBackButton'
@@ -83,8 +82,6 @@ export default function AutomationsManagementPage() {
   const [adminEmail, setAdminEmail] = useState('')
   const [togglingId, setTogglingId] = useState<string | null>(null)
   const [suivi, setSuivi] = useState<Suivi | null>(null)
-  const [rattrapage, setRattrapage] = useState(false)
-  const [rattrapageMessage, setRattrapageMessage] = useState<string | null>(null)
 
   // Test modal state
   const [testModal, setTestModal] = useState<{ automationId: string; automationName: string } | null>(null)
@@ -119,30 +116,6 @@ export default function AutomationsManagementPage() {
   const loadSuivi = async () => {
     const res = await fetch('/api/automations/suivi')
     if (res.ok) setSuivi(await res.json())
-  }
-
-  /**
-   * Rattrape le statut des envois antérieurs au suivi, depuis l'historique
-   * Resend. Idempotent : on peut relancer s'il reste des envois.
-   */
-  const lancerRattrapage = async () => {
-    setRattrapage(true)
-    setRattrapageMessage(null)
-    try {
-      const res = await fetch('/api/automations/suivi', { method: 'POST' })
-      const json = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(json.error || 'Rattrapage impossible')
-      setRattrapageMessage(
-        `${json.rapproches} envoi(s) rattaché(s) à leur statut Resend.` +
-          (json.restants ? ` ${json.restants} introuvable(s) dans l'historique Resend (trop anciens ou envoyés à une autre adresse).` : '') +
-          (json.termine === false ? ' Relancez pour continuer.' : '')
-      )
-      await loadSuivi()
-    } catch (e: any) {
-      setRattrapageMessage(e.message)
-    } finally {
-      setRattrapage(false)
-    }
   }
 
   const loadAutomations = async () => {
@@ -492,22 +465,12 @@ export default function AutomationsManagementPage() {
                         )
                       })()}
                       {suivi && suivi.sansSuivi > 0 && (
-                        <div className="mt-4 rounded-xl bg-amber-50 border border-amber-200/70 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
-                          <p className="text-xs text-amber-900 flex-1">
-                            {suivi.sansSuivi} envoi(s), toutes séquences confondues, datent d'avant le suivi et ne sont
-                            pas mesurés. Resend a conservé leur dernier statut : on peut le rattacher.
-                          </p>
-                          <button
-                            onClick={lancerRattrapage}
-                            disabled={rattrapage}
-                            className="px-3 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 disabled:opacity-60 inline-flex items-center gap-1.5 shrink-0"
-                          >
-                            {rattrapage ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <History className="h-3.5 w-3.5" />}
-                            {rattrapage ? 'Rattrapage…' : "Rattraper l'historique"}
-                          </button>
-                        </div>
+                        <p className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600">
+                          {suivi.sansSuivi} envoi(s), toutes séquences confondues, datent d'avant le suivi. Leur statut
+                          est récupéré auprès de Resend automatiquement, chaque nuit : rien à faire, les chiffres se
+                          complètent d'eux-mêmes.
+                        </p>
                       )}
-                      {rattrapageMessage && <p className="mt-2 text-xs text-slate-600">{rattrapageMessage}</p>}
                     </div>
 
                     <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-6">
