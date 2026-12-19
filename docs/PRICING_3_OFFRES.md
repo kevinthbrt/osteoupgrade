@@ -57,8 +57,8 @@ trigger `trigger_create_referral_code_on_premium` ne se déclenche aujourd'hui
 que pour `role IN ('premium','admin')` — donc pas pour `plan = 'osteoflow'`
 (miroir `trial`). Sa condition `WHEN` est à étendre en phase 4.
 
-**Tranché** : les codes promo (`/admin/promo`) et partenaires (`/admin/partners`)
-s'appliquent aux **trois offres**.
+**Tranché** : les codes promo et partenaires (`/admin/partners`, qui a absorbé
+l'ancienne page `/admin/promo`) s'appliquent aux **trois offres**.
 
 ### Changement d'offre
 
