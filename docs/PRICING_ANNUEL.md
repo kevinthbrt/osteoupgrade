@@ -52,6 +52,15 @@ nouveaux clients. Pour chaque lot : partenaire, pourcentage, durée en mois,
 nombre de codes, et **tarifs visés** (offre × mensuel/annuel, tous cochés par
 défaut). La cible est enregistrée dans `coupon.metadata.cibles`.
 
+La même page crée aussi un **code partagé** (mode `partage`) : un seul code,
+choisi ou généré, utilisable N fois (`max_redemptions`), réservé ou non aux
+nouveaux clients. Elle remplace l'ancienne page `/admin/promo` (remise en
+euros, une seule fois), supprimée.
+
+Chaque lot a son propre coupon. « Désactiver tout le lot » supprime ce
+coupon : Stripe désactive alors tous ses codes, et les abonnés qui en
+profitent déjà gardent leur remise.
+
 Sur un tarif annuel, la remise porte sur chaque facture émise pendant la
 durée : 12 mois couvre la première année seulement. Stripe arrête la remise
 seul, rien n'est à programmer côté site.

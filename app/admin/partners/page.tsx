@@ -29,6 +29,9 @@ const CIBLES = OFFRES_CIBLES.flatMap((o) => [
 interface PartnerCode {
   id: string
   code: string
+  /** Coupon Stripe du lot : tous les codes d'un même lot le partagent. */
+  couponId: string | null
+  newCustomersOnly: boolean
   partner: string
   note: string | null
   percentOff: number | null
@@ -47,16 +50,22 @@ export default function AdminPartnersPage() {
   const [codes, setCodes] = useState<PartnerCode[]>([])
   const [generating, setGenerating] = useState(false)
   const [deactivating, setDeactivating] = useState<string | null>(null)
+  const [deactivatingBatch, setDeactivatingBatch] = useState<string | null>(null)
   const [copiedCode, setCopiedCode] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [generatedBatch, setGeneratedBatch] = useState<string[] | null>(null)
 
   // Formulaire
+  /** « lot » : N codes à usage unique. « partage » : un seul code utilisable N fois. */
+  const [formMode, setFormMode] = useState<'lot' | 'partage'>('lot')
   const [formPartner, setFormPartner] = useState('IFCOPS')
   const [formPercentOff, setFormPercentOff] = useState('10')
   const [formDuration, setFormDuration] = useState('12')
   const [formCount, setFormCount] = useState('20')
   const [formNote, setFormNote] = useState('')
+  const [formCode, setFormCode] = useState('')
+  const [formMaxRedemptions, setFormMaxRedemptions] = useState('50')
+  const [formNewOnly, setFormNewOnly] = useState(true)
   /** Tarifs visés par le lot (clés du catalogue). Tous cochés par défaut. */
   const [formCibles, setFormCibles] = useState<string[]>(CIBLES.map((c) => c.clef))
 
@@ -90,6 +99,8 @@ export default function AdminPartnersPage() {
     const percentOff = parseInt(formPercentOff, 10)
     const durationInMonths = parseInt(formDuration, 10)
     const count = parseInt(formCount, 10)
+    const maxRedemptions = parseInt(formMaxRedemptions, 10)
+    const partage = formMode === 'partage'
 
     if (!formPartner.trim()) {
       setError('Le nom du partenaire est requis.')
@@ -111,8 +122,13 @@ export default function AdminPartnersPage() {
       setGenerating(false)
       return
     }
-    if (isNaN(count) || count < 1 || count > 200) {
+    if (!partage && (isNaN(count) || count < 1 || count > 200)) {
       setError('Le nombre de codes doit être entre 1 et 200.')
+      setGenerating(false)
+      return
+    }
+    if (partage && (isNaN(maxRedemptions) || maxRedemptions < 1 || maxRedemptions > 10000)) {
+      setError('Le nombre d\'utilisations doit être entre 1 et 10 000.')
       setGenerating(false)
       return
     }
@@ -125,7 +141,10 @@ export default function AdminPartnersPage() {
           partner: formPartner.trim(),
           percentOff,
           durationInMonths,
-          count,
+          mode: formMode,
+          ...(partage
+            ? { code: formCode.trim() || undefined, maxRedemptions, newCustomersOnly: formNewOnly }
+            : { count }),
           note: formNote.trim() || undefined,
           cibles: formCibles
         })
@@ -136,6 +155,7 @@ export default function AdminPartnersPage() {
 
       setGeneratedBatch((data.codes || []).map((c: { code: string }) => c.code))
       setFormNote('')
+      setFormCode('')
       await loadCodes()
     } catch (err: any) {
       setError(err.message || 'Erreur lors de la création des codes')
@@ -161,6 +181,33 @@ export default function AdminPartnersPage() {
       setDeactivating(null)
     }
   }
+
+  const handleDeactivateBatch = async (couponId: string, libelle: string, nombre: number) => {
+    if (!confirm(`Désactiver tout le lot « ${libelle} » (${nombre} code${nombre > 1 ? 's' : ''}) ? Cette action est irréversible. Les abonnés qui profitent déjà de la remise la gardent.`)) return
+    setDeactivatingBatch(couponId)
+    try {
+      const res = await fetch('/api/admin/partner-codes', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ couponId })
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'Erreur lors de la désactivation du lot')
+      await loadCodes()
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      setDeactivatingBatch(null)
+    }
+  }
+
+  // Un groupe par lot (coupon), dans l'ordre des codes les plus récents.
+  const lots = codes.reduce<{ couponId: string | null; codes: PartnerCode[] }[]>((acc, pc) => {
+    const lot = pc.couponId ? acc.find((l) => l.couponId === pc.couponId) : undefined
+    if (lot) lot.codes.push(pc)
+    else acc.push({ couponId: pc.couponId, codes: [pc] })
+    return acc
+  }, [])
 
   const copyCode = (code: string) => {
     navigator.clipboard.writeText(code)
@@ -205,8 +252,9 @@ export default function AdminPartnersPage() {
                 Codes partenaires
               </h1>
               <p className="text-white/60 text-sm mt-2">
-                Générez des lots de codes à usage unique pour vos partenaires (organismes de formation,
-                écoles). Réservés aux nouveaux clients, saisis dans le champ « Code promo » au paiement Stripe.
+                Générez un lot de codes à usage unique pour un partenaire (organisme de formation, école),
+                ou un code partagé utilisable plusieurs fois (opération spéciale, ex. Noël). Les codes se
+                saisissent dans le champ « Code promo » au paiement Stripe.
               </p>
             </div>
           </div>
@@ -225,20 +273,41 @@ export default function AdminPartnersPage() {
             <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
                 <Plus className="h-5 w-5 text-purple-600" />
-                Générer un lot de codes
+                Créer des codes
               </h2>
 
               <form onSubmit={handleGenerate} className="space-y-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {([
+                    { valeur: 'lot', titre: 'Lot de codes à usage unique', detail: 'Un code différent par personne, ex. 20 codes pour une session IFCOPS.' },
+                    { valeur: 'partage', titre: 'Code partagé, utilisable N fois', detail: 'Le même code pour tout le monde, ex. NOEL2026 utilisable 50 fois.' },
+                  ] as const).map((m) => (
+                    <button
+                      key={m.valeur}
+                      type="button"
+                      onClick={() => setFormMode(m.valeur)}
+                      className={`text-left rounded-xl border p-3.5 transition ${
+                        formMode === m.valeur
+                          ? 'border-purple-400 bg-purple-50 ring-2 ring-purple-200'
+                          : 'border-blue-200/60 bg-white/60 hover:bg-white'
+                      }`}
+                    >
+                      <p className="text-sm font-semibold text-gray-900">{m.titre}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{m.detail}</p>
+                    </button>
+                  ))}
+                </div>
+
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Partenaire <span className="text-red-500">*</span>
+                      {formMode === 'partage' ? 'Opération' : 'Partenaire'} <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="text"
                       value={formPartner}
                       onChange={(e) => setFormPartner(e.target.value)}
-                      placeholder="ex. IFCOPS"
+                      placeholder={formMode === 'partage' ? 'ex. Noël' : 'ex. IFCOPS'}
                       maxLength={40}
                       required
                       className="w-full px-4 py-2.5 bg-white/70 backdrop-blur-sm border border-blue-200/60 rounded-lg focus:ring-2 focus:ring-purple-300 focus:border-purple-400 outline-none"
@@ -275,21 +344,65 @@ export default function AdminPartnersPage() {
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Nombre de codes <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="number"
-                      value={formCount}
-                      onChange={(e) => setFormCount(e.target.value)}
-                      min="1"
-                      max="200"
-                      required
-                      className="w-full px-4 py-2.5 bg-white/70 backdrop-blur-sm border border-blue-200/60 rounded-lg focus:ring-2 focus:ring-purple-300 focus:border-purple-400 outline-none"
-                    />
-                  </div>
+                  {formMode === 'lot' ? (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Nombre de codes <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        value={formCount}
+                        onChange={(e) => setFormCount(e.target.value)}
+                        min="1"
+                        max="200"
+                        required
+                        className="w-full px-4 py-2.5 bg-white/70 backdrop-blur-sm border border-blue-200/60 rounded-lg focus:ring-2 focus:ring-purple-300 focus:border-purple-400 outline-none"
+                      />
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Nombre d&apos;utilisations <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        value={formMaxRedemptions}
+                        onChange={(e) => setFormMaxRedemptions(e.target.value)}
+                        min="1"
+                        max="10000"
+                        required
+                        className="w-full px-4 py-2.5 bg-white/70 backdrop-blur-sm border border-blue-200/60 rounded-lg focus:ring-2 focus:ring-purple-300 focus:border-purple-400 outline-none"
+                      />
+                    </div>
+                  )}
                 </div>
+
+                {formMode === 'partage' && (
+                  <div className="grid gap-4 sm:grid-cols-2 items-end">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Code <span className="text-gray-400 font-normal">(optionnel, généré sinon)</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={formCode}
+                        onChange={(e) => setFormCode(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ''))}
+                        placeholder="ex. NOEL2026"
+                        maxLength={40}
+                        className="w-full px-4 py-2.5 font-mono tracking-wider bg-white/70 backdrop-blur-sm border border-blue-200/60 rounded-lg focus:ring-2 focus:ring-purple-300 focus:border-purple-400 outline-none"
+                      />
+                    </div>
+                    <label className="flex items-center gap-2 text-sm text-gray-700 pb-2.5">
+                      <input
+                        type="checkbox"
+                        checked={formNewOnly}
+                        onChange={(e) => setFormNewOnly(e.target.checked)}
+                        className="h-4 w-4 accent-purple-600"
+                      />
+                      Réservé aux nouveaux clients
+                    </label>
+                  </div>
+                )}
 
                 <div>
                   <p className="block text-sm font-medium text-gray-700 mb-2">
@@ -351,8 +464,20 @@ export default function AdminPartnersPage() {
                   <div className="flex items-start gap-2">
                     <AlertCircle className="h-4 w-4 text-yellow-700 mt-0.5 flex-shrink-0" />
                     <p className="text-sm text-yellow-800">
-                      Chaque code généré est à <strong>usage unique</strong> et réservé aux{' '}
-                      <strong>nouveaux clients</strong> (vérifié nativement par Stripe). Il applique
+                      {formMode === 'lot' ? (
+                        <>
+                          Chaque code généré est à <strong>usage unique</strong> et réservé aux{' '}
+                          <strong>nouveaux clients</strong> (vérifié nativement par Stripe).
+                        </>
+                      ) : (
+                        <>
+                          Un seul code, utilisable <strong>{formMaxRedemptions || '?'} fois</strong> au total
+                          {formNewOnly
+                            ? <>, réservé aux <strong>nouveaux clients</strong> (vérifié nativement par Stripe).</>
+                            : <>, ouvert aussi aux personnes ayant déjà payé un abonnement.</>}
+                        </>
+                      )}{' '}
+                      Il applique
                       <strong> -{formPercentOff || '?'}%</strong> pendant <strong>{formDuration || '?'} mois</strong>,
                       puis le tarif repasse au plein prix. Valable sur :{' '}
                       <strong>
@@ -383,7 +508,7 @@ export default function AdminPartnersPage() {
                   ) : (
                     <>
                       <HeartHandshake className="h-5 w-5" />
-                      Générer les codes
+                      {formMode === 'lot' ? 'Générer les codes' : 'Créer le code'}
                     </>
                   )}
                 </button>
@@ -427,60 +552,98 @@ export default function AdminPartnersPage() {
                   <p>Aucun code partenaire pour le moment.</p>
                 </div>
               ) : (
-                <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
-                  {codes.map((pc) => {
-                    const used = pc.timesRedeemed > 0
+                <div className="space-y-4 max-h-[700px] overflow-y-auto pr-1">
+                  {lots.map((lot) => {
+                    const premier = lot.codes[0]
+                    const disponibles = lot.codes.filter((pc) => pc.maxRedemptions == null || pc.timesRedeemed < pc.maxRedemptions).length
+                    const libelleLot = [premier.partner, premier.note].filter(Boolean).join(' · ')
                     return (
-                      <div
-                        key={pc.id}
-                        className="bg-white/70 backdrop-blur-sm border border-blue-100/60 rounded-xl p-3.5 flex items-center justify-between gap-3 flex-wrap"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className={`rounded-lg p-2 flex-shrink-0 ${used ? 'bg-slate-100' : 'bg-purple-100'}`}>
-                            <HeartHandshake className={`h-4 w-4 ${used ? 'text-slate-400' : 'text-purple-700'}`} />
-                          </div>
+                      <div key={lot.couponId ?? premier.id} className="rounded-2xl border border-blue-100/70 bg-blue-50/40 p-3">
+                        <div className="flex items-center justify-between gap-3 flex-wrap mb-2 px-1">
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-mono text-sm font-bold text-gray-900 tracking-wider">
-                                {pc.code}
-                              </span>
-                              <button
-                                onClick={() => copyCode(pc.code)}
-                                className="p-1 rounded-md bg-white/80 border border-blue-100/50 hover:bg-white transition"
-                                title="Copier le code"
-                              >
-                                {copiedCode === pc.code
-                                  ? <Check className="h-3.5 w-3.5 text-green-600" />
-                                  : <Copy className="h-3.5 w-3.5 text-gray-500" />
-                                }
-                              </button>
-                              <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                                used ? 'bg-slate-200 text-slate-500' : 'bg-emerald-100 text-emerald-700'
-                              }`}>
-                                {used ? 'Utilisé' : 'Disponible'}
-                              </span>
-                            </div>
-                            <p className="text-xs text-gray-500 mt-0.5">
-                              {pc.partner} · -{pc.percentOff ?? '?'}% pendant {pc.durationInMonths ?? '?'} mois
-                              {pc.cibles?.length ? ` · ${pc.cibles.length === CIBLES.length ? 'toutes offres' : pc.cibles.join(', ')}` : ''}
-                              {pc.note ? ` · ${pc.note}` : ''} · Créé le {new Date(pc.created * 1000).toLocaleDateString('fr-FR')}
+                            <p className="text-sm font-semibold text-gray-900">
+                              {libelleLot}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              -{premier.percentOff ?? '?'}% pendant {premier.durationInMonths ?? '?'} mois
+                              {premier.cibles?.length ? ` · ${premier.cibles.length === CIBLES.length ? 'toutes offres' : premier.cibles.join(', ')}` : ''}
+                              {lot.codes.length > 1 ? ` · ${disponibles} disponible${disponibles > 1 ? 's' : ''} sur ${lot.codes.length}` : ''}
+                              {' · '}Créé le {new Date(premier.created * 1000).toLocaleDateString('fr-FR')}
                             </p>
                           </div>
+                          {lot.couponId && lot.codes.length > 1 && (
+                            <button
+                              onClick={() => handleDeactivateBatch(lot.couponId!, libelleLot, lot.codes.length)}
+                              disabled={deactivatingBatch === lot.couponId}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-300/30 text-red-600 text-xs font-semibold hover:bg-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
+                            >
+                              {deactivatingBatch === lot.couponId
+                                ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                : <Trash2 className="h-3.5 w-3.5" />
+                              }
+                              Désactiver tout le lot
+                            </button>
+                          )}
                         </div>
 
-                        {!used && (
-                          <button
-                            onClick={() => handleDeactivate(pc.id, pc.code)}
-                            disabled={deactivating === pc.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-300/30 text-red-600 text-xs font-semibold hover:bg-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
-                          >
-                            {deactivating === pc.id
-                              ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              : <Trash2 className="h-3.5 w-3.5" />
-                            }
-                            Désactiver
-                          </button>
-                        )}
+                        <div className="space-y-2">
+                          {lot.codes.map((pc) => {
+                            const multi = (pc.maxRedemptions ?? 1) > 1
+                            const used = pc.maxRedemptions != null && pc.timesRedeemed >= pc.maxRedemptions
+                            return (
+                              <div
+                                key={pc.id}
+                                className="bg-white/80 backdrop-blur-sm border border-blue-100/60 rounded-xl p-3 flex items-center justify-between gap-3 flex-wrap"
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <div className={`rounded-lg p-2 flex-shrink-0 ${used ? 'bg-slate-100' : 'bg-purple-100'}`}>
+                                    <HeartHandshake className={`h-4 w-4 ${used ? 'text-slate-400' : 'text-purple-700'}`} />
+                                  </div>
+                                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                                    <span className="font-mono text-sm font-bold text-gray-900 tracking-wider">
+                                      {pc.code}
+                                    </span>
+                                    <button
+                                      onClick={() => copyCode(pc.code)}
+                                      className="p-1 rounded-md bg-white/80 border border-blue-100/50 hover:bg-white transition"
+                                      title="Copier le code"
+                                    >
+                                      {copiedCode === pc.code
+                                        ? <Check className="h-3.5 w-3.5 text-green-600" />
+                                        : <Copy className="h-3.5 w-3.5 text-gray-500" />
+                                      }
+                                    </button>
+                                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                      used ? 'bg-slate-200 text-slate-500' : 'bg-emerald-100 text-emerald-700'
+                                    }`}>
+                                      {used ? (multi ? 'Épuisé' : 'Utilisé') : 'Disponible'}
+                                    </span>
+                                    {multi && (
+                                      <span className="text-xs text-gray-500">
+                                        {pc.timesRedeemed} / {pc.maxRedemptions} utilisation{(pc.maxRedemptions ?? 0) > 1 ? 's' : ''}
+                                        {pc.newCustomersOnly ? ' · nouveaux clients' : ' · tous clients'}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {!used && (
+                                  <button
+                                    onClick={() => handleDeactivate(pc.id, pc.code)}
+                                    disabled={deactivating === pc.id}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 border border-red-300/30 text-red-600 text-xs font-semibold hover:bg-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
+                                  >
+                                    {deactivating === pc.id
+                                      ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                      : <Trash2 className="h-3.5 w-3.5" />
+                                    }
+                                    Désactiver
+                                  </button>
+                                )}
+                              </div>
+                            )
+                          })}
+                        </div>
                       </div>
                     )
                   })}
@@ -492,11 +655,12 @@ export default function AdminPartnersPage() {
             <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-6 text-sm text-blue-900">
               <p className="font-semibold mb-2">Comment ça marche ?</p>
               <ol className="list-decimal list-inside space-y-1 text-blue-800">
-                <li>Générez un lot de codes ci-dessus (ex. 20 codes pour une session IFCOPS)</li>
-                <li>Copiez la liste et remettez-la au formateur, qui la distribue en fin de session</li>
-                <li>Chaque diplômé saisit son code dans le champ "Code promo" au moment du paiement Stripe</li>
+                <li>Partenaire : générez un lot (ex. 20 codes pour une session IFCOPS), copiez la liste et remettez-la au formateur</li>
+                <li>Opération spéciale : créez un code partagé (ex. NOEL2026, 50 utilisations) et diffusez-le</li>
+                <li>La personne saisit le code dans le champ « Code promo » au moment du paiement Stripe</li>
                 <li>Le tarif passe automatiquement à -{formPercentOff}% pendant {formDuration} mois, puis repasse au plein tarif</li>
-                <li>Un code déjà utilisé ou un abonné existant ne peut pas le réutiliser (vérifié par Stripe)</li>
+                <li>Stripe bloque un code épuisé et, s&apos;il est réservé aux nouveaux clients, un abonné existant</li>
+                <li>Erreur de saisie ? « Désactiver tout le lot » coupe d&apos;un coup tous les codes d&apos;un même lot</li>
               </ol>
             </div>
 
