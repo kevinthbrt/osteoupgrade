@@ -39,6 +39,8 @@ interface PartnerCode {
   /** Tarifs visés, ex. « Premium annuel ». */
   cibles?: string[]
   maxRedemptions: number | null
+  /** Date limite d'utilisation (horodatage Unix), null si aucune. */
+  expiresAt: number | null
   timesRedeemed: number
   active: boolean
   created: number
@@ -66,6 +68,8 @@ export default function AdminPartnersPage() {
   const [formCode, setFormCode] = useState('')
   const [formMaxRedemptions, setFormMaxRedemptions] = useState('50')
   const [formNewOnly, setFormNewOnly] = useState(true)
+  /** Date limite d'utilisation (AAAA-MM-JJ). Obligatoire pour un code partagé. */
+  const [formExpiresOn, setFormExpiresOn] = useState('')
   /** Tarifs visés par le lot (clés du catalogue). Tous cochés par défaut. */
   const [formCibles, setFormCibles] = useState<string[]>(CIBLES.map((c) => c.clef))
 
@@ -127,6 +131,11 @@ export default function AdminPartnersPage() {
       setGenerating(false)
       return
     }
+    if (partage && !formExpiresOn) {
+      setError('Indiquez une date limite : sans elle, le code resterait valable tant qu\'il lui reste des utilisations.')
+      setGenerating(false)
+      return
+    }
     if (partage && (isNaN(maxRedemptions) || maxRedemptions < 1 || maxRedemptions > 10000)) {
       setError('Le nombre d\'utilisations doit être entre 1 et 10 000.')
       setGenerating(false)
@@ -146,6 +155,7 @@ export default function AdminPartnersPage() {
             ? { code: formCode.trim() || undefined, maxRedemptions, newCustomersOnly: formNewOnly }
             : { count }),
           note: formNote.trim() || undefined,
+          expiresOn: formExpiresOn || undefined,
           cibles: formCibles
         })
       })
@@ -156,6 +166,7 @@ export default function AdminPartnersPage() {
       setGeneratedBatch((data.codes || []).map((c: { code: string }) => c.code))
       setFormNote('')
       setFormCode('')
+      setFormExpiresOn('')
       await loadCodes()
     } catch (err: any) {
       setError(err.message || 'Erreur lors de la création des codes')
@@ -446,6 +457,27 @@ export default function AdminPartnersPage() {
                   </p>
                 </div>
 
+                <div className="max-w-xs">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Valable jusqu&apos;au{' '}
+                    {formMode === 'partage'
+                      ? <span className="text-red-500">*</span>
+                      : <span className="text-gray-400 font-normal">(optionnel)</span>}
+                  </label>
+                  <input
+                    type="date"
+                    value={formExpiresOn}
+                    onChange={(e) => setFormExpiresOn(e.target.value)}
+                    min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)}
+                    required={formMode === 'partage'}
+                    className="w-full px-4 py-2.5 bg-white/70 backdrop-blur-sm border border-blue-200/60 rounded-lg focus:ring-2 focus:ring-purple-300 focus:border-purple-400 outline-none"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    Jusqu&apos;à 23 h 59, heure de Paris. Passé ce jour, le code ne marche plus, même s&apos;il
+                    reste des utilisations. Les abonnés déjà remisés gardent leur remise.
+                  </p>
+                </div>
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Note <span className="text-gray-400 font-normal">(optionnel, ex. "Session du 22/07/2026")</span>
@@ -479,7 +511,10 @@ export default function AdminPartnersPage() {
                       )}{' '}
                       Il applique
                       <strong> -{formPercentOff || '?'}%</strong> pendant <strong>{formDuration || '?'} mois</strong>,
-                      puis le tarif repasse au plein prix. Valable sur :{' '}
+                      puis le tarif repasse au plein prix.
+                      {formExpiresOn && (
+                        <> Code utilisable jusqu&apos;au <strong>{new Date(`${formExpiresOn}T12:00:00`).toLocaleDateString('fr-FR')}</strong> inclus.</>
+                      )} Valable sur :{' '}
                       <strong>
                         {formCibles.length === CIBLES.length
                           ? 'toutes les offres, mensuelles et annuelles'
@@ -555,7 +590,10 @@ export default function AdminPartnersPage() {
                 <div className="space-y-4 max-h-[700px] overflow-y-auto pr-1">
                   {lots.map((lot) => {
                     const premier = lot.codes[0]
-                    const disponibles = lot.codes.filter((pc) => pc.maxRedemptions == null || pc.timesRedeemed < pc.maxRedemptions).length
+                    const disponibles = lot.codes.filter((pc) =>
+                      !(pc.expiresAt != null && pc.expiresAt * 1000 < Date.now()) &&
+                      (pc.maxRedemptions == null || pc.timesRedeemed < pc.maxRedemptions)
+                    ).length
                     const libelleLot = [premier.partner, premier.note].filter(Boolean).join(' · ')
                     return (
                       <div key={lot.couponId ?? premier.id} className="rounded-2xl border border-blue-100/70 bg-blue-50/40 p-3">
@@ -589,7 +627,8 @@ export default function AdminPartnersPage() {
                         <div className="space-y-2">
                           {lot.codes.map((pc) => {
                             const multi = (pc.maxRedemptions ?? 1) > 1
-                            const used = pc.maxRedemptions != null && pc.timesRedeemed >= pc.maxRedemptions
+                            const expired = pc.expiresAt != null && pc.expiresAt * 1000 < Date.now()
+                            const used = expired || (pc.maxRedemptions != null && pc.timesRedeemed >= pc.maxRedemptions)
                             return (
                               <div
                                 key={pc.id}
@@ -616,8 +655,13 @@ export default function AdminPartnersPage() {
                                     <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
                                       used ? 'bg-slate-200 text-slate-500' : 'bg-emerald-100 text-emerald-700'
                                     }`}>
-                                      {used ? (multi ? 'Épuisé' : 'Utilisé') : 'Disponible'}
+                                      {expired ? 'Expiré' : used ? (multi ? 'Épuisé' : 'Utilisé') : 'Disponible'}
                                     </span>
+                                    {pc.expiresAt != null && !expired && (
+                                      <span className="text-xs text-gray-500">
+                                        jusqu&apos;au {new Date(pc.expiresAt * 1000).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })}
+                                      </span>
+                                    )}
                                     {multi && (
                                       <span className="text-xs text-gray-500">
                                         {pc.timesRedeemed} / {pc.maxRedemptions} utilisation{(pc.maxRedemptions ?? 0) > 1 ? 's' : ''}

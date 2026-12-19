@@ -18,6 +18,22 @@ function randomSuffix(length = 5) {
 }
 
 /**
+ * « 2026-12-31 » → horodatage Unix de 23:59:59, heure de Paris, ce jour-là.
+ * Le décalage (UTC+1 ou UTC+2) est lu pour la date visée, pas pour aujourd'hui.
+ */
+function finDeJourneeParis(date: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null
+  const midiUtc = new Date(`${date}T12:00:00Z`)
+  if (isNaN(midiUtc.getTime())) return null
+  const nomDecalage = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', timeZoneName: 'shortOffset' })
+    .formatToParts(midiUtc)
+    .find((p) => p.type === 'timeZoneName')?.value || 'GMT+1'
+  const heures = parseInt(nomDecalage.replace('GMT', '') || '0', 10)
+  const decalage = `${heures >= 0 ? '+' : '-'}${String(Math.abs(heures)).padStart(2, '0')}:00`
+  return Math.floor(new Date(`${date}T23:59:59${decalage}`).getTime() / 1000)
+}
+
+/**
  * Tarifs qu'un lot peut viser : les mensuels et annuels publics. Les tarifs
  * Fondateur n'en font jamais partie (déjà à -50 % à vie).
  */
@@ -44,7 +60,7 @@ export async function POST(request: Request) {
     const admin = await checkAdmin(supabase)
     if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-    const { partner, percentOff, durationInMonths, count, note, cibles, mode, code, maxRedemptions, newCustomersOnly } = await request.json()
+    const { partner, percentOff, durationInMonths, count, note, cibles, mode, code, maxRedemptions, newCustomersOnly, expiresOn } = await request.json()
 
     // « lot » : N codes distincts à usage unique (un par diplômé).
     // « partage » : un seul code, utilisable `maxRedemptions` fois (ex. NOEL2026).
@@ -77,6 +93,21 @@ export async function POST(request: Request) {
     }
 
     const batchNote = typeof note === 'string' ? note.trim() : ''
+
+    // Date limite d'utilisation : obligatoire pour un code partagé (sinon une
+    // opération de Noël resterait ouverte tant que ses utilisations ne sont pas
+    // épuisées), facultative pour un lot partenaire.
+    const dateLimite = typeof expiresOn === 'string' && expiresOn.trim() ? expiresOn.trim() : ''
+    const expiresAt = dateLimite ? finDeJourneeParis(dateLimite) : null
+    if (dateLimite && expiresAt === null) {
+      return NextResponse.json({ error: 'Date limite invalide' }, { status: 400 })
+    }
+    if (partage && expiresAt === null) {
+      return NextResponse.json({ error: 'Une date limite est requise pour un code partagé' }, { status: 400 })
+    }
+    if (expiresAt !== null && expiresAt <= Math.floor(Date.now() / 1000)) {
+      return NextResponse.json({ error: 'La date limite doit être dans le futur' }, { status: 400 })
+    }
 
     // Tarifs visés par le lot. Stripe restreint un coupon par produit, et
     // chaque tarif (mensuel ou annuel d'une offre) a son propre produit : le
@@ -118,6 +149,10 @@ export async function POST(request: Request) {
     if (produitsEligibles.length > 0) {
       couponParams.applies_to = { products: produitsEligibles }
     }
+    // Posée sur le coupon ET sur chaque code : Stripe refuse alors le code
+    // après cette date, même s'il lui reste des utilisations. Les abonnés qui
+    // en profitent déjà gardent leur remise jusqu'au bout de sa durée.
+    if (expiresAt !== null) couponParams.redeem_by = expiresAt
 
     const coupon = await stripe.coupons.create(couponParams)
 
@@ -137,6 +172,7 @@ export async function POST(request: Request) {
           promotion: { type: 'coupon', coupon: coupon.id },
           code: codePartage || `${prefix}-${randomSuffix()}`,
           max_redemptions: maxRedemptions,
+          expires_at: expiresAt,
           ...(premierAchatSeulement ? { restrictions: { first_time_transaction: true } } : {}),
           metadata: metadataCode
         } as any)
@@ -165,6 +201,7 @@ export async function POST(request: Request) {
             },
             code,
             max_redemptions: 1,
+            ...(expiresAt !== null ? { expires_at: expiresAt } : {}),
             // Réservé aux clients qui n'ont jamais payé sur ce compte Stripe :
             // c'est Stripe qui vérifie, pas nous. (restrictions est un attribut
             // du promotion code, pas du coupon.)
@@ -250,6 +287,7 @@ export async function GET(request: Request) {
           ).map(libelleCible),
           durationInMonths: typeof coupon === 'object' ? coupon?.duration_in_months ?? null : null,
           maxRedemptions: pc.max_redemptions,
+          expiresAt: pc.expires_at ?? null,
           timesRedeemed: pc.times_redeemed,
           active: pc.active,
           created: pc.created
