@@ -57,6 +57,11 @@ choisi ou généré, utilisable N fois (`max_redemptions`), réservé ou non aux
 nouveaux clients. Elle remplace l'ancienne page `/admin/promo` (remise en
 euros, une seule fois), supprimée.
 
+**Date limite** : obligatoire pour un code partagé, facultative pour un lot.
+Elle est posée sur le coupon (`redeem_by`) et sur chaque code (`expires_at`),
+à 23 h 59 heure de Paris. Passé ce jour, Stripe refuse le code même s'il lui
+reste des utilisations ; les abonnés déjà remisés gardent leur remise.
+
 Chaque lot a son propre coupon. « Désactiver tout le lot » supprime ce
 coupon : Stripe désactive alors tous ses codes, et les abonnés qui en
 profitent déjà gardent leur remise.
