@@ -37,8 +37,11 @@ après un compactage. Mis à jour le 29 novembre 2026.
 
 - Rédaction : règles de `CLAUDE.md` (pas de tiret cadratin ni demi-cadratin,
   apostrophes et guillemets français).
-- Le parcours est en brouillon : les migrations de contenu s’appliquent
-  directement en base ; l’équipe relit sur le site (aperçu Vercel de la PR).
+- Le parcours lombaire est **publié** depuis le 21 décembre 2026
+  (migration `20261221_academie_ouverture_lombaire.sql`) : toute migration de
+  contenu lombaire est vue aussitôt par les abonnés. Le parcours cervical reste
+  en brouillon, et ses migrations s’appliquent directement en base ; l’équipe
+  relit sur le site (aperçu Vercel de la PR).
 - Toute affirmation scientifique ajoutée est vérifiée à la source avant
   d’entrer en base.
 - **L’équipe génère les images elle-même** avec ChatGPT ; Claude écrit les
