@@ -1,1579 +1,880 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase'
-import { fetchProfilePayload } from '@/lib/profile-client'
-import AuthLayout from '@/components/AuthLayout'
-import {
-  Clipboard,
-  Search,
-  PlayCircle,
-  Info,
-  TrendingUp,
-  TrendingDown,
-  Plus,
-  Edit,
-  Trash2,
-  ChevronRight,
-  ChevronDown,
-  User,
-  Activity,
-  X,
-  Layers,
-  FolderOpen,
-} from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import AuthLayout from '@/components/AuthLayout'
 import FreeContentGate from '@/components/FreeContentGate'
 import FreeUserBanner from '@/components/FreeUserBanner'
+import Loupe from '@/components/academie/Loupe'
+import CarteTests from '@/components/tests/CarteTests'
+import CarteFiche from '@/components/tests/CarteFiche'
+import FicheDetail from '@/components/tests/FicheDetail'
+import GuideValeurs from '@/components/tests/GuideValeurs'
+import NouveauClusterModal from '@/components/tests/NouveauClusterModal'
+import { supabase } from '@/lib/supabase'
+import { fetchProfilePayload } from '@/lib/profile-client'
 import { planOf } from '@/lib/entitlements'
+import {
+  CATEGORIES_GRATUITES,
+  TOUTES_ZONES,
+  TRIS,
+  ZONES_CORPS,
+  ZONES_GENERALES,
+  correspond,
+  FIGURE_TESTS,
+  forceRvNegatif,
+  forceRvPositif,
+  formater,
+  nombre,
+  regionDeSecours,
+  trier,
+  utilePourConfirmer,
+  utilePourExclure,
+  type ClusterOrtho,
+  type TestOrtho,
+  type Tri,
+  type ZoneTests,
+} from '@/lib/tests-ortho'
+import {
+  ArrowDown,
+  Brain,
+  Layers,
+  Loader2,
+  Lock,
+  PlayCircle,
+  Plus,
+  Search,
+  ShieldCheck,
+  ShieldX,
+  Sparkles,
+  Stethoscope,
+  X,
+} from 'lucide-react'
 
-const FREE_ACCESSIBLE_REGIONS = ['Épaule']
+type Item = TestOrtho | ClusterOrtho
+type Onglet = 'tout' | 'clusters' | 'tests'
 
-// Catégories de régions anatomiques
-const BODY_REGIONS = {
-  'Tête et Cou': ['Cervical', 'ATM', 'Crâne'],
-  'Membre Supérieur': ['Épaule', 'Coude', 'Poignet', 'Main'],
-  'Tronc': ['Thoracique', 'Lombaire', 'Sacro-iliaque', 'Côtes'],
-  'Membre Inférieur': ['Hanche', 'Genou', 'Cheville', 'Pied'],
-  'Général': ['Neurologique', 'Vasculaire', 'Systémique']
-}
+const estCluster = (i: Item): i is ClusterOrtho => 'tests' in i
 
-// Liste des régions pour le filtre en grille
-const REGIONS_LIST = [
-  { value: 'Cervical', label: 'Cervical', category: 'Tête et Cou' },
-  { value: 'ATM', label: 'ATM', category: 'Tête et Cou' },
-  { value: 'Crâne', label: 'Crâne', category: 'Tête et Cou' },
-  { value: 'Épaule', label: 'Épaule', category: 'Membre Supérieur' },
-  { value: 'Coude', label: 'Coude', category: 'Membre Supérieur' },
-  { value: 'Poignet', label: 'Poignet', category: 'Membre Supérieur' },
-  { value: 'Main', label: 'Main', category: 'Membre Supérieur' },
-  { value: 'Thoracique', label: 'Thoracique', category: 'Tronc' },
-  { value: 'Lombaire', label: 'Lombaire', category: 'Tronc' },
-  { value: 'Sacro-iliaque', label: 'Sacro-iliaque', category: 'Tronc' },
-  { value: 'Côtes', label: 'Côtes', category: 'Tronc' },
-  { value: 'Hanche', label: 'Hanche', category: 'Membre Inférieur' },
-  { value: 'Genou', label: 'Genou', category: 'Membre Inférieur' },
-  { value: 'Cheville', label: 'Cheville', category: 'Membre Inférieur' },
-  { value: 'Pied', label: 'Pied', category: 'Membre Inférieur' },
-  { value: 'Neurologique', label: 'Neurologique', category: 'Général' },
-  { value: 'Vasculaire', label: 'Vasculaire', category: 'Général' },
-  { value: 'Systémique', label: 'Systémique', category: 'Général' }
-]
-
-// Fonction pour obtenir l'ID YouTube et générer une vignette
-const getYouTubeThumbnail = (url: string): string | null => {
-  if (!url) return null
-
-  // Extraction de l'ID YouTube
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/
-  const match = url.match(regExp)
-
-  if (match && match[2].length === 11) {
-    // Retourner l'URL de la vignette HD
-    return `https://img.youtube.com/vi/${match[2]}/hqdefault.jpg`
-  }
-
-  return null
-}
-
-const CLUSTER_INITIAL_FORM = {
-  name: '',
-  region: '',
-  description: '',
-  indications: '',
-  interest: '',
-  sources: '',
-  sensitivity: '',
-  specificity: '',
-  rv_positive: '',
-  rv_negative: ''
-}
-
-export default function ImprovedTestsPage() {
+export default function TestsPage() {
   const router = useRouter()
-
-  const [tests, setTests] = useState<any[]>([])
-  const [clusters, setClusters] = useState<any[]>([])
-
-  const [filteredTests, setFilteredTests] = useState<any[]>([])
-  const [filteredClusters, setFilteredClusters] = useState<any[]>([])
-
-  const [profile, setProfile] = useState<any>(null)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedRegion, setSelectedRegion] = useState<string>('')
-  const [expandedRegions, setExpandedRegions] = useState<string[]>(
-    Object.keys(BODY_REGIONS)
-  )
-
-  const [selectedTest, setSelectedTest] = useState<any>(null)
-  const [selectedCluster, setSelectedCluster] = useState<any>(null)
-  const [showTestModal, setShowTestModal] = useState(false)
-  const [showClusterModal, setShowClusterModal] = useState(false)
-
-  const [clusterModalOpen, setClusterModalOpen] = useState(false)
-  const [clusterSaving, setClusterSaving] = useState(false)
-  const [clusterForm, setClusterForm] = useState({ ...CLUSTER_INITIAL_FORM })
-  const [clusterSelectedTests, setClusterSelectedTests] = useState<string[]>([])
-  const [clusterSearchQuery, setClusterSearchQuery] = useState('')
-  const [clusterRegionFilter, setClusterRegionFilter] = useState('')
-
   const [loading, setLoading] = useState(true)
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const [profile, setProfile] = useState<any>(null)
+  const [tests, setTests] = useState<TestOrtho[]>([])
+  const [clusters, setClusters] = useState<ClusterOrtho[]>([])
 
-  useEffect(() => {
-    loadData()
+  const [zoneId, setZoneId] = useState<string | null>('epaule')
+  const [sousCategorie, setSousCategorie] = useState<string | null>(null)
+  const [requete, setRequete] = useState('')
+  const [onglet, setOnglet] = useState<Onglet>('tout')
+  const [avecVideo, setAvecVideo] = useState(false)
+  const [pourConfirmer, setPourConfirmer] = useState(false)
+  const [pourExclure, setPourExclure] = useState(false)
+  const [tri, setTri] = useState<Tri>('nom')
+
+  const [ouverte, setOuverte] = useState<{ item: Item; retour: ClusterOrtho | null } | null>(null)
+  const [nouveauCluster, setNouveauCluster] = useState(false)
+  const fiches = useRef<HTMLElement>(null)
+
+  const admin = profile?.role === 'admin'
+  const limite = profile?.role === 'free' || profile?.role === 'trial'
+
+  const charger = useCallback(async () => {
+    const [{ data: testsData }, { data: clustersData }, { data: liens }] = await Promise.all([
+      supabase.from('orthopedic_tests').select('*').order('name'),
+      supabase.from('orthopedic_test_clusters').select('*').order('name'),
+      supabase.from('orthopedic_test_cluster_items').select('cluster_id, test_id, order_index'),
+    ])
+
+    const lesTests: TestOrtho[] = (testsData || []).map((t: any) => ({
+      ...t,
+      region: t.category || regionDeSecours(t.name),
+    }))
+    const parId = new Map(lesTests.map((t) => [t.id, t]))
+    const ordonnes = [...(liens || [])].sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0))
+
+    setTests(lesTests)
+    setClusters(
+      (clustersData || []).map((c: any) => ({
+        ...c,
+        region: c.region || 'Systémique',
+        tests: ordonnes
+          .filter((l: any) => l.cluster_id === c.id)
+          .map((l: any) => parId.get(l.test_id))
+          .filter(Boolean) as TestOrtho[],
+      }))
+    )
   }, [])
 
   useEffect(() => {
-    filterData()
-  }, [searchQuery, selectedRegion, tests, clusters])
-
-  const loadData = async () => {
-    try {
-      const payload = await fetchProfilePayload()
-
-      if (!payload?.user) {
-        router.push('/')
-        return
+    void (async () => {
+      try {
+        const payload = await fetchProfilePayload()
+        if (!payload?.user) {
+          router.push('/')
+          return
+        }
+        setProfile(payload.profile)
+        await charger()
+      } catch (error) {
+        console.error('Erreur de chargement des tests :', error)
+      } finally {
+        setLoading(false)
       }
+    })()
+  }, [router, charger])
 
-      // Profil utilisateur
-      const profileData = payload.profile
+  /* ---------------------------------------------------------------- */
+  /* Accès                                                             */
+  /* ---------------------------------------------------------------- */
 
-      setProfile(profileData)
+  const zoneVerrouillee = useCallback(
+    (z: ZoneTests | undefined) => Boolean(limite && z && !z.categories.some((c) => CATEGORIES_GRATUITES.includes(c))),
+    [limite]
+  )
+  const itemVerrouille = useCallback(
+    (i: Item) => Boolean(limite && (!CATEGORIES_GRATUITES.includes(i.region) || !i.is_free_access)),
+    [limite]
+  )
 
-      // Tous les tests
-      const { data: testsData } = await supabase
-        .from('orthopedic_tests')
-        .select('*')
-        .order('name', { ascending: true })
+  /* ---------------------------------------------------------------- */
+  /* Sélection                                                         */
+  /* ---------------------------------------------------------------- */
 
-      const testsWithRegions =
-        testsData?.map((test) => ({
-          ...test,
-          region: test.category || assignRegion(test.name)
-        })) || []
+  const zone = TOUTES_ZONES.find((z) => z.id === zoneId)
+  const dansZone = useCallback((i: Item, z: ZoneTests) => z.categories.includes(i.region), [])
 
-      setTests(testsWithRegions)
+  const compte = useCallback(
+    (id: string) => {
+      const z = TOUTES_ZONES.find((zz) => zz.id === id)
+      if (!z) return 0
+      return tests.filter((t) => dansZone(t, z)).length + clusters.filter((c) => dansZone(c, z)).length
+    },
+    [tests, clusters, dansZone]
+  )
 
-      // Tous les clusters
-      const { data: clustersData, error: clustersError } = await supabase
-        .from('orthopedic_test_clusters')
-        .select('*')
-        .order('name', { ascending: true })
+  const recherche = requete.trim().length > 0
 
-      if (clustersError) {
-        console.error('Error loading clusters:', clustersError)
+  const { clustersAffiches, testsAffiches } = useMemo(() => {
+    const garder = (i: Item) => {
+      if (recherche) {
+        if (!correspond(i, requete)) return false
+      } else if (zone) {
+        if (!dansZone(i, zone)) return false
+        if (sousCategorie && i.region !== sousCategorie) return false
       }
-
-      // Liens clusters <-> tests
-      const { data: clusterItems, error: itemsError } = await supabase
-        .from('orthopedic_test_cluster_items')
-        .select('cluster_id, test_id')
-
-      if (itemsError) {
-        console.error('Error loading cluster items:', itemsError)
-      }
-
-      const testsMap = new Map(
-        (testsWithRegions || []).map((t: any) => [t.id, t])
-      )
-
-      const clustersWithTests =
-        clustersData?.map((cluster: any) => ({
-          ...cluster,
-          region: cluster.region || 'Général',
-          tests:
-            (clusterItems || [])
-              .filter((ci: any) => ci.cluster_id === cluster.id)
-              .map((ci: any) => testsMap.get(ci.test_id))
-              .filter(Boolean) || []
-        })) || []
-
-      setClusters(clustersWithTests)
-
-      // états filtrés initiaux
-      setFilteredTests(testsWithRegions)
-      setFilteredClusters(clustersWithTests)
-    } catch (error) {
-      console.error('Error loading data:', error)
-    } finally {
-      setLoading(false)
+      if (avecVideo && !i.video_url) return false
+      if (pourConfirmer && !utilePourConfirmer(i)) return false
+      if (pourExclure && !utilePourExclure(i)) return false
+      return true
     }
-  }
-
-  // Assignation de région de secours si category vide
-  const assignRegion = (name: string): string => {
-    const lowerName = name.toLowerCase()
-
-    if (lowerName.includes('cervical') || lowerName.includes('cou')) return 'Cervical'
-    if (lowerName.includes('épaule') || lowerName.includes('shoulder')) return 'Épaule'
-    if (lowerName.includes('genou') || lowerName.includes('knee')) return 'Genou'
-    if (lowerName.includes('lombaire') || lowerName.includes('lumbar')) return 'Lombaire'
-    if (lowerName.includes('hanche') || lowerName.includes('hip')) return 'Hanche'
-    if (lowerName.includes('cheville') || lowerName.includes('ankle')) return 'Cheville'
-    if (lowerName.includes('poignet') || lowerName.includes('wrist')) return 'Poignet'
-    if (lowerName.includes('coude') || lowerName.includes('elbow')) return 'Coude'
-    if (lowerName.includes('thoracique')) return 'Thoracique'
-    if (lowerName.includes('pied') || lowerName.includes('foot')) return 'Pied'
-    if (lowerName.includes('main') || lowerName.includes('hand')) return 'Poignet + main'
-
-    return 'Général'
-  }
-
-  const filterData = () => {
-    let t = [...tests]
-    let c = [...clusters]
-
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase()
-
-      t = t.filter((test) =>
-        test.name.toLowerCase().includes(q) ||
-        test.description?.toLowerCase().includes(q) ||
-        test.indications?.toLowerCase().includes(q) ||
-        test.interest?.toLowerCase().includes(q) ||
-        test.sources?.toLowerCase().includes(q)
-      )
-
-      c = c.filter((cluster) =>
-        cluster.name.toLowerCase().includes(q) ||
-        cluster.description?.toLowerCase().includes(q) ||
-        cluster.indications?.toLowerCase().includes(q) ||
-        cluster.interest?.toLowerCase().includes(q) ||
-        cluster.sources?.toLowerCase().includes(q) ||
-        (cluster.tests || []).some(
-          (test: any) =>
-            test?.name?.toLowerCase().includes(q) ||
-            test?.description?.toLowerCase().includes(q)
-        )
-      )
+    return {
+      clustersAffiches: onglet === 'tests' ? [] : trier(clusters.filter(garder), tri),
+      testsAffiches: onglet === 'clusters' ? [] : trier(tests.filter(garder), tri),
     }
+  }, [tests, clusters, zone, sousCategorie, recherche, requete, onglet, avecVideo, pourConfirmer, pourExclure, tri, dansZone])
 
-    if (selectedRegion) {
-      t = t.filter((test) => test.region === selectedRegion)
-      c = c.filter((cluster) => cluster.region === selectedRegion)
-    }
+  const liste: Item[] = useMemo(() => [...clustersAffiches, ...testsAffiches], [clustersAffiches, testsAffiches])
 
-    setFilteredTests(t)
-    setFilteredClusters(c)
+  const choisirZone = (id: string | null) => {
+    setZoneId(id)
+    setSousCategorie(null)
+    setRequete('')
   }
 
-  const resetClusterForm = () => {
-    setClusterForm({ ...CLUSTER_INITIAL_FORM })
-    setClusterSelectedTests([])
-    setClusterSearchQuery('')
-    setClusterRegionFilter('')
+  const reinitialiserFiltres = () => {
+    setAvecVideo(false)
+    setPourConfirmer(false)
+    setPourExclure(false)
+    setOnglet('tout')
+    setSousCategorie(null)
+    setRequete('')
   }
 
-  const toggleTestInCluster = (testId: string) => {
-    setClusterSelectedTests((prev) =>
-      prev.includes(testId) ? prev.filter((id) => id !== testId) : [...prev, testId]
-    )
+  /* ---------------------------------------------------------------- */
+  /* Fiche ouverte, et lien direct ?test=… ou ?cluster=…               */
+  /* ---------------------------------------------------------------- */
+
+  const ouvrir = useCallback(
+    (item: Item, retour: ClusterOrtho | null = null) => {
+      if (itemVerrouille(item)) return
+      setOuverte({ item, retour })
+      const url = new URL(window.location.href)
+      url.searchParams.delete('test')
+      url.searchParams.delete('cluster')
+      url.searchParams.set(estCluster(item) ? 'cluster' : 'test', item.id)
+      window.history.replaceState(null, '', url)
+    },
+    [itemVerrouille]
+  )
+
+  const fermer = useCallback(() => {
+    setOuverte(null)
+    const url = new URL(window.location.href)
+    url.searchParams.delete('test')
+    url.searchParams.delete('cluster')
+    window.history.replaceState(null, '', url)
+  }, [])
+
+  // À l'arrivée : la fiche demandée par l'URL, et sa région sur la carte.
+  const lienTraite = useRef(false)
+  useEffect(() => {
+    if (loading || lienTraite.current) return
+    lienTraite.current = true
+    const params = new URLSearchParams(window.location.search)
+    const item: Item | undefined = params.get('test')
+      ? tests.find((t) => t.id === params.get('test'))
+      : params.get('cluster')
+        ? clusters.find((c) => c.id === params.get('cluster'))
+        : undefined
+    const zoneDepart = item
+      ? TOUTES_ZONES.find((z) => z.categories.includes(item.region))
+      : limite
+        ? ZONES_CORPS.find((z) => !zoneVerrouillee(z))
+        : ZONES_CORPS.find((z) => z.id === 'epaule')
+    if (zoneDepart) setZoneId(zoneDepart.id)
+    if (item) ouvrir(item)
+  }, [loading, tests, clusters, limite, zoneVerrouillee, ouvrir])
+
+  const rang = ouverte
+    ? liste.findIndex((i) => i.id === ouverte.item.id && estCluster(i) === estCluster(ouverte.item))
+    : -1
+  const naviguer = (delta: number) => {
+    let r = rang + delta
+    while (r >= 0 && r < liste.length && itemVerrouille(liste[r])) r += delta
+    if (r >= 0 && r < liste.length) ouvrir(liste[r])
   }
 
-  const clusterFilteredTests = tests.filter((test) => {
-    if (clusterRegionFilter && test.region !== clusterRegionFilter) return false
-
-    if (clusterSearchQuery) {
-      const q = clusterSearchQuery.toLowerCase()
-      return (
-        test.name.toLowerCase().includes(q) ||
-        test.description?.toLowerCase().includes(q) ||
-        test.indications?.toLowerCase().includes(q)
-      )
-    }
-
-    return true
-  })
-
-  const handleCreateCluster = async () => {
-    if (!clusterForm.name || !clusterForm.region) {
-      alert('Le nom du cluster et la région sont obligatoires.')
-      return
-    }
-
-    if (clusterSelectedTests.length === 0) {
-      alert('Sélectionnez au moins un test pour créer un cluster.')
-      return
-    }
-
-    setClusterSaving(true)
-
-    try {
-      const {
-        data: { user }
-      } = await supabase.auth.getUser()
-
-      if (!user) {
-        alert('Session expirée, veuillez vous reconnecter.')
-        return
-      }
-
-      const { data: cluster, error: clusterError } = await supabase
-        .from('orthopedic_test_clusters')
-        .insert({
-          name: clusterForm.name,
-          region: clusterForm.region,
-          description: clusterForm.description || null,
-          indications: clusterForm.indications || null,
-          interest: clusterForm.interest || null,
-          sources: clusterForm.sources || null,
-          sensitivity: clusterForm.sensitivity ? parseFloat(clusterForm.sensitivity) : null,
-          specificity: clusterForm.specificity ? parseFloat(clusterForm.specificity) : null,
-          rv_positive: clusterForm.rv_positive ? parseFloat(clusterForm.rv_positive) : null,
-          rv_negative: clusterForm.rv_negative ? parseFloat(clusterForm.rv_negative) : null,
-          created_by: user.id
-        })
-        .select('id')
-        .single()
-
-      if (clusterError) throw clusterError
-
-      const itemsPayload = clusterSelectedTests.map((testId, index) => ({
-        cluster_id: cluster.id,
-        test_id: testId,
-        order_index: index
-      }))
-
-      const { error: itemsError } = await supabase
-        .from('orthopedic_test_cluster_items')
-        .insert(itemsPayload)
-
-      if (itemsError) throw itemsError
-
-      await loadData()
-      alert('Cluster créé avec succès !')
-      resetClusterForm()
-      setClusterModalOpen(false)
-    } catch (error: any) {
-      alert('Erreur lors de la création du cluster : ' + error.message)
-    } finally {
-      setClusterSaving(false)
-    }
+  const supprimerTest = async (id: string) => {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce test ?')) return
+    await supabase.from('orthopedic_tests').delete().eq('id', id)
+    await charger()
   }
-
-  const handleTestClick = (test: any) => {
-    setSelectedCluster(null)
-    setSelectedTest(test)
-    setShowTestModal(true)
-  }
-
-  const handleClusterClick = (cluster: any) => {
-    setSelectedTest(null)
-    setSelectedCluster(cluster)
-    setShowClusterModal(true)
-  }
-
-  const handleDeleteTest = async (testId: string) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce test ?')) {
-      await supabase.from('orthopedic_tests').delete().eq('id', testId)
-      loadData()
-    }
-  }
-
-  const handleDeleteCluster = async (clusterId: string) => {
+  const supprimerCluster = async (id: string) => {
     if (!confirm('Supprimer ce cluster et ses liens avec les tests ?')) return
-
-    // si tu as mis ON DELETE CASCADE sur cluster_id, cette partie peut être simplifiée
-    await supabase
-      .from('orthopedic_test_cluster_items')
-      .delete()
-      .eq('cluster_id', clusterId)
-
-    await supabase
-      .from('orthopedic_test_clusters')
-      .delete()
-      .eq('id', clusterId)
-
-    loadData()
+    await supabase.from('orthopedic_test_cluster_items').delete().eq('cluster_id', id)
+    await supabase.from('orthopedic_test_clusters').delete().eq('id', id)
+    await charger()
   }
-
-  const toggleRegion = (region: string) => {
-    setExpandedRegions((prev) =>
-      prev.includes(region) ? prev.filter((r) => r !== region) : [...prev, region]
-    )
-  }
-
-  const getRegionIcon = (region: string) => {
-    const icons: Record<string, JSX.Element> = {
-      'Tête et Cou': <User className="h-5 w-5" />,
-      'Membre Supérieur': <Activity className="h-5 w-5" />,
-      'Tronc': <User className="h-5 w-5" />,
-      'Membre Inférieur': <Activity className="h-5 w-5" />,
-      'Général': <Clipboard className="h-5 w-5" />
-    }
-    return icons[region] || <Clipboard className="h-5 w-5" />
-  }
-
-  const getStatBadge = (value: number | null, type: string) => {
-    if (value === null || value === undefined) return null
-
-    let bgColor = 'bg-gray-100'
-    let textColor = 'text-gray-700'
-    let icon = null
-
-    if (type === 'sensitivity' || type === 'specificity') {
-      if (value >= 80) {
-        bgColor = 'bg-green-100'
-        textColor = 'text-green-700'
-        icon = <TrendingUp className="h-3 w-3" />
-      } else if (value >= 60) {
-        bgColor = 'bg-yellow-100'
-        textColor = 'text-yellow-700'
-      } else {
-        bgColor = 'bg-red-100'
-        textColor = 'text-red-700'
-        icon = <TrendingDown className="h-3 w-3" />
-      }
-    }
-
-    return (
-      <span
-        className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${bgColor} ${textColor}`}
-      >
-        {icon}
-        {value}%
-      </span>
-    )
-  }
+  const lienModification = (i: Item) =>
+    estCluster(i) ? `/admin/tests/cluster/${i.id}/edit` : `/admin/tests/${i.id}/edit`
 
   if (loading) {
     return (
       <AuthLayout>
-        <div className="flex items-center justify-center h-96">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600" />
+        <div className="flex h-64 items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-violet-600" />
         </div>
       </AuthLayout>
     )
   }
 
-  // Regroupement par grandes catégories
-  const categories = Object.keys(BODY_REGIONS).map((category) => {
-    const subRegions = BODY_REGIONS[category as keyof typeof BODY_REGIONS]
-    return {
-      name: category,
-      tests: filteredTests.filter((t) => subRegions.includes(t.region)),
-      clusters: filteredClusters.filter((c) => subRegions.includes(c.region))
-    }
-  })
+  const nbVideos = tests.filter((t) => t.video_url).length + clusters.filter((c) => c.video_url).length
+  const filtresActifs = avecVideo || pourConfirmer || pourExclure || onglet !== 'tout' || Boolean(sousCategorie)
+  const verrouZone = !recherche && zoneVerrouillee(zone)
+
+  const carte = (i: Item) => (
+    <FreeContentGate key={`${estCluster(i) ? 'c' : 't'}-${i.id}`} isLocked={itemVerrouille(i)} className="h-full">
+      <CarteFiche
+        item={i}
+        onOuvrir={() => ouvrir(i)}
+        afficherRegion={recherche || !zone}
+        admin={admin}
+        onModifier={() => router.push(lienModification(i))}
+        onSupprimer={() => (estCluster(i) ? supprimerCluster(i.id) : supprimerTest(i.id))}
+      />
+    </FreeContentGate>
+  )
 
   return (
     <AuthLayout>
-      <div className="min-h-screen -m-6 md:-m-8">
-        {/* Dark header */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 px-6 md:px-10 pt-8 pb-6">
-          <div className="absolute top-0 left-0 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl animate-pulse -translate-x-1/2 -translate-y-1/4" style={{ animationDuration: '4s' }} />
-          <div className="absolute top-1/2 right-0 w-56 h-56 bg-teal-400/10 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '6s', animationDelay: '2s' }} />
-          <div className="absolute bottom-0 right-1/4 w-48 h-48 bg-sky-400/15 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '5s', animationDelay: '1s' }} />
-          <div className="relative">
-            <div className="bg-white/[0.09] backdrop-blur-xl border border-white/20 ring-1 ring-inset ring-white/15 rounded-3xl shadow-[0_12px_40px_rgba(0,8,30,0.65),inset_0_1px_0_rgba(255,255,255,0.12)] p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div>
-                <p className="text-emerald-300 text-sm font-medium mb-1 tracking-wide flex items-center gap-2">
-                  <Clipboard className="h-4 w-4" /> Tests Orthopédiques
-                </p>
-                <h1 className="text-3xl md:text-4xl font-bold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-teal-200 bg-clip-text text-transparent">
-                  Tests orthopédiques
-                </h1>
-                <p className="text-blue-300/70 text-sm mt-1.5">
-                  Tests et clusters organisés par grandes régions anatomiques pour un diagnostic précis
-                </p>
-              </div>
+      <div className="mx-auto max-w-6xl space-y-6">
+        {limite && <FreeUserBanner plan={planOf(profile)} />}
 
-              {profile?.role === 'admin' && (
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => router.push('/admin/tests/new')}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/90 backdrop-blur-sm border border-emerald-400/30 text-white font-semibold hover:bg-emerald-600/90 shadow-sm transition-all"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Nouveau test
-                  </button>
-                  <button
-                    onClick={() => setClusterModalOpen(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/90 backdrop-blur-sm border border-emerald-400/30 text-white font-semibold hover:bg-emerald-600/90 shadow-sm transition-all"
-                  >
-                    <Layers className="h-4 w-4" />
-                    <span>Nouveau cluster</span>
-                  </button>
-                </div>
+        {/* En-tête */}
+        <header className="relative overflow-hidden rounded-3xl bg-slate-950 p-6 text-white shadow-xl sm:p-8">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-violet-600/40 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-fuchsia-500/20 blur-3xl" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/personnages/scientifique/presente.webp"
+            alt=""
+            className="pointer-events-none absolute -bottom-4 right-2 hidden h-64 w-auto select-none drop-shadow-2xl lg:block"
+          />
+          <div className="relative lg:pr-64">
+            <div className="flex items-center gap-2 text-violet-300">
+              <Stethoscope className="h-5 w-5" />
+              <span className="text-sm font-semibold uppercase tracking-widest">Tests orthopédiques</span>
+            </div>
+            <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight sm:text-4xl">Le bon test, au bon moment</h1>
+            <p className="mt-3 max-w-2xl text-slate-300">
+              Choisissez une région sur le patient, ou cherchez un test par son nom. Chaque fiche montre sa réalisation,
+              sa vidéo et ce qu’il vaut vraiment pour confirmer ou exclure.
+            </p>
+
+            <div className="relative mt-6 max-w-xl">
+              <Search className="pointer-events-none absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                inputMode="search"
+                enterKeyHint="search"
+                aria-label="Rechercher un test ou un cluster"
+                value={requete}
+                onChange={(e) => setRequete(e.target.value)}
+                placeholder="Rechercher un test, un cluster, une indication…"
+                className="w-full rounded-2xl border border-white/15 bg-white/10 py-3 pl-12 pr-10 text-white placeholder:text-slate-400 backdrop-blur focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/40"
+              />
+              {recherche && (
+                <button
+                  type="button"
+                  onClick={() => setRequete('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:text-white"
+                  aria-label="Effacer la recherche"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               )}
             </div>
-          </div>
-          <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
-          <div className="absolute bottom-0 left-1/4 right-1/4 h-px bg-gradient-to-r from-transparent via-teal-300/50 to-transparent blur-sm" />
-        </div>
 
-        {/* Light body */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-blue-100/90 via-sky-50 to-indigo-50/80 px-6 md:px-10 pt-8 pb-10">
-          <div className="pointer-events-none absolute top-0 left-1/4 w-96 h-96 bg-emerald-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '6s' }} />
-          <div className="pointer-events-none absolute top-1/2 right-0 w-80 h-80 bg-sky-400/25 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '8s', animationDelay: '2s' }} />
-          <div className="pointer-events-none absolute bottom-0 left-0 w-72 h-72 bg-indigo-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '7s', animationDelay: '1s' }} />
-          <div className="relative space-y-6">
-        {(profile?.role === 'free' || profile?.role === 'trial') && <FreeUserBanner plan={planOf(profile)} />}
-        {/* Grille de sélection des zones anatomiques */}
-        {!selectedRegion ? (
-          <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-6">
-            <div className="mb-4">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Sélectionnez une zone anatomique</h2>
-              <p className="text-sm text-gray-600">Cliquez sur une région pour afficher les tests et clusters associés</p>
-            </div>
+            <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <Stat icone={<Stethoscope className="h-4 w-4" />} valeur={tests.length} libelle="tests" />
+              <Stat icone={<Layers className="h-4 w-4" />} valeur={clusters.length} libelle="clusters" />
+              <Stat icone={<PlayCircle className="h-4 w-4" />} valeur={nbVideos} libelle="vidéos" />
+              <Stat
+                icone={<ShieldCheck className="h-4 w-4" />}
+                valeur={tests.filter(utilePourConfirmer).length}
+                libelle="tests pour confirmer"
+              />
+            </dl>
 
-            {/* Grille de régions organisées par catégorie */}
-            <div className="space-y-6">
-              {Object.entries(BODY_REGIONS).map(([category, regions]) => (
-                <div key={category}>
-                  <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                    {getRegionIcon(category)}
-                    {category}
-                  </h3>
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-                    {regions.map((region) => {
-                      const isRegionLocked = (profile?.role === 'free' || profile?.role === 'trial') && !FREE_ACCESSIBLE_REGIONS.includes(region)
-                      return (
-                        <FreeContentGate key={region} isLocked={isRegionLocked} compact>
-                          <button
-                            onClick={() => !isRegionLocked && setSelectedRegion(region)}
-                            className="w-full px-4 py-3 rounded-xl font-medium transition-all text-sm bg-white/70 backdrop-blur-sm border border-white/60 text-slate-600 hover:bg-white/90"
-                          >
-                            {region}
-                          </button>
-                        </FreeContentGate>
-                      )
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 px-4 py-2 bg-emerald-500/90 backdrop-blur-sm border border-emerald-400/30 text-white rounded-xl shadow-sm">
-                  {getRegionIcon(
-                    Object.entries(BODY_REGIONS).find(([_, regions]) =>
-                      regions.includes(selectedRegion)
-                    )?.[0] || ''
-                  )}
-                  <span className="font-semibold">{selectedRegion}</span>
-                </div>
-                <div className="text-sm text-gray-700">
-                  <span className="font-medium">{filteredTests.length}</span> test(s) • <span className="font-medium">{filteredClusters.length}</span> cluster(s)
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedRegion('')}
-                className="px-4 py-2 bg-white/70 backdrop-blur-sm border border-blue-200/60 text-slate-700 rounded-xl hover:bg-white/90 font-medium transition-all"
-              >
-                Changer de région
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Search + filtres - Affiché seulement si une région est sélectionnée */}
-        {selectedRegion && (
-          <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-4">
-            <div className="flex flex-col lg:flex-row gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Rechercher un test ou un cluster (nom, description, indication...)"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 bg-white/70 backdrop-blur-sm border border-blue-200/60 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-emerald-300 focus:border-emerald-400 outline-none"
-                />
-              </div>
-
-              <div className="flex gap-1">
+            {admin && (
+              <div className="mt-6 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => setViewMode('grid')}
-                  className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
-                    viewMode === 'grid'
-                      ? 'bg-emerald-500/90 backdrop-blur-sm border border-emerald-400/30 text-white shadow-sm'
-                      : 'bg-white/70 backdrop-blur-sm border border-white/60 text-slate-600 hover:bg-white/90'
-                  }`}
+                  onClick={() => router.push('/admin/tests/new')}
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/20 hover:bg-white/20"
                 >
-                  Grille
+                  <Plus className="h-4 w-4" />
+                  Nouveau test
                 </button>
                 <button
                   type="button"
-                  onClick={() => setViewMode('list')}
-                  className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
-                    viewMode === 'list'
-                      ? 'bg-emerald-500/90 backdrop-blur-sm border border-emerald-400/30 text-white shadow-sm'
-                      : 'bg-white/70 backdrop-blur-sm border border-white/60 text-slate-600 hover:bg-white/90'
-                  }`}
+                  onClick={() => setNouveauCluster(true)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/20 hover:bg-white/20"
                 >
-                  Liste
+                  <Layers className="h-4 w-4" />
+                  Nouveau cluster
                 </button>
-              </div>
-            </div>
-
-            {searchQuery && (
-              <div className="mt-4 text-sm text-gray-600">
-                {filteredTests.length} test(s) et {filteredClusters.length} cluster(s) trouvé(s) pour "{searchQuery}"
               </div>
             )}
           </div>
-        )}
+        </header>
 
-        {/* Liste par catégorie */}
-        {!selectedRegion ? (
-          <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-12 text-center">
-            <Clipboard className="h-12 w-12 text-emerald-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Bienvenue dans le module Tests</h3>
-            <p className="text-gray-600">Sélectionnez une zone anatomique ci-dessus pour commencer</p>
-          </div>
-        ) : filteredTests.length === 0 && filteredClusters.length === 0 ? (
-          <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-12 text-center">
-            <Clipboard className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Aucun élément trouvé</h3>
-            <p className="text-gray-600">Modifiez vos critères de recherche</p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {categories.map(({ name: category, tests: categoryTests, clusters: categoryClusters }) => {
-              if (categoryTests.length === 0 && categoryClusters.length === 0) return null
-
-              const isExpanded = expandedRegions.includes(category)
-
-              return (
-                <div
-                  key={category}
-                  className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl overflow-hidden"
+        {/* Carte du corps et région choisie */}
+        {!recherche && (
+          <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="relative overflow-hidden rounded-3xl border border-violet-100 bg-gradient-to-b from-violet-50 via-white to-fuchsia-50 p-6">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-300/30 blur-3xl"
+              />
+              <div className="relative mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-violet-700">
+                <span>Choisissez une région</span>
+                <button
+                  type="button"
+                  onClick={() => choisirZone(null)}
+                  className={`rounded-full px-2.5 py-0.5 ${zone ? 'hover:bg-violet-100' : 'bg-violet-600 text-white'}`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => toggleRegion(category)}
-                    className="w-full px-6 py-4 flex items-center justify-between hover:bg-white/95 transition-colors"
-                  >
-                    <div className="flex items-center space-x-3">
-                      {getRegionIcon(category)}
-                      <h2 className="text-lg font-semibold text-gray-900">{category}</h2>
-                      <span className="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs rounded-full">
-                        {categoryClusters.length} cluster(s) • {categoryTests.length} test(s)
-                      </span>
-                    </div>
-                    {isExpanded ? (
-                      <ChevronDown className="h-5 w-5 text-gray-400" />
-                    ) : (
-                      <ChevronRight className="h-5 w-5 text-gray-400" />
-                    )}
-                  </button>
-
-                  {isExpanded && (
-                    <div className="px-6 pb-6 space-y-4">
-                      {/* Clusters */}
-                      {categoryClusters.length > 0 && (
-                        <div>
-                          <h3 className="text-sm font-semibold text-gray-700 mb-2">
-                            Clusters recommandés
-                          </h3>
-                          {viewMode === 'grid' ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                              {categoryClusters.map((cluster) => (
-                                <FreeContentGate key={cluster.id} isLocked={(profile?.role === 'free' || profile?.role === 'trial') && !cluster.is_free_access}>
-                                <div
-                                  className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl overflow-hidden hover:shadow-2xl transition-all cursor-pointer"
-                                  onClick={() => handleClusterClick(cluster)}
-                                >
-                                  <div className="p-4">
-                                    <div className="flex items-start justify-between mb-1">
-                                      <h3 className="font-semibold text-gray-900">
-                                        {cluster.name}
-                                      </h3>
-                                    </div>
-
-                                    {cluster.indications && (
-                                      <p className="text-xs text-gray-500 mb-2">
-                                        <span className="font-medium">Indications :</span>{' '}
-                                        {cluster.indications}
-                                      </p>
-                                    )}
-
-                                    <p className="text-sm text-gray-600 mb-2 whitespace-pre-line">
-  					{cluster.description}
-				</p>
-
-
-                                    {cluster.tests && cluster.tests.length > 0 && (
-                                      <p className="text-xs text-gray-500 mb-2">
-                                        <span className="font-medium">Inclut :</span>{' '}
-                                        {cluster.tests.map((t: any) => t?.name).join(', ')}
-                                      </p>
-                                    )}
-
-                                    {/* Sensibilité / Spécificité du cluster */}
-                                    {(cluster.sensitivity || cluster.specificity) && (
-                                      <div className="flex items-center gap-3 mt-2">
-                                        {cluster.sensitivity && (
-                                          <div className="flex items-center gap-1">
-                                            <span className="text-xs text-gray-500">Se:</span>
-                                            {getStatBadge(cluster.sensitivity, 'sensitivity')}
-                                          </div>
-                                        )}
-                                        {cluster.specificity && (
-                                          <div className="flex items-center gap-1">
-                                            <span className="text-xs text-gray-500">Sp:</span>
-                                            {getStatBadge(cluster.specificity, 'specificity')}
-                                          </div>
-                                        )}
-                                      </div>
-                                    )}
-
-
-                                    {/* Mode admin : éditer + supprimer */}
-                                    {profile?.role === 'admin' && (
-                                      <div className="flex items-center justify-end gap-2 mt-3 pt-3 border-t">
-                                        
-                                        {/* EDIT cluster */}
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation()
-                                            router.push(`/admin/tests/cluster/${cluster.id}/edit`)
-                                          }}
-
-                                          className="p-1.5 text-gray-600 hover:text-primary-600 transition-colors"
-                                        >
-                                          <Edit className="h-4 w-4" />
-                                        </button>
-
-                                        {/* DELETE cluster */}
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation()
-                                            handleDeleteCluster(cluster.id)
-                                          }}
-                                          className="p-1.5 text-gray-600 hover:text-red-600 transition-colors"
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </button>
-                                      </div>
-                                    )}
-
-                                  </div>
-                                </div>
-                                </FreeContentGate>
-                              ))}
-                            </div>
-                          ) : (
-                            <div className="space-y-2">
-                              {categoryClusters.map((cluster) => (
-                                <FreeContentGate key={cluster.id} isLocked={(profile?.role === 'free' || profile?.role === 'trial') && !cluster.is_free_access}>
-                                <div
-                                  className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl overflow-hidden p-4 hover:shadow-2xl transition-all cursor-pointer"
-                                  onClick={() => handleClusterClick(cluster)}
-                                >
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex-1">
-                                      <div className="flex items-center gap-2">
-                                        <h3 className="font-semibold text-gray-900">
-                                          {cluster.name}
-                                        </h3>
-                                        {(cluster.sensitivity || cluster.specificity) && (
-                                          <div className="flex items-center gap-2">
-                                            {cluster.sensitivity && getStatBadge(cluster.sensitivity, 'sensitivity')}
-                                            {cluster.specificity && getStatBadge(cluster.specificity, 'specificity')}
-                                          </div>
-                                        )}
-                                      </div>
-                                      {cluster.tests && cluster.tests.length > 0 && (
-                                        <p className="text-xs text-gray-400 mt-0.5">
-                                          {cluster.tests.map((t: any) => t?.name).join(', ')}
-                                        </p>
-                                      )}
-                                    </div>
-
-                                    {/* Mode admin : éditer + supprimer */}
-                                    {profile?.role === 'admin' && (
-                                      <div className="flex items-center justify-end gap-2 mt-3 pt-3 border-t">
-                                        
-                                        {/* EDIT cluster */}
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation()
-                                            router.push(`/admin/tests/cluster/${cluster.id}/edit`)
-                                          }}
-                                          className="p-1.5 text-gray-600 hover:text-primary-600 transition-colors"
-                                        >
-                                          <Edit className="h-4 w-4" />
-                                        </button>
-
-                                        {/* DELETE cluster */}
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation()
-                                            handleDeleteCluster(cluster.id)
-                                          }}
-                                          className="p-1.5 text-gray-600 hover:text-red-600 transition-colors"
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </button>
-                                      </div>
-                                    )}
-
-                                  </div>
-                                </div>
-                                </FreeContentGate>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Tests individuels */}
-                      {categoryTests.length > 0 && (
-                        <div>
-                          <h3 className="text-sm font-semibold text-gray-700 mb-2">
-                            Tests individuels
-                          </h3>
-                          {viewMode === 'grid' ? (
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                              {categoryTests.map((test) => {
-                                const thumbnail = getYouTubeThumbnail(test.video_url)
-
-                                return (
-                                  <FreeContentGate key={test.id} isLocked={(profile?.role === 'free' || profile?.role === 'trial') && !test.is_free_access}>
-                                  <div
-                                    className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl overflow-hidden hover:shadow-2xl transition-all cursor-pointer"
-                                    onClick={() => handleTestClick(test)}
-                                  >
-                                    {/* Vignette vidéo si disponible */}
-                                    {thumbnail && (
-                                      <div className="relative h-40 bg-gray-100">
-                                        <img
-                                          src={thumbnail}
-                                          alt={`Vignette ${test.name}`}
-                                          className="w-full h-full object-cover"
-                                        />
-                                        <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
-                                          <PlayCircle className="h-12 w-12 text-white opacity-90" />
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    <div className="p-4">
-                                      <div className="flex items-start justify-between mb-1">
-                                        <h3 className="font-semibold text-gray-900">
-                                          {test.name}
-                                        </h3>
-                                        {!thumbnail && test.video_url && (
-                                          <PlayCircle className="h-5 w-5 text-primary-600 flex-shrink-0" />
-                                        )}
-                                      </div>
-
-                                    {test.indications && (
-                                      <p className="text-xs text-gray-500 mb-2">
-                                        <span className="font-medium">Indications :</span>{' '}
-                                        {test.indications}
-                                      </p>
-                                    )}
-
-                                    <p className="text-sm text-gray-600 line-clamp-2 mb-3">
-                                      {test.description}
-                                    </p>
-
-                                    <div className="space-y-2">
-                                      {(test.sensitivity !== null ||
-                                        test.specificity !== null) && (
-                                        <div className="flex items-center gap-2">
-                                          {test.sensitivity !== null && (
-                                            <div className="flex items-center gap-1">
-                                              <span className="text-xs text-gray-500">Se:</span>
-                                              {getStatBadge(test.sensitivity, 'sensitivity')}
-                                            </div>
-                                          )}
-                                          {test.specificity !== null && (
-                                            <div className="flex items-center gap-1">
-                                              <span className="text-xs text-gray-500">Sp:</span>
-                                              {getStatBadge(test.specificity, 'specificity')}
-                                            </div>
-                                          )}
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    {profile?.role === 'admin' && (
-                                      <div className="flex items-center justify-end gap-2 mt-3 pt-3 border-t">
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation()
-                                            router.push(`/admin/tests/${test.id}/edit`)
-                                          }}
-                                          className="p-1.5 text-gray-600 hover:text-primary-600 transition-colors"
-                                        >
-                                          <Edit className="h-4 w-4" />
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation()
-                                            handleDeleteTest(test.id)
-                                          }}
-                                          className="p-1.5 text-gray-600 hover:text-red-600 transition-colors"
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </button>
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                                </FreeContentGate>
-                                )
-                              })}
-                            </div>
-                          ) : (
-                            <div className="space-y-2">
-                              {categoryTests.map((test) => (
-                                <FreeContentGate key={test.id} isLocked={(profile?.role === 'free' || profile?.role === 'trial') && !test.is_free_access}>
-                                <div
-                                  className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl overflow-hidden p-4 hover:shadow-2xl transition-all cursor-pointer"
-                                  onClick={() => handleTestClick(test)}
-                                >
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex-1">
-                                      <div className="flex items-center space-x-3">
-                                        <h3 className="font-semibold text-gray-900">
-                                          {test.name}
-                                        </h3>
-                                        {test.video_url && (
-                                          <PlayCircle className="h-4 w-4 text-primary-600" />
-                                        )}
-                                      </div>
-                                    </div>
-
-                                    <div className="flex items-center space-x-4 ml-4">
-                                      {test.sensitivity !== null && (
-                                        <div>
-                                          <p className="text-xs text-gray-500">Sensibilité</p>
-                                          {getStatBadge(test.sensitivity, 'sensitivity')}
-                                        </div>
-                                      )}
-                                      {test.specificity !== null && (
-                                        <div>
-                                          <p className="text-xs text-gray-500">Spécificité</p>
-                                          {getStatBadge(test.specificity, 'specificity')}
-                                        </div>
-                                      )}
-
-                                      {profile?.role === 'admin' && (
-                                        <div className="flex items-center gap-1">
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation()
-                                              router.push(`/admin/tests/${test.id}/edit`)
-                                            }}
-                                            className="p-1.5 text-gray-600 hover:text-primary-600"
-                                          >
-                                            <Edit className="h-4 w-4" />
-                                          </button>
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation()
-                                              handleDeleteTest(test.id)
-                                            }}
-                                            className="p-1.5 text-gray-600 hover:text-red-600"
-                                          >
-                                            <Trash2 className="h-4 w-4" />
-                                          </button>
-                                        </div>
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-                                </FreeContentGate>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  Toutes les régions
+                </button>
+              </div>
+              <CarteTests
+                compte={compte}
+                verrouillee={(id) => zoneVerrouillee(TOUTES_ZONES.find((z) => z.id === id))}
+                choisie={zoneId}
+                onChoisir={choisirZone}
+              />
+              <div className="relative mt-4 space-y-3">
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {ZONES_CORPS.map((z) => (
+                    <PuceZone
+                      key={z.id}
+                      zone={z}
+                      active={z.id === zoneId}
+                      nombre={compte(z.id)}
+                      verrou={zoneVerrouillee(z)}
+                      onClick={() => choisirZone(z.id)}
+                    />
+                  ))}
                 </div>
-              )
-            })}
-          </div>
-        )}
-          </div>{/* end relative space-y-6 */}
-        </div>{/* end light body */}
-      </div>{/* end min-h-screen */}
-
-      {/* Modal création CLUSTER */}
-      {clusterModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-2xl ring-1 ring-inset ring-white/60 rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-            <div className="p-6 border-b border-white/40 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Layers className="h-5 w-5 text-primary-600" />
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-900">Nouveau cluster de tests</h2>
-                  <p className="text-sm text-gray-500">
-                    Assemblez une batterie cohérente directement depuis le module tests.
-                  </p>
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+                    <Brain className="h-3.5 w-3.5" />
+                    Examens généraux
+                  </span>
+                  {ZONES_GENERALES.map((z) => (
+                    <PuceZone
+                      key={z.id}
+                      zone={z}
+                      active={z.id === zoneId}
+                      nombre={compte(z.id)}
+                      verrou={zoneVerrouillee(z)}
+                      onClick={() => choisirZone(z.id)}
+                    />
+                  ))}
                 </div>
               </div>
+            </div>
+
+            <PanneauZone
+              key={zoneId || 'toutes'}
+              zone={zone}
+              tests={zone ? tests.filter((t) => dansZone(t, zone)) : tests}
+              clusters={zone ? clusters.filter((c) => dansZone(c, zone)) : clusters}
+              verrouille={zoneVerrouillee(zone)}
+              sousCategorie={sousCategorie}
+              onSousCategorie={setSousCategorie}
+              onOuvrir={ouvrir}
+              itemVerrouille={itemVerrouille}
+              onVoir={() => fiches.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            />
+          </section>
+        )}
+
+        {!recherche && <GuideValeurs />}
+
+        {/* Fiches */}
+        <section ref={fiches} className="scroll-mt-6 space-y-5 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">
+                {recherche ? `Résultats pour « ${requete.trim()} »` : zone ? zone.nom : 'Toutes les régions'}
+              </h2>
+              <p className="text-sm text-slate-500">
+                {clustersAffiches.length} cluster{clustersAffiches.length > 1 ? 's' : ''} et {testsAffiches.length} test
+                {testsAffiches.length > 1 ? 's' : ''}
+                {recherche && ', toutes régions confondues'}
+              </p>
+            </div>
+            <select
+              value={tri}
+              onChange={(e) => setTri(e.target.value as Tri)}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-200"
+              aria-label="Trier les fiches"
+            >
+              {TRIS.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.libelle}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl bg-slate-100 p-1">
+              {(
+                [
+                  ['tout', 'Tout'],
+                  ['clusters', 'Clusters'],
+                  ['tests', 'Tests'],
+                ] as [Onglet, string][]
+              ).map(([id, libelle]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setOnglet(id)}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+                    onglet === id ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {libelle}
+                </button>
+              ))}
+            </div>
+            <Bascule actif={pourConfirmer} onClick={() => setPourConfirmer((v) => !v)} icone={<ShieldCheck className="h-4 w-4" />} couleur="emerald">
+              Pour confirmer
+            </Bascule>
+            <Bascule actif={pourExclure} onClick={() => setPourExclure((v) => !v)} icone={<ShieldX className="h-4 w-4" />} couleur="sky">
+              Pour exclure
+            </Bascule>
+            <Bascule actif={avecVideo} onClick={() => setAvecVideo((v) => !v)} icone={<PlayCircle className="h-4 w-4" />} couleur="violet">
+              Avec vidéo
+            </Bascule>
+            {filtresActifs && (
               <button
                 type="button"
-                onClick={() => {
-                  resetClusterForm()
-                  setClusterModalOpen(false)
-                }}
-                className="p-2 rounded-lg hover:bg-gray-100"
+                onClick={reinitialiserFiltres}
+                className="text-sm font-medium text-slate-500 underline-offset-2 hover:text-violet-700 hover:underline"
               >
-                <X className="h-5 w-5 text-gray-500" />
+                Tout effacer
               </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Nom du cluster *</label>
-                    <input
-                      type="text"
-                      value={clusterForm.name}
-                      onChange={(e) => setClusterForm({ ...clusterForm, name: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                      placeholder="Ex : Cluster épaule douloureuse"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Région principale *</label>
-                    <select
-                      value={clusterForm.region}
-                      onChange={(e) => setClusterForm({ ...clusterForm, region: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                    >
-                      <option value="">Sélectionner une région...</option>
-                      {Object.entries(BODY_REGIONS).map(([category, regions]) => (
-                        <optgroup key={category} label={category}>
-                          {regions.map((r) => (
-                            <option key={r} value={r}>
-                              {r}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                    <textarea
-                      value={clusterForm.description}
-                      onChange={(e) => setClusterForm({ ...clusterForm, description: e.target.value })}
-                      rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                      placeholder="Résumé rapide du cluster"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Indications principales</label>
-                    <textarea
-                      value={clusterForm.indications}
-                      onChange={(e) => setClusterForm({ ...clusterForm, indications: e.target.value })}
-                      rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                      placeholder="Ex : suspicion de LCA, épaule douloureuse..."
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Sources</label>
-                    <textarea
-                      value={clusterForm.sources}
-                      onChange={(e) => setClusterForm({ ...clusterForm, sources: e.target.value })}
-                      rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                      placeholder="Références et bibliographie (une par ligne)"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Sensibilité globale (%)</label>
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        step="0.1"
-                        value={clusterForm.sensitivity}
-                        onChange={(e) => setClusterForm({ ...clusterForm, sensitivity: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                        placeholder="Ex : 90"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Spécificité globale (%)</label>
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        step="0.1"
-                        value={clusterForm.specificity}
-                        onChange={(e) => setClusterForm({ ...clusterForm, specificity: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                        placeholder="Ex : 75"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">RV+</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={clusterForm.rv_positive}
-                        onChange={(e) => setClusterForm({ ...clusterForm, rv_positive: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                        placeholder="Ex : 5.2"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">RV-</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={clusterForm.rv_negative}
-                        onChange={(e) => setClusterForm({ ...clusterForm, rv_negative: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                        placeholder="Ex : 0.3"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-3">
-                    <div className="flex flex-col md:flex-row gap-3">
-                      <div className="relative flex-1">
-                        <Search className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="text"
-                          value={clusterSearchQuery}
-                          onChange={(e) => setClusterSearchQuery(e.target.value)}
-                          placeholder="Filtrer les tests à ajouter"
-                          className="w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500"
-                        />
-                      </div>
-                      <select
-                        value={clusterRegionFilter}
-                        onChange={(e) => setClusterRegionFilter(e.target.value)}
-                        className="px-3 py-2 bg-white border border-gray-200 rounded-lg"
-                      >
-                        <option value="">Toutes les régions</option>
-                        {Object.entries(BODY_REGIONS).map(([category, regions]) => (
-                          <optgroup key={category} label={category}>
-                            {regions.map((region) => (
-                              <option key={region} value={region}>
-                                {region}
-                              </option>
-                            ))}
-                          </optgroup>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="border border-gray-200 rounded-lg max-h-64 overflow-y-auto divide-y bg-white">
-                      {clusterFilteredTests.length === 0 ? (
-                        <div className="p-4 text-sm text-gray-500">Aucun test ne correspond aux filtres.</div>
-                      ) : (
-                        clusterFilteredTests.map((test) => {
-                          const selected = clusterSelectedTests.includes(test.id)
-                          return (
-                            <button
-                              key={test.id}
-                              type="button"
-                              onClick={() => toggleTestInCluster(test.id)}
-                              className={`w-full text-left px-4 py-2 flex items-start justify-between gap-3 hover:bg-gray-50 ${selected ? 'bg-primary-50' : ''}`}
-                            >
-                              <div>
-                                <p className="text-sm font-medium text-gray-900">{test.name}</p>
-                                <p className="text-xs text-gray-500">Région : {test.region || 'Non définie'}</p>
-                                {test.indications && (
-                                  <p className="text-xs text-gray-500 mt-1 line-clamp-1">
-                                    <span className="font-medium">Indications :</span> {test.indications}
-                                  </p>
-                                )}
-                              </div>
-                              <div className="flex items-center">
-                                {selected ? (
-                                  <span className="text-xs font-medium text-primary-700 bg-primary-100 px-2 py-1 rounded-full">Ajouté</span>
-                                ) : (
-                                  <span className="text-xs text-gray-400">Ajouter</span>
-                                )}
-                              </div>
-                            </button>
-                          )
-                        })
-                      )}
-                    </div>
-
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium text-gray-700">Tests sélectionnés</p>
-                        <span className="text-xs text-gray-500">{clusterSelectedTests.length} test(s)</span>
-                      </div>
-                      <div className="border border-gray-200 rounded-lg max-h-40 overflow-y-auto bg-white">
-                        {clusterSelectedTests.length === 0 ? (
-                          <div className="p-4 text-sm text-gray-500">Aucun test sélectionné pour le moment.</div>
-                        ) : (
-                          <ul className="divide-y text-sm">
-                            {clusterSelectedTests.map((testId, index) => {
-                              const t = tests.find((tt) => tt.id === testId)
-                              if (!t) return null
-                              return (
-                                <li key={testId} className="px-3 py-2 flex items-center justify-between">
-                                  <div>
-                                    <p className="font-medium text-gray-900">#{index + 1} {t.name}</p>
-                                    <p className="text-xs text-gray-500">{t.region || 'Non défini'}</p>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => toggleTestInCluster(testId)}
-                                    className="text-xs text-red-500 hover:text-red-600"
-                                  >
-                                    Retirer
-                                  </button>
-                                </li>
-                              )
-                            })}
-                          </ul>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-6 border-t border-white/40 flex items-center justify-between">
-              <p className="text-sm text-gray-500">
-                {clusterSelectedTests.length} test(s) seront ajoutés automatiquement dans ce cluster.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetClusterForm()
-                    setClusterModalOpen(false)
-                  }}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 text-sm font-medium"
-                >
-                  Annuler
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCreateCluster}
-                  disabled={clusterSaving}
-                  className="px-4 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium disabled:opacity-50 flex items-center gap-2"
-                >
-                  {clusterSaving && (
-                    <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  )}
-                  Créer le cluster
-                </button>
-              </div>
-            </div>
+            )}
           </div>
-        </div>
-      )}
 
-      {/* Modal détail TEST */}
-      {showTestModal && selectedTest && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-2xl ring-1 ring-inset ring-white/60 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white/90 backdrop-blur-xl border-b border-white/40 p-6 rounded-t-3xl">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-gray-900">
-                    {selectedTest.name}
-                  </h2>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Région : {selectedTest.region}
-                  </p>
-                  {selectedTest.indications && (
-                    <p className="text-sm text-gray-500 mt-1">
-                      <span className="font-medium">Indications :</span>{' '}
-                      {selectedTest.indications}
-                    </p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowTestModal(false)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                >
-                  <X className="h-5 w-5 text-gray-500" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-6 space-y-6">
+          {verrouZone ? (
+            <Verrou />
+          ) : liste.length === 0 ? (
+            <div className="flex flex-col items-center gap-4 py-10 text-center sm:flex-row sm:justify-center sm:text-left">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/personnages/osteo/sourire.webp" alt="" className="h-40 w-auto" />
               <div>
-                <h3 className="font-semibold text-gray-900 mb-2">Description</h3>
-                <p className="text-gray-600 whitespace-pre-line">
-    		{selectedTest.description}</p>
+                <p className="text-lg font-bold text-slate-900">Aucune fiche ne correspond</p>
+                <p className="mt-1 max-w-sm text-sm text-slate-500">
+                  {recherche
+                    ? 'Essayez un autre mot, ou une partie du nom seulement.'
+                    : filtresActifs
+                      ? 'Les filtres sont peut-être trop stricts pour cette région.'
+                      : 'Cette région n’a pas encore de fiche. Elles arrivent au fil des parcours.'}
+                </p>
+                {(filtresActifs || recherche) && (
+                  <button
+                    type="button"
+                    onClick={reinitialiserFiltres}
+                    className="mt-3 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700"
+                  >
+                    Effacer les filtres
+                  </button>
+                )}
               </div>
-
-              {selectedTest.video_url && (
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {clustersAffiches.length > 0 && (
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">
-                    Démonstration vidéo
-                  </h3>
-                  {selectedTest.video_url.includes('youtube.com') ||
-                  selectedTest.video_url.includes('youtu.be') ? (
-                    <div className="aspect-video rounded-lg overflow-hidden bg-gray-100">
-                      <iframe
-                        src={selectedTest.video_url
-                          .replace('watch?v=', 'embed/')
-                          .replace('youtu.be/', 'youtube.com/embed/')}
-                        className="w-full h-full"
-                        allowFullScreen
-                      />
-                    </div>
-                  ) : (
-                    <a
-                      href={selectedTest.video_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700"
-                    >
-                      <PlayCircle className="h-5 w-5" />
-                      Voir la vidéo
-                    </a>
+                  {onglet === 'tout' && (
+                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
+                      <Layers className="h-4 w-4" />
+                      Clusters
+                    </h3>
                   )}
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{clustersAffiches.map(carte)}</div>
                 </div>
               )}
-
-              <div className="grid grid-cols-2 gap-4">
-                {selectedTest.sensitivity !== null && (
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-gray-700">
-                        Sensibilité
-                      </span>
-                      <Info className="h-4 w-4 text-gray-400" />
-                    </div>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {selectedTest.sensitivity}%
-                    </p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Capacité à détecter les vrais positifs
-                    </p>
-                  </div>
-                )}
-
-                {selectedTest.specificity !== null && (
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-gray-700">
-                        Spécificité
-                      </span>
-                      <Info className="h-4 w-4 text-gray-400" />
-                    </div>
-                    <p className="text-2xl font-bold text-gray-900">
-                      {selectedTest.specificity}%
-                    </p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Capacité à détecter les vrais négatifs
-                    </p>
-                  </div>
-                )}
-
-                {selectedTest.rv_positive !== null && (
-                  <div className="bg-blue-50 rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-gray-700">
-                        RV+
-                      </span>
-                      <Info className="h-4 w-4 text-gray-400" />
-                    </div>
-                    <p className="text-2xl font-bold text-blue-900">
-                      {selectedTest.rv_positive}
-                    </p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Rapport de vraisemblance positif
-                    </p>
-                  </div>
-                )}
-
-                {selectedTest.rv_negative !== null && (
-                  <div className="bg-indigo-50 rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-gray-700">
-                        RV-
-                      </span>
-                      <Info className="h-4 w-4 text-gray-400" />
-                    </div>
-                    <p className="text-2xl font-bold text-indigo-900">
-                      {selectedTest.rv_negative}
-                    </p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Rapport de vraisemblance négatif
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {selectedTest.interest && (
+              {testsAffiches.length > 0 && (
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">
-                    Intérêt clinique
-                  </h3>
-                  <p className="text-gray-600">{selectedTest.interest}</p>
-                </div>
-              )}
-
-              {selectedTest.sources && (
-                <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">Sources</h3>
-                  <div className="text-gray-600 text-sm space-y-1">
-                    {String(selectedTest.sources)
-                      .split('\n')
-                      .filter((s: string) => s.trim().length > 0)
-                      .map((line: string, idx: number) => (
-                        <p key={idx}>• {line}</p>
-                      ))}
-                  </div>
+                  {onglet === 'tout' && (
+                    <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
+                      <Stethoscope className="h-4 w-4" />
+                      Tests
+                    </h3>
+                  )}
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{testsAffiches.map(carte)}</div>
                 </div>
               )}
             </div>
-          </div>
-        </div>
+          )}
+        </section>
+      </div>
+
+      {ouverte && (
+        <FicheDetail
+          item={ouverte.item}
+          retour={ouverte.retour}
+          clustersDuTest={
+            estCluster(ouverte.item)
+              ? []
+              : clusters.filter((c) => c.tests.some((t) => t.id === ouverte.item.id) && !itemVerrouille(c))
+          }
+          onOuvrir={(i, depuis) => ouvrir(i, depuis || null)}
+          onRetour={() => ouverte.retour && ouvrir(ouverte.retour)}
+          onFermer={fermer}
+          onPrecedent={!ouverte.retour && rang > 0 ? () => naviguer(-1) : undefined}
+          onSuivant={!ouverte.retour && rang >= 0 && rang < liste.length - 1 ? () => naviguer(1) : undefined}
+          position={!ouverte.retour && rang >= 0 ? `${rang + 1} / ${liste.length}` : undefined}
+          admin={admin}
+          onModifier={() => router.push(lienModification(ouverte.item))}
+        />
       )}
 
-      {/* Modal détail CLUSTER */}
-      {showClusterModal && selectedCluster && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-2xl ring-1 ring-inset ring-white/60 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white/90 backdrop-blur-xl border-b border-white/40 p-6 rounded-t-3xl">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-gray-900">
-                    {selectedCluster.name}
-                  </h2>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Région : {selectedCluster.region}
-                  </p>
-                  {selectedCluster.indications && (
-                    <p className="text-sm text-gray-500 mt-1">
-                      <span className="font-medium">Indications :</span>{' '}
-                      {selectedCluster.indications}
-                    </p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowClusterModal(false)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                >
-                  <X className="h-5 w-5 text-gray-500" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-6 space-y-6">
-              {selectedCluster.description && (
-  <div>
-    <h3 className="font-semibold text-gray-900 mb-2">
-      Description du cluster
-    </h3>
-    <p className="text-gray-600 whitespace-pre-line">
-      {selectedCluster.description}
-    </p>
-  </div>
-)}
-
-
-              {selectedCluster.tests && selectedCluster.tests.length > 0 && (
-                <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">Tests inclus</h3>
-                  <ul className="list-disc list-inside text-gray-700 text-sm space-y-1">
-                    {selectedCluster.tests.map((t: any) => (
-                      <li key={t.id}>
-                        <span className="font-medium">{t.name}</span>
-                        {t.indications && (
-                          <span className="text-gray-500">
-                            {' '}
-                            – {t.indications}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-4">
-                {selectedCluster.sensitivity !== null &&
-                  selectedCluster.sensitivity !== undefined && (
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-medium text-gray-700">
-                          Sensibilité globale
-                        </span>
-                        <Info className="h-4 w-4 text-gray-400" />
-                      </div>
-                      <p className="text-2xl font-bold text-gray-900">
-                        {selectedCluster.sensitivity}%
-                      </p>
-                    </div>
-                  )}
-
-                {selectedCluster.specificity !== null &&
-                  selectedCluster.specificity !== undefined && (
-                    <div className="bg-gray-50 rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-medium text-gray-700">
-                          Spécificité globale
-                        </span>
-                        <Info className="h-4 w-4 text-gray-400" />
-                      </div>
-                      <p className="text-2xl font-bold text-gray-900">
-                        {selectedCluster.specificity}%
-                      </p>
-                    </div>
-                  )}
-              </div>
-
-              {selectedCluster.interest && (
-                <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">
-                    Intérêt clinique du cluster
-                  </h3>
-                  <p className="text-gray-600">{selectedCluster.interest}</p>
-                </div>
-              )}
-
-              {selectedCluster.sources && (
-                <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">Sources</h3>
-                  <div className="text-gray-600 text-sm space-y-1">
-                    {String(selectedCluster.sources)
-                      .split('\n')
-                      .filter((s: string) => s.trim().length > 0)
-                      .map((line: string, idx: number) => (
-                        <p key={idx}>• {line}</p>
-                      ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+      {nouveauCluster && (
+        <NouveauClusterModal
+          tests={tests}
+          regionInitiale={zone?.categories.length === 1 ? zone.categories[0] : undefined}
+          onFermer={() => setNouveauCluster(false)}
+          onCree={() => {
+            setNouveauCluster(false)
+            void charger()
+          }}
+        />
       )}
     </AuthLayout>
+  )
+}
+
+function Stat({ icone, valeur, libelle }: { icone: React.ReactNode; valeur: number | string; libelle: string }) {
+  return (
+    <div className="rounded-2xl bg-white/10 px-4 py-3 ring-1 ring-white/10 backdrop-blur">
+      <dd className="flex items-center gap-2 text-2xl font-bold tabular-nums">
+        <span className="text-violet-300">{icone}</span>
+        {valeur}
+      </dd>
+      <dt className="text-xs text-slate-300">{libelle}</dt>
+    </div>
+  )
+}
+
+function PuceZone({
+  zone,
+  active,
+  nombre: n,
+  verrou,
+  onClick,
+}: {
+  zone: ZoneTests
+  active: boolean
+  nombre: number
+  verrou: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+        active
+          ? 'bg-violet-600 text-white'
+          : n > 0
+            ? 'bg-white text-violet-700 ring-1 ring-violet-200 hover:bg-violet-50'
+            : 'bg-white/60 text-slate-400 ring-1 ring-slate-200 hover:text-slate-600'
+      }`}
+    >
+      {verrou && <Lock className="h-3 w-3" />}
+      {zone.nom}
+      <span className={`tabular-nums ${active ? 'text-violet-200' : 'text-slate-400'}`}>{n}</span>
+    </button>
+  )
+}
+
+function Bascule({
+  actif,
+  onClick,
+  icone,
+  couleur,
+  children,
+}: {
+  actif: boolean
+  onClick: () => void
+  icone: React.ReactNode
+  couleur: 'emerald' | 'sky' | 'violet'
+  children: React.ReactNode
+}) {
+  const teintes = {
+    emerald: 'bg-emerald-600 text-white ring-emerald-600',
+    sky: 'bg-sky-600 text-white ring-sky-600',
+    violet: 'bg-violet-600 text-white ring-violet-600',
+  }
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={actif}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ring-1 transition-colors ${
+        actif ? teintes[couleur] : 'bg-white text-slate-600 ring-slate-200 hover:ring-slate-300'
+      }`}
+    >
+      {icone}
+      {children}
+    </button>
+  )
+}
+
+function Verrou() {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-amber-300 bg-amber-50/60 px-6 py-10 text-center">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500 text-white shadow-lg">
+        <Lock className="h-5 w-5" />
+      </span>
+      <p className="text-lg font-bold text-slate-900">Cette région est incluse avec OsteoUpgrade</p>
+      <p className="max-w-md text-sm text-slate-600">
+        Les tests de l’épaule sont ouverts à tous. Les autres régions, leurs vidéos et leurs clusters se débloquent avec
+        l’abonnement.
+      </p>
+      <Link
+        href="/settings/subscription"
+        className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600"
+      >
+        <Sparkles className="h-4 w-4" />
+        Débloquer toutes les régions
+      </Link>
+    </div>
+  )
+}
+
+/** Le panneau de la région choisie : la loupe, les chiffres, et les deux tests qui tranchent le mieux. */
+function PanneauZone({
+  zone,
+  tests,
+  clusters,
+  verrouille,
+  sousCategorie,
+  onSousCategorie,
+  onOuvrir,
+  itemVerrouille,
+  onVoir,
+}: {
+  zone: ZoneTests | undefined
+  tests: TestOrtho[]
+  clusters: ClusterOrtho[]
+  verrouille: boolean
+  sousCategorie: string | null
+  onSousCategorie: (c: string | null) => void
+  onOuvrir: (i: Item) => void
+  itemVerrouille: (i: Item) => boolean
+  onVoir: () => void
+}) {
+  const accessibles = tests.filter((t) => !itemVerrouille(t))
+  const meilleur = (cle: 'rv_positive' | 'rv_negative', sens: 1 | -1) =>
+    accessibles
+      .filter((t) => nombre(t[cle]) !== null)
+      .sort((a, b) => ((nombre(a[cle]) as number) - (nombre(b[cle]) as number)) * sens)[0]
+  const confirmer = meilleur('rv_positive', -1)
+  const exclure = meilleur('rv_negative', 1)
+  const forceConfirmer = confirmer ? forceRvPositif(nombre(confirmer.rv_positive)) : null
+  const forceExclure = exclure ? forceRvNegatif(nombre(exclure.rv_negative)) : null
+  const montrerConfirmer = confirmer && (forceConfirmer === 'forte' || forceConfirmer === 'moderee')
+  const montrerExclure = exclure && (forceExclure === 'forte' || forceExclure === 'moderee')
+  const total = tests.length + clusters.length
+
+  return (
+    <aside className="academie-panneau flex flex-col rounded-3xl border border-violet-200 bg-white p-6 shadow-sm">
+      <div className="flex items-center gap-4">
+        {zone?.x !== undefined && zone.y !== undefined ? (
+          <Loupe figure={FIGURE_TESTS} point={{ x: zone.x, y: zone.y }} taille={88} zoom={3} />
+        ) : (
+          <span className="flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-200 to-fuchsia-200 text-violet-700">
+            {zone ? <Brain className="h-9 w-9" /> : <Stethoscope className="h-9 w-9" />}
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wide text-violet-600">{zone ? 'Région' : 'Vue d’ensemble'}</p>
+          <h2 className="text-2xl font-bold leading-tight text-slate-900">{zone ? zone.nom : 'Toutes les régions'}</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            {clusters.length} cluster{clusters.length > 1 ? 's' : ''} · {tests.length} test{tests.length > 1 ? 's' : ''}
+          </p>
+        </div>
+      </div>
+
+      {zone && zone.categories.length > 1 && !verrouille && (
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => onSousCategorie(null)}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${!sousCategorie ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700 hover:bg-violet-100'}`}
+          >
+            Tout
+          </button>
+          {zone.categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => onSousCategorie(c)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${sousCategorie === c ? 'bg-violet-600 text-white' : 'bg-violet-50 text-violet-700 hover:bg-violet-100'}`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {verrouille ? (
+        <div className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="flex items-center gap-1.5 font-semibold">
+            <Lock className="h-4 w-4" />
+            Réservée à l’abonnement
+          </p>
+          <p className="mt-1 text-amber-800">
+            Ses {total} fiche{total > 1 ? 's' : ''} se débloquent avec OsteoUpgrade.
+          </p>
+        </div>
+      ) : montrerConfirmer || montrerExclure ? (
+        <div className="mt-5 space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Les tests qui tranchent le mieux</p>
+          {montrerConfirmer && confirmer && (
+            <Raccourci
+              icone={<ShieldCheck className="h-4 w-4" />}
+              teinte="emerald"
+              libelle="Pour confirmer"
+              nom={confirmer.name}
+              valeur={`RV+ ${formater(nombre(confirmer.rv_positive) as number)}`}
+              onClick={() => onOuvrir(confirmer)}
+            />
+          )}
+          {montrerExclure && exclure && (
+            <Raccourci
+              icone={<ShieldX className="h-4 w-4" />}
+              teinte="sky"
+              libelle="Pour exclure"
+              nom={exclure.name}
+              valeur={`RV- ${formater(nombre(exclure.rv_negative) as number)}`}
+              onClick={() => onOuvrir(exclure)}
+            />
+          )}
+        </div>
+      ) : total > 0 ? (
+        <p className="mt-5 text-sm text-slate-500">
+          Ouvrez une fiche pour voir sa réalisation, sa vidéo et ses valeurs diagnostiques.
+        </p>
+      ) : (
+        <p className="mt-5 text-sm text-slate-500">Pas encore de fiche pour cette région.</p>
+      )}
+
+      <div className="mt-auto pt-6">
+        {verrouille ? (
+          <Link
+            href="/settings/subscription"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-600 bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 transition-transform hover:-translate-y-0.5"
+          >
+            <Sparkles className="h-4 w-4" />
+            Débloquer la région
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={onVoir}
+            disabled={total === 0}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-600 bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/25 transition-transform hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0"
+          >
+            Voir les {total} fiche{total > 1 ? 's' : ''}
+            <ArrowDown className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+    </aside>
+  )
+}
+
+function Raccourci({
+  icone,
+  teinte,
+  libelle,
+  nom,
+  valeur,
+  onClick,
+}: {
+  icone: React.ReactNode
+  teinte: 'emerald' | 'sky'
+  libelle: string
+  nom: string
+  valeur: string
+  onClick: () => void
+}) {
+  const couleurs = {
+    emerald: 'border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 text-emerald-800',
+    sky: 'border-sky-200 bg-sky-50/60 hover:bg-sky-50 text-sky-800',
+  }
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-colors ${couleurs[teinte]}`}
+    >
+      <span className="shrink-0">{icone}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-semibold uppercase tracking-wide opacity-80">{libelle}</span>
+        <span className="block truncate font-semibold text-slate-900">{nom.trim()}</span>
+      </span>
+      <span className="shrink-0 rounded-md bg-white px-1.5 py-0.5 text-xs font-bold tabular-nums">{valeur}</span>
+    </button>
   )
 }

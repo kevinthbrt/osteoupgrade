@@ -57,6 +57,7 @@ const RUBRIQUES: Rubrique[] = [
     onglets: [
       { href: '/equipe/compta', label: 'Comptes', aide: 'Les ventes par produit, les frais, les dépenses.' },
       { href: '/equipe/academie', label: 'Académie', aide: 'Qui utilise les parcours, qui va au bout, où l’on décroche.' },
+      { href: '/equipe/apporteurs', label: 'Apporteurs', aide: 'Les commissions des partenaires apporteurs, leurs filleuls et leurs virements.' },
     ],
   },
   {

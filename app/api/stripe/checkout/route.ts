@@ -432,6 +432,19 @@ export async function POST(request: Request) {
       ],
       mode: 'subscription',
       payment_method_collection: isEligibleForTrial ? 'always' : 'if_required',
+      // TVA : Stripe Tax la calcule selon le pays du client (20 % en France,
+      // aucune pour un client hors Union européenne, au Canada par exemple).
+      // Les prix sont TTC (tax_behavior déduit de l'euro dans les réglages
+      // Stripe Tax) : le montant payé ne change pas, la TVA en est extraite.
+      // Tant que l'immatriculation France n'est pas déclarée dans Stripe Tax,
+      // le calcul renvoie zéro, sans bloquer le paiement.
+      automatic_tax: { enabled: true },
+      // L'adresse n'est demandée que dans la mesure nécessaire au calcul.
+      billing_address_collection: 'auto',
+      // Un client professionnel peut saisir son numéro fiscal : la facture
+      // porte alors la mention d'exonération adaptée (autoliquidation dans
+      // l'Union européenne, prestation hors champ pour le Canada).
+      tax_id_collection: { enabled: true },
       success_url: `${process.env.NEXT_PUBLIC_URL || 'http://localhost:3000'}/dashboard?success=true`,
       cancel_url: `${process.env.NEXT_PUBLIC_URL || 'http://localhost:3000'}/dashboard?cancelled=true`,
       metadata: {

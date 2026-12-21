@@ -312,6 +312,76 @@ silencieux quelqu'un venant de cliquer sur la relance.
 Le statut ne recule jamais : un email déjà ouvert ne redevient pas
 « seulement délivré », les événements Resend pouvant arriver désordonnés.
 
+## Séquences automatiques et suivi personnel
+
+Les séquences (`mail_automations`) écrivent à tout le monde ; l'équipe écrit à
+ceux que les séquences n'ont pas touchés. Les deux ne doivent ni se
+contredire ni se doubler, d'où quatre règles.
+
+**1. Les mails de séquence sont mesurés.** L'envoi automatique range
+l'identifiant Resend dans `mail_events.provider_message_id`, et le webhook
+`/api/emails/events` cherche le message dans `customer_emails` puis dans
+`mail_events`. Avant ce changement, l'identifiant n'était pas gardé : chaque
+ouverture d'un mail de séquence repartait « unknown message », et on ne savait
+pas si un seul des 398 envois de l'année avait été lu.
+
+Les envois antérieurs se rattrapent seuls depuis l'historique Resend, chaque
+nuit (cron `/api/automations/suivi/rattrapage`, code dans
+`lib/suivi-mails-auto.ts`), par destinataire, heure à dix minutes près et
+objet. Rien à cliquer. Une fois tout l'historique Resend parcouru, les envois
+introuvables (trop anciens, adresse changée) sont marqués
+`payload.suivi_introuvable` et ne sont plus cherchés : le cron ne coûte ensuite
+qu'une requête. Resend ne donne que le dernier événement, sans sa date : une
+ouverture rattrapée est datée de l'envoi, et la ligne porte
+`payload.suivi_rattrape`.
+
+**2. Un mail de séquence n'est pas un contact.** La vue le compte à part
+(`auto_emails_*`), hors de `emails_sent` et de `last_contact_at`. Sinon un
+message générique éteindrait « Essai bientôt fini » ou « Payé, jamais ouvert »
+au moment précis où un mot personnel compte. Il apparaît sur la fiche, dans
+l'onglet Emails, sous « Mails automatiques ».
+
+**3. Le travail personnel commence où la séquence échoue.** Le signal « La
+séquence ne l'atteint pas » s'allume après deux mails de séquence mesurés
+d'affilée sans ouverture ni clic (`auto_unengaged_streak`), dans les trois
+semaines, si rien d'autre ne demande déjà d'écrire. « Inscrit sans suite »
+attend qu'aucun mail de séquence ne soit parti depuis une semaine : tant que la
+séquence d'accueil tourne, une enquête par-dessus ferait deux messages à
+quelqu'un qui n'a encore rien décidé.
+
+**4. Pas deux mails le même jour.** Une étape de séquence différée
+(`wait_minutes > 0`) attend 24 heures après un email personnel. Une étape
+immédiate répond à un fait (paiement refusé, essai démarré) et n'est jamais
+retardée.
+
+## Brouillons de Claude
+
+`POST /api/admin/customers/brouillon` met la fiche en texte (signaux, usage
+des contenus, chronologie, emails personnels et leur lecture, mails de
+séquence et leur lecture, réponses, emails reçus, tickets, notes) et la confie
+à Claude (`lib/relance-ia.ts`), qui renvoie un objet, un corps, un bouton
+facultatif et l'angle choisi, affiché à l'équipe seulement.
+
+Consignes données au modèle : un mot court écrit par une personne, ancré dans
+ce que fait ce client, sans lui montrer qu'il est observé ; changer d'angle si
+les mails précédents n'ont pas été lus ; aucune remise ni fait inventé
+(`[À COMPLÉTER]` à la place) ; ni salutation ni signature, ajoutées par le
+gabarit ; liens de bouton limités à une liste fermée.
+
+Depuis « À traiter », « Écrire avec Claude » ouvre le composeur et demande le
+brouillon d'emblée. Le format suit le signal : une enquête pour un départ à
+comprendre ou un inscrit resté sans suite (c'est une question qu'on pose), un
+message personnel pour tout le reste. Le composeur dit en tête ce que Claude
+propose et pourquoi. Depuis une fiche, le bouton « Rédiger avec Claude » est
+en tête du composeur.
+
+Changer de format après un brouillon le fait réécrire : un corps de message ne
+fait pas une introduction d'enquête. En enquête, Claude écrit le sujet et
+l'introduction ; la question et ses choix restent ceux des quatre enquêtes
+prédéfinies, pour que les réponses restent comparables et que l'onglet
+« Réponses » puisse classer les motifs. Le champ « Reformuler la question » a
+été retiré pour la même raison.
+
 ## Listes de travail
 
 Les filtres rapides du tableau existent pour agir, pas pour explorer :

@@ -462,6 +462,7 @@ export const SIGNAL_KEYS = [
   'produit_delaisse',
   'essai_sans_relance',
   'inscrit_sans_relance',
+  'sequence_sans_effet',
   'reponse_sans_suite',
   'adresse_en_echec',
 ] as const
@@ -513,6 +514,17 @@ type LigneClient = {
   emails_sent?: number | null
   emails_failed?: number | null
   created_at?: string | null
+  /**
+   * Mails de séquence automatique. Ils renseignent, ils n'éteignent rien :
+   * un message générique n'est pas une relance, et ne doit pas faire taire
+   * le voyant au moment où un mot personnel compte.
+   */
+  auto_emails_sent?: number | null
+  auto_emails_tracked?: number | null
+  auto_last_sent_at?: string | null
+  auto_last_engaged_at?: string | null
+  /** Mails de séquence mesurables reçus depuis la dernière ouverture ou le dernier clic. */
+  auto_unengaged_streak?: number | null
 }
 
 const JOUR = 86400000
@@ -725,20 +737,61 @@ export function signauxDe(client: LigneClient, maintenant = Date.now()): Signal[
   //    Ce signal éclaire d'un coup tout l'arriéré, ce qui est voulu : c'est le
   //    travail qui existait déjà sans être visible. Il ne se rallume ensuite
   //    que pour les nouvelles inscriptions restées froides.
+  //
+  //    Il attend la fin de la séquence d'accueil : tant qu'un mail automatique
+  //    est parti dans la semaine, la séquence fait son travail, et une enquête
+  //    par-dessus ferait deux messages pour une même personne qui n'a encore
+  //    rien décidé.
   const inscription = tempsDe(client.created_at)
+  const dernierAuto = tempsDe(client.auto_last_sent_at)
+  const sequenceEnCours = dernierAuto !== null && maintenant - dernierAuto < 7 * JOUR
   if (
     etape === 'inscrit' &&
     inscription !== null &&
     maintenant - inscription >= 14 * JOUR &&
+    !sequenceEnCours &&
     !(client.emails_sent ?? 0) &&
     !contacteDepuis(client, inscription)
   ) {
+    const auto = client.auto_emails_sent ?? 0
     signaux.push({
       key: 'inscrit_sans_relance',
       urgence: 3,
       label: 'Inscrit sans suite',
-      raison: `Compte créé il y a ${Math.floor((maintenant - inscription) / JOUR)} jours, sans essai ni abonnement, et jamais contacté.`,
+      raison:
+        `Compte créé il y a ${Math.floor((maintenant - inscription) / JOUR)} jours, sans essai ni abonnement, jamais contacté personnellement.` +
+        (auto ? ` La séquence d'accueil est passée (${auto} mail${auto > 1 ? 's' : ''} automatique${auto > 1 ? 's' : ''}) sans le décider.` : ''),
       action: 'enquete',
+    })
+  }
+
+  // 6bis. La séquence ne l'atteint pas. Plusieurs mails automatiques reçus
+  //    d'affilée, aucun ouvert ni cliqué, à un moment où il reste quelque
+  //    chose à gagner. Insister dans le même format ne sert à rien : ce qui
+  //    marche, c'est un message court, écrit par quelqu'un, avec un objet
+  //    personnel.
+  //
+  //    Seuls les envois mesurés comptent (cf. la vue) : avant le suivi, on ne
+  //    sait rien, et « rien » n'est pas « ignoré ». Le signal ne vaut que tant
+  //    que la séquence est récente : passé trois semaines, ce n'est plus la
+  //    séquence qui échoue, c'est le compte qui dort, et d'autres signaux le
+  //    disent mieux.
+  const streak = client.auto_unengaged_streak ?? 0
+  const etapesUtiles = ['inscrit', 'essai_en_cours', 'essai_termine', 'abonne']
+  if (
+    streak >= 2 &&
+    etapesUtiles.includes(etape || '') &&
+    dernierAuto !== null &&
+    maintenant - dernierAuto <= 21 * JOUR &&
+    !contacteDepuis(client, maintenant - 21 * JOUR) &&
+    !signaux.some((s) => s.action === 'ecrire')
+  ) {
+    signaux.push({
+      key: 'sequence_sans_effet',
+      urgence: etape === 'essai_en_cours' ? 2 : 3,
+      label: "La séquence ne l'atteint pas",
+      raison: `${streak} mails automatiques d'affilée, aucun ouvert ni cliqué. Un mot court et personnel a plus de chances qu'un mail de plus.`,
+      action: 'ecrire',
     })
   }
 

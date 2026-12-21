@@ -16,7 +16,8 @@ import {
   FlaskConical,
   Send,
   X,
-  AlertCircle
+  AlertCircle,
+  Eye
 } from 'lucide-react'
 import AuthLayout from '@/components/AuthLayout'
 import AdminBackButton from '@/components/AdminBackButton'
@@ -48,6 +49,21 @@ type Enrollment = {
   }
 }
 
+type Compteur = { envoyes: number; mesures: number; ouverts: number; cliques: number; rejetes: number }
+type SuiviAutomation = Compteur & { etapes: (Compteur & { step_order: number; subject: string | null })[] }
+type Suivi = { parAutomation: Record<string, SuiviAutomation>; total: number; sansSuivi: number }
+
+/**
+ * Taux de lecture d'un lot d'envois : ouvert OU cliqué, sur les seuls envois
+ * mesurés. Le pixel d'ouverture est trompeur (Apple Mail ouvre tout, d'autres
+ * bloquent les images) : le chiffre sert à comparer les étapes entre elles,
+ * pas à affirmer qu'un mail a été lu.
+ */
+function tauxLecture(c?: Compteur | null): string | null {
+  if (!c || !c.mesures) return null
+  return `${Math.round((Math.max(c.ouverts, c.cliques) / c.mesures) * 100)} %`
+}
+
 type TestResult = {
   step: number
   subject: string
@@ -65,6 +81,7 @@ export default function AutomationsManagementPage() {
   const [loadingEnrollments, setLoadingEnrollments] = useState(false)
   const [adminEmail, setAdminEmail] = useState('')
   const [togglingId, setTogglingId] = useState<string | null>(null)
+  const [suivi, setSuivi] = useState<Suivi | null>(null)
 
   // Test modal state
   const [testModal, setTestModal] = useState<{ automationId: string; automationName: string } | null>(null)
@@ -96,7 +113,13 @@ export default function AutomationsManagementPage() {
     checkAccess()
   }, [router])
 
+  const loadSuivi = async () => {
+    const res = await fetch('/api/automations/suivi')
+    if (res.ok) setSuivi(await res.json())
+  }
+
   const loadAutomations = async () => {
+    loadSuivi()
     try {
       const response = await fetch('/api/automations')
       if (!response.ok) return
@@ -349,6 +372,15 @@ export default function AutomationsManagementPage() {
                               <Mail className="h-3 w-3" />
                               <span>{auto.steps_count} étape{auto.steps_count > 1 ? 's' : ''}</span>
                             </div>
+                            {tauxLecture(suivi?.parAutomation[auto.id]) && (
+                              <div className="col-span-2 flex items-center gap-1 text-slate-600">
+                                <Eye className="h-3 w-3" />
+                                <span>
+                                  {tauxLecture(suivi?.parAutomation[auto.id])} lus sur{' '}
+                                  {suivi?.parAutomation[auto.id].mesures} envoi(s) mesuré(s)
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -381,6 +413,64 @@ export default function AutomationsManagementPage() {
                           <p className={`text-2xl font-bold ${bg}`}>{value}</p>
                         </div>
                       ))}
+                    </div>
+
+                    <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-6">
+                      <h3 className="font-semibold text-lg mb-1 text-slate-800 flex items-center gap-2">
+                        <Eye className="h-5 w-5 text-purple-600" /> Lecture par étape
+                      </h3>
+                      <p className="text-xs text-slate-500 mb-4">
+                        Ouvert ou cliqué, sur les seuls envois mesurés. L'ouverture est approximative (Apple Mail
+                        ouvre tout, d'autres messageries bloquent les images) : comparez les étapes entre elles,
+                        et fiez-vous aux clics.
+                      </p>
+                      {(() => {
+                        const s = selectedAutomation ? suivi?.parAutomation[selectedAutomation] : null
+                        if (!s || !s.envoyes) {
+                          return <p className="text-sm text-slate-500 text-center py-4">Aucun envoi pour le moment</p>
+                        }
+                        return (
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                              <thead>
+                                <tr className="text-left text-xs text-slate-500">
+                                  <th className="py-1.5 pr-3 font-medium">Étape</th>
+                                  <th className="py-1.5 pr-3 font-medium text-right">Envoyés</th>
+                                  <th className="py-1.5 pr-3 font-medium text-right">Mesurés</th>
+                                  <th className="py-1.5 pr-3 font-medium text-right">Lus</th>
+                                  <th className="py-1.5 font-medium text-right">Clics</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {s.etapes.map((e) => (
+                                  <tr key={e.step_order} className="border-t border-slate-100">
+                                    <td className="py-2 pr-3 text-slate-700">
+                                      <span className="text-slate-400 mr-1.5">{e.step_order}.</span>
+                                      {e.subject || '(objet inconnu)'}
+                                    </td>
+                                    <td className="py-2 pr-3 text-right text-slate-600">{e.envoyes}</td>
+                                    <td className="py-2 pr-3 text-right text-slate-600">{e.mesures}</td>
+                                    <td className="py-2 pr-3 text-right font-semibold text-slate-800">
+                                      {tauxLecture(e) || '·'}
+                                    </td>
+                                    <td className="py-2 text-right text-slate-600">
+                                      {e.mesures ? `${e.cliques}` : '·'}
+                                      {e.rejetes ? <span className="text-red-600"> · {e.rejetes} rejet(s)</span> : null}
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        )
+                      })()}
+                      {suivi && suivi.sansSuivi > 0 && (
+                        <p className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600">
+                          {suivi.sansSuivi} envoi(s), toutes séquences confondues, datent d'avant le suivi. Leur statut
+                          est récupéré auprès de Resend automatiquement, chaque nuit : rien à faire, les chiffres se
+                          complètent d'eux-mêmes.
+                        </p>
+                      )}
                     </div>
 
                     <div className="bg-white/85 backdrop-blur-2xl border border-white/70 shadow-xl ring-1 ring-inset ring-white/60 rounded-2xl p-6">

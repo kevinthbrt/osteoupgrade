@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Send, X, Loader2, MessageSquareQuote, Mail } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Send, X, Loader2, MessageSquareQuote, Mail, Sparkles } from 'lucide-react'
 import {
   EMAIL_CATEGORIES,
   EMAIL_CATEGORY_LABELS,
@@ -27,11 +27,18 @@ export type Destinataire = { id: string; email: string; full_name?: string | nul
 export default function ComposeurEmail({
   destinataires,
   suggestion,
+  brouillonAuto = false,
   onClose,
   onSent,
 }: {
   destinataires: Destinataire[]
   suggestion?: SurveyKind | null
+  /**
+   * Demande un brouillon à Claude dès l'ouverture. Utilisé par la file
+   * « À traiter » : c'est la page blanche qui bloquait les relances, pas
+   * l'envoi.
+   */
+  brouillonAuto?: boolean
   onClose: () => void
   onSent: (resume: string) => void
 }) {
@@ -40,11 +47,77 @@ export default function ComposeurEmail({
   const [message, setMessage] = useState('')
   const [category, setCategory] = useState<EmailCategory>('relance')
   const [surveyKind, setSurveyKind] = useState<SurveyKind>(suggestion || 'satisfaction')
-  const [question, setQuestion] = useState('')
   const [ctaLabel, setCtaLabel] = useState('')
   const [ctaUrl, setCtaUrl] = useState('')
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
+
+  const [redaction, setRedaction] = useState(false)
+  const [angle, setAngle] = useState<string | null>(null)
+  const [consigne, setConsigne] = useState('')
+  const unSeul = destinataires.length === 1
+  const dejaDemande = useRef(false)
+
+  /**
+   * Brouillon écrit par Claude à partir de la fiche complète du client :
+   * signal, usage, chronologie, mails déjà reçus (séquences comprises) et
+   * s'ils ont été lus. Il remplit les champs, rien de plus : l'envoi reste
+   * un geste de l'équipe, après relecture.
+   */
+  const rediger = async (pourMode: 'message' | 'enquete' = mode) => {
+    if (!unSeul) return
+    setRedaction(true)
+    setErreur(null)
+    try {
+      const res = await fetch('/api/admin/customers/brouillon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: destinataires[0].id,
+          mode: pourMode,
+          surveyKind: pourMode === 'enquete' ? surveyKind : undefined,
+          consigne: consigne.trim() || undefined,
+        }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(json.error || 'Claude n’a pas pu rédiger ce brouillon')
+      const b = json.brouillon
+      setAngle(b.angle || null)
+      setMessage(b.message || '')
+      setSubject(b.objet || '')
+      setCtaLabel(pourMode === 'message' ? b.bouton_libelle || '' : '')
+      setCtaUrl(pourMode === 'message' ? b.bouton_lien || '' : '')
+    } catch (e: any) {
+      setErreur(e.message)
+    } finally {
+      setRedaction(false)
+    }
+  }
+
+  /**
+   * Changer de format après un brouillon de Claude le fait réécrire pour ce
+   * format : un corps de message ne fait pas une introduction d'enquête, et
+   * l'inverse. Sans brouillon, on repart de champs vides.
+   */
+  const changerMode = (nouveau: 'message' | 'enquete') => {
+    if (nouveau === mode) return
+    setMode(nouveau)
+    if (angle && unSeul) {
+      rediger(nouveau)
+    } else {
+      setMessage('')
+      setSubject('')
+    }
+  }
+
+  useEffect(() => {
+    if (brouillonAuto && unSeul && !dejaDemande.current) {
+      dejaDemande.current = true
+      rediger(suggestion ? 'enquete' : 'message')
+    }
+    // Une seule fois à l'ouverture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const def = SURVEY_DEFINITIONS[surveyKind]
   const pret = mode === 'enquete' ? true : Boolean(subject.trim() && message.trim())
@@ -63,7 +136,6 @@ export default function ComposeurEmail({
           message: message.trim() || undefined,
           category,
           surveyKind: mode === 'enquete' ? surveyKind : undefined,
-          question: mode === 'enquete' ? question.trim() || undefined : undefined,
           ctaLabel: mode === 'message' ? ctaLabel : undefined,
           ctaUrl: mode === 'message' ? ctaUrl : undefined,
         }),
@@ -100,32 +172,101 @@ export default function ComposeurEmail({
         </div>
 
         <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
-          {/* Mode */}
-          <div className="flex gap-2">
-            <button
-              onClick={() => setMode('message')}
-              className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all flex items-center justify-center gap-2 ${
-                mode === 'message'
-                  ? 'bg-violet-600 text-white border-violet-500'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-violet-300'
-              }`}
-            >
-              <Mail className="h-4 w-4" /> Message
-            </button>
-            <button
-              onClick={() => setMode('enquete')}
-              className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all flex items-center justify-center gap-2 ${
-                mode === 'enquete'
-                  ? 'bg-violet-600 text-white border-violet-500'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-violet-300'
-              }`}
-            >
-              <MessageSquareQuote className="h-4 w-4" /> Enquête
-            </button>
+          {/* Claude : ce qu'il propose et pourquoi, avant tout le reste. */}
+          {unSeul && (
+            <div className="rounded-xl bg-violet-50 border border-violet-100 p-4 space-y-3">
+              {redaction ? (
+                <p className="text-sm text-violet-900 inline-flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" /> Claude lit la fiche et rédige{' '}
+                  {mode === 'enquete' ? "l'introduction de l'enquête" : 'le message'}…
+                </p>
+              ) : angle ? (
+                <div className="text-sm text-violet-950 space-y-1">
+                  <p className="font-semibold inline-flex items-center gap-1.5">
+                    <Sparkles className="h-4 w-4" />
+                    Claude propose {mode === 'enquete' ? 'une enquête' : 'un message personnel'}
+                  </p>
+                  <p className="text-violet-900/80">{angle}</p>
+                </div>
+              ) : (
+                <p className="text-sm text-violet-900">
+                  Claude peut rédiger ce mail à partir de la fiche : signal, usage, historique, mails déjà reçus et
+                  lus ou non.
+                </p>
+              )}
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  value={consigne}
+                  onChange={(e) => setConsigne(e.target.value)}
+                  placeholder="Consigne facultative : proposer un appel, plus court, ton plus direct…"
+                  className="flex-1 rounded-lg border border-violet-200 bg-white px-3 py-2 text-sm"
+                />
+                <button
+                  onClick={() => rediger()}
+                  disabled={redaction}
+                  className="px-4 py-2 rounded-lg bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 disabled:opacity-60 inline-flex items-center justify-center gap-2 shrink-0"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {angle ? 'Réécrire' : 'Rédiger avec Claude'}
+                </button>
+              </div>
+              <p className="text-[11px] text-violet-700/70">
+                Rien ne part sans vous : relisez, modifiez, complétez les passages [À COMPLÉTER], puis envoyez.
+              </p>
+            </div>
+          )}
+
+          {/* Format : deux usages distincts, expliqués plutôt que nommés. */}
+          <div>
+            <div className="flex gap-2">
+              {([
+                ['message', Mail, 'Message personnel'],
+                ['enquete', MessageSquareQuote, 'Enquête'],
+              ] as const).map(([cle, Icone, libelle]) => (
+                <button
+                  key={cle}
+                  onClick={() => changerMode(cle)}
+                  disabled={redaction}
+                  className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all flex items-center justify-center gap-2 disabled:opacity-60 ${
+                    mode === cle
+                      ? 'bg-violet-600 text-white border-violet-500'
+                      : 'bg-white text-slate-600 border-slate-200 hover:border-violet-300'
+                  }`}
+                >
+                  <Icone className="h-4 w-4" /> {libelle}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-slate-500 mt-2">
+              {mode === 'message'
+                ? 'Un email écrit librement. Le client vous répond par email, la réponse arrive dans la boîte mail.'
+                : "Une question précise, avec un lien pour répondre en un clic, sans se connecter. Les réponses sont classées dans l'onglet « Réponses »."}
+            </p>
           </div>
 
           {mode === 'enquete' ? (
             <>
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 mb-1.5">Sujet</label>
+                <input
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder={def.subject}
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-500 mb-1.5">Introduction</label>
+                <textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  rows={4}
+                  placeholder={def.intro}
+                  className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"
+                />
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold text-slate-500 mb-1.5">Question posée</label>
                 <select
@@ -139,47 +280,21 @@ export default function ComposeurEmail({
                     </option>
                   ))}
                 </select>
-              </div>
-
-              <div className="rounded-xl bg-violet-50 border border-violet-100 p-4 text-sm text-slate-700 space-y-2">
-                <p className="font-semibold text-violet-900">{question.trim() || def.question}</p>
-                {def.choices.length > 0 && (
-                  <ul className="text-xs text-slate-600 list-disc list-inside space-y-0.5">
-                    {def.choices.map((c) => (
-                      <li key={c}>{c}</li>
-                    ))}
-                  </ul>
-                )}
-                {def.askRating && <p className="text-xs text-slate-600">Une note de 1 à 5 est demandée.</p>}
-                <p className="text-xs text-slate-500">
-                  Chaque destinataire reçoit un lien personnel. La réponse ne demande aucune connexion et
-                  remonte dans l'onglet « Réponses ».
+                <div className="mt-2 rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-sm text-slate-700 space-y-2">
+                  <p className="font-semibold text-slate-900">{def.question}</p>
+                  {def.choices.length > 0 && (
+                    <ul className="text-xs text-slate-600 list-disc list-inside space-y-0.5">
+                      {def.choices.map((c) => (
+                        <li key={c}>{c}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {def.askRating && <p className="text-xs text-slate-600">Une note de 1 à 5 est demandée.</p>}
+                </div>
+                <p className="text-[11px] text-slate-400 mt-1.5">
+                  La question et ses choix restent fixes : c'est ce qui permet de comparer les réponses entre clients
+                  et de classer les motifs les plus cités.
                 </p>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1.5">
-                  Reformuler la question (facultatif)
-                </label>
-                <input
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  placeholder={def.question}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-500 mb-1.5">
-                  Remplacer le texte d'introduction (facultatif)
-                </label>
-                <textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  rows={4}
-                  placeholder={def.intro}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm"
-                />
               </div>
             </>
           ) : (
@@ -268,7 +383,7 @@ export default function ComposeurEmail({
             </button>
             <button
               onClick={envoyer}
-              disabled={envoi || !pret}
+              disabled={envoi || redaction || !pret}
               className="px-5 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold hover:bg-violet-700 disabled:opacity-50 inline-flex items-center gap-2"
             >
               {envoi ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}

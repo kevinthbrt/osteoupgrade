@@ -300,9 +300,9 @@ export function planTypeFromSubscription(subscription: any, fallback = 'premium_
   return fallback
 }
 
-// Métadonnée utilisée pour distinguer les codes promo "partenaire" (ex: -10%
-// pendant 1 an pour les diplômés d'un organisme de formation partenaire type
-// IFCOPS) des codes Gold génériques gérés dans /admin/promo.
+// Métadonnée des codes promo créés depuis /admin/partners : lots à usage
+// unique pour un partenaire (ex. -10 % pendant 1 an pour les diplômés IFCOPS)
+// ou code partagé utilisable N fois (ex. NOEL2026).
 export const PARTNER_PROMO_PURPOSE = 'partner_discount'
 
 /**

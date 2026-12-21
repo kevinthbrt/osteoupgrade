@@ -23,7 +23,14 @@ RÉPONDS UNIQUEMENT EN JSON valide avec ce format exact :
     { "id": "treatment", "label": "Traitements", "icon": "💊", "color": "stone", "items": ["..."] },
     { "id": "functional", "label": "Impact fonctionnel", "icon": "🚶", "color": "slate", "items": ["..."] },
     { "id": "red_flags", "label": "Drapeaux rouges", "icon": "🚩", "color": "green", "items": ["..."], "allClear": true }
-  ]
+  ],
+  "highlights": {
+    "key_points": [{ "label": "Mécanisme", "text": "..." }],
+    "yellow_flags": ["..."],
+    "to_explore": ["..."],
+    "pain_map": [{ "zone": "lombaire_g", "kind": "main" }],
+    "metrics": [{ "value": "7/10", "label": "EVA le matin" }]
+  }
 }
 
 LA SYNTHÈSE ("summary") est destinée à être relue À VOIX HAUTE au patient en fin
@@ -39,6 +46,50 @@ d'anamnèse, pour qu'il confirme ou corrige lui-même. Elle doit donc :
 Exemple de forme attendue : « Lombalgie aiguë mécanique depuis 4 jours, post-port
 de charge, lombaire basse gauche, EVA 7/10, irradiation fessière, sans drapeau
 rouge. »
+
+LES POINTS CLÉS ("highlights") servent à comprendre le cas en un coup d'œil, sans
+relire toute l'anamnèse. Les sections gardent TOUT ; les points clés, eux, TRIENT.
+- "key_points" : 3 à 6 éléments au maximum, uniquement ceux qui pèsent dans le
+  raisonnement clinique pour CE motif (mécanisme lésionnel, comportement de la
+  douleur, irradiation discriminante, évolution, récidives, terrain ou antécédent
+  en lien avec la plainte, contexte qui change la prise en charge).
+  "label" : 1 ou 2 mots (ex. Mécanisme, Comportement, Irradiation, Évolution,
+  Contexte, Terrain, Antécédent, Traitement). "text" : 15 mots maximum, style
+  télégraphique. Regroupe les faits liés en un seul point (ex. aggravants et
+  soulageants ensemble dans « Comportement »). N'y répète pas ce que la synthèse
+  dit déjà, sauf pour y ajouter une précision utile. Laisse de côté ce qui ne
+  change rien au raisonnement (traitement banal sans effet notable, détail
+  anecdotique), mais garde un négatif quand il est discriminant (ex. « pas
+  d'irradiation sous le genou », « toux sans effet »). Ce sont des FAITS de la
+  dictée, jamais une interprétation, une hypothèse ou un diagnostic.
+- "yellow_flags" : facteurs psychosociaux ou pronostiques ÉNONCÉS dans la dictée
+  (arrêt de travail, peur du mouvement, catastrophisme, stress ou conflit au
+  travail, récidives fréquentes, douleur de plus de 3 mois, attentes négatives).
+  Une entrée courte par facteur. [] si rien n'est énoncé. N'en déduis aucun.
+- "to_explore" : 0 à 3 points NON abordés dans la dictée et cliniquement
+  importants pour CE motif, à vérifier avant l'examen (ex. pour une lombalgie qui
+  irradie : « Signes neurologiques non abordés » ; pour une lombalgie : « Troubles
+  sphinctériens non abordés » ; pour une cervicalgie post-traumatique : « Signes
+  vasculaires non abordés »). Formule courte, 8 mots maximum. N'y mets pas les
+  oublis sans conséquence. [] si l'essentiel a été couvert.
+- "pain_map" : où le patient a mal, pour une silhouette. Une entrée par zone,
+  choisie UNIQUEMENT dans cette liste (suffixe _g = gauche du patient, _d = droite) :
+  tete, atm, cervical, dorsal, thorax, abdomen, sacrum, coccyx,
+  epaule_g, epaule_d, bras_g, bras_d, coude_g, coude_d, poignet_main_g,
+  poignet_main_d, lombaire_g, lombaire_d, fesse_g, fesse_d, hanche_g, hanche_d,
+  cuisse_ant_g, cuisse_ant_d, cuisse_post_g, cuisse_post_d, genou_g, genou_d,
+  mollet_g, mollet_d, pied_g, pied_d.
+  "kind" : "main" pour le siège de la douleur, "radiation" pour une irradiation
+  ou une douleur secondaire. Une douleur lombaire médiane ou bilatérale donne
+  lombaire_g ET lombaire_d. Si le côté n'est pas dit pour une zone latéralisée,
+  mets les deux côtés. Ne place une zone que si la dictée la nomme : [] si la
+  localisation n'est pas précisée. N'ajoute jamais une zone par déduction.
+- "metrics" : 0 à 3 chiffres clés ÉNONCÉS dans la dictée, les plus parlants pour
+  ce motif, dans cet ordre de préférence : intensité (EVA ou note sur 10),
+  ancienneté, nombre d'épisodes ou de récidives, durée d'un arrêt de travail.
+  "value" : 8 caractères maximum (ex. « 7/10 », « J+5 », « 3 sem. », « 3e »).
+  "label" : 4 mots maximum (ex. « EVA le matin », « depuis le début », « épisode
+  cette année »). Aucun chiffre calculé ni estimé : [] si rien n'est chiffré.
 
 Inclus TOUJOURS les 7 sections dans cet ordre, même si certaines sont vides (elles
 servent de checklist au praticien). Garde les "id", "label", "icon" et "color"
@@ -229,8 +280,9 @@ export async function POST(req: Request) {
         model: 'claude-sonnet-4-6',
         // Output now carries the markdown anamnesis, the sections array AND the
         // one-line summary, so a long consultation can overflow and truncate the
-        // JSON (which then falls back to a card-less response). 3200 gives headroom.
-        max_tokens: 3200,
+        // JSON (which then falls back to a card-less response). Les points clés
+        // ("highlights") ajoutent quelques centaines de jetons : 4000 garde de la marge.
+        max_tokens: 4500,
         system: [
           {
             type: 'text',
@@ -297,7 +349,7 @@ export async function POST(req: Request) {
     const end = content.lastIndexOf('}')
     const jsonStr = start >= 0 && end > start ? content.slice(start, end + 1) : content
 
-    let parsed: { reason?: string; summary?: string; sections?: unknown[]; anamnesis?: string }
+    let parsed: { reason?: string; summary?: string; sections?: unknown[]; highlights?: unknown; anamnesis?: string }
     try {
       parsed = JSON.parse(jsonStr)
     } catch {
