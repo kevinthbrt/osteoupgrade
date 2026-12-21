@@ -16,13 +16,17 @@ reste en brouillon.
 ## Ce qui est prêt
 
 - **Vidéo** : `public/academie/annonces/academie-ouverture.mp4` (25 s, 16:9,
-  1280 × 720, MP4 H.264, 1,7 Mo). Elle se téléverse depuis l’ordinateur dans le
+  1280 × 720, MP4 H.264 et AAC, 2,3 Mo), avec une musique d’ambiance. Elle se téléverse depuis l’ordinateur dans le
   champ « Vidéo » de l’annonce, ou se donne par son adresse une fois déployée :
   `/academie/annonces/academie-ouverture.mp4` sur le site.
 - **Source de la vidéo** : `scripts/annonces/academie-ouverture.html`, rendue
   image par image par `scripts/annonces/rendu-academie-ouverture.js`
   (Playwright), puis assemblée avec ffmpeg. Les images sont celles de
   `public/personnages` et `public/plans`.
+- **Musique** : instrumentale de 25 s générée avec ElevenLabs Music (modèle
+  `eleven_music_v2_5`), guitare acoustique, marimba et piano, environ 110 BPM.
+  Elle est posée sur la vidéo muette avec ffmpeg : `-c:v copy -c:a aac -b:a 160k
+  -af "afade=t=in:d=0.4,afade=t=out:st=23.6:d=1.4,apad" -t 25.2`.
 - **Annonce** : ci-dessous.
 
 ## Annonce (Administration, Annonces, cible « OsteoUpgrade »)
