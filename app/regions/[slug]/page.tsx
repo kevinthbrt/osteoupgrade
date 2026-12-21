@@ -12,7 +12,7 @@ import { hasOsteoupgrade } from '@/lib/entitlements'
 import { imagePersonnage, type PersonnageId } from '@/lib/personnages'
 import { imagePlan } from '@/lib/plans'
 import CartePartie from '@/components/regions/CartePartie'
-import { BADGES_PARTIES, chargerProgression, type Progression } from '@/lib/progression'
+import { badgePartie, chargerProgression, type Progression } from '@/lib/progression'
 import {
   formatDuration,
   KIND_LABELS,
@@ -48,8 +48,13 @@ import AnneauProgression from '@/components/academie/AnneauProgression'
 import Loupe from '@/components/academie/Loupe'
 import { ZONES } from '@/lib/academie'
 
-/** Le personnage qui illustre chaque partie sur la carte de progression. */
-const VISAGES_PARTIES: Record<string, [PersonnageId, string]> = {
+/**
+ * Le personnage qui illustre chaque partie sur la carte de progression, par
+ * parcours : chaque région a ses propres patients et son personnage
+ * anatomique.
+ */
+const VISAGES_PARTIES: Record<string, Record<string, [PersonnageId, string]>> = {
+  lombaire: {
   Comprendre: ['colonne', 'neutre'],
   Trier: ['bassin', 'panique'],
   'Interroger et examiner': ['dupont', 'raconte'],
@@ -60,13 +65,28 @@ const VISAGES_PARTIES: Record<string, [PersonnageId, string]> = {
   'Déjouer les pièges': ['vertebre', 'stresse'],
   Orienter: ['osteo', 'debout'],
   Intégrer: ['bassin', 'fier'],
+  },
+  cervical: {
+    Comprendre: ['cervicale', 'neutre'],
+    Trier: ['vasseur', 'inquiet'],
+    'Interroger et examiner': ['benali', 'raconte'],
+    'Classer pour décider': ['cervicale', 'perplexe'],
+    'Répertoire des tableaux cliniques': ['camille', 'douleur'],
+    Traiter: ['roux', 'soulage'],
+    'Situations particulières': ['colin', 'neutre'],
+    'Déjouer les pièges': ['cervicale', 'inquiet'],
+    Orienter: ['osteo', 'debout'],
+    Intégrer: ['cervicale', 'fier'],
+  },
 }
 
 /**
  * La couverture de chaque partie : le plan d’ouverture de son premier
- * chapitre, en fond de l’en-tête.
+ * chapitre, en fond de l’en-tête. Un parcours sans plans n’a pas de
+ * couverture.
  */
-const COUVERTURES_PARTIES: Record<string, string> = {
+const COUVERTURES_PARTIES: Record<string, Record<string, string>> = {
+  lombaire: {
   Comprendre: 'ch1-ouverture',
   Trier: 'ch4-ouverture',
   'Interroger et examiner': 'ch8-ouverture',
@@ -77,6 +97,11 @@ const COUVERTURES_PARTIES: Record<string, string> = {
   'Déjouer les pièges': 'ch35-ouverture',
   Orienter: 'ch38-ouverture',
   Intégrer: 'arbre-ouverture',
+  },
+  cervical: {
+    Comprendre: 'cervical-ch1-ouverture',
+    Trier: 'cervical-ch4-ouverture',
+  },
 }
 
 export default function RegionModulePage() {
@@ -200,7 +225,7 @@ export default function RegionModulePage() {
 
   const locked = !unlocked && !module.is_free_access
   const zone = ZONES.find((z) => z.slugs.includes(module.slug))
-  const badgesParcours = grouped.filter(({ part }) => BADGES_PARTIES[part])
+  const badgesParcours = grouped.filter(({ part }) => badgePartie(module.slug, part))
   const badgesGagnes = badgesParcours.filter(({ part }) => progression?.partiesTerminees.has(part)).length
   // Numérotation continue des chapitres sur tout le parcours.
   const numero = new Map(chapters.map((c, i) => [c.id, i + 1]))
@@ -314,7 +339,7 @@ export default function RegionModulePage() {
             </div>
             <div className="flex gap-3 overflow-x-auto pb-1">
               {badgesParcours.map(({ part }) => {
-                const badge = BADGES_PARTIES[part]
+                const badge = badgePartie(module.slug, part)!
                 const gagne = Boolean(progression?.partiesTerminees.has(part))
                 return (
                   <div
@@ -360,9 +385,9 @@ export default function RegionModulePage() {
                     etat={etat}
                     faits={faits}
                     total={items.length}
-                    visage={VISAGES_PARTIES[part]}
-                    couverture={imagePlan(COUVERTURES_PARTIES[part]) ?? undefined}
-                    badge={BADGES_PARTIES[part]?.nom}
+                    visage={VISAGES_PARTIES[module.slug]?.[part]}
+                    couverture={imagePlan(COUVERTURES_PARTIES[module.slug]?.[part]) ?? undefined}
+                    badge={badgePartie(module.slug, part)?.nom}
                   >
                     {items.map((chapter) => {
                       const done = completed.has(chapter.id)

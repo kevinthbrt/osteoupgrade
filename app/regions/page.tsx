@@ -17,7 +17,7 @@ import {
   type Trophee,
   type ZoneId,
 } from '@/lib/academie'
-import { BADGES_PARTIES } from '@/lib/progression'
+import { badgePartie } from '@/lib/progression'
 import {
   ArrowRight,
   Award,
@@ -30,6 +30,7 @@ import {
   Medal,
   Sparkles,
   Star,
+  Target,
   Trophy,
 } from 'lucide-react'
 
@@ -198,11 +199,16 @@ export default function AcademiePage() {
               {tropheesGagnes} sur {academie.trophees.length}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {academie.trophees.map((t) => (
-              <CarteTrophee key={t.id} trophee={t} />
-            ))}
-          </div>
+          {groupesTrophees(academie.trophees).map((g) => (
+            <div key={g.titre} className="mt-5 first:mt-0">
+              <h3 className="mb-2 text-sm font-semibold text-slate-700">{g.titre}</h3>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                {g.trophees.map((t) => (
+                  <CarteTrophee key={t.id} trophee={t} />
+                ))}
+              </div>
+            </div>
+          ))}
         </section>
       </div>
     </AuthLayout>
@@ -247,7 +253,7 @@ function PanneauRegion({
 
   const pourcent = parcours.chapitres ? Math.round((parcours.termines / parcours.chapitres) * 100) : 0
   const fini = parcours.chapitres > 0 && parcours.termines === parcours.chapitres
-  const badges = parcours.parties.filter((p) => BADGES_PARTIES[p])
+  const badges = parcours.parties.filter((p) => badgePartie(parcours.slug, p))
 
   return (
     <aside className="academie-panneau flex flex-col rounded-3xl border border-violet-200 bg-white p-6 shadow-sm">
@@ -279,7 +285,7 @@ function PanneauRegion({
           )}
           <p className="flex items-center gap-1.5">
             <Award className="h-4 w-4 text-violet-500" />
-            {parcours.partiesFaites.filter((p) => BADGES_PARTIES[p]).length} / {badges.length} badges
+            {parcours.partiesFaites.filter((p) => badgePartie(parcours.slug, p)).length} / {badges.length} badges
           </p>
         </div>
       </div>
@@ -291,13 +297,13 @@ function PanneauRegion({
             return (
               <span
                 key={p}
-                title={gagne ? BADGES_PARTIES[p].description : `Terminez la partie « ${p} »`}
+                title={gagne ? badgePartie(parcours.slug, p)!.description : `Terminez la partie « ${p} »`}
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                   gagne ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-400'
                 }`}
               >
                 {gagne ? <Award className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-                {BADGES_PARTIES[p].nom}
+                {badgePartie(parcours.slug, p)!.nom}
               </span>
             )
           })}
@@ -331,6 +337,22 @@ const STYLES_TROPHEES: Record<Trophee['famille'], { icone: typeof Trophy; couleu
   serie: { icone: Flame, couleur: 'from-orange-400 to-rose-500' },
   partie: { icone: Medal, couleur: 'from-violet-500 to-fuchsia-500' },
   region: { icone: Trophy, couleur: 'from-amber-300 to-amber-500' },
+  jalon: { icone: Target, couleur: 'from-emerald-400 to-teal-500' },
+}
+
+/** Les trophées généraux d’abord, puis ceux de chaque région. */
+function groupesTrophees(trophees: Trophee[]) {
+  const groupes: { titre: string; trophees: Trophee[] }[] = [
+    { titre: 'Trophées généraux', trophees: trophees.filter((t) => !t.parcours) },
+  ]
+  for (const t of trophees) {
+    if (!t.parcours) continue
+    const titre = `Parcours ${t.parcours}`
+    const groupe = groupes.find((g) => g.titre === titre)
+    if (groupe) groupe.trophees.push(t)
+    else groupes.push({ titre, trophees: [t] })
+  }
+  return groupes.filter((g) => g.trophees.length)
 }
 
 function CarteTrophee({ trophee }: { trophee: Trophee }) {

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--v1:#8b5cf6;--v2:#7c3aed;--lav:#f5f3ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;font-family:Inter,system-ui,sans-serif;background:#1e1036}
+.scene{position:absolute;inset:0;opacity:0}
+.fond{position:absolute;inset:0;background-color:#7c3aed;background-image:radial-gradient(circle at 30% 30%,#a78bfa 0,#7c3aed 45%,#4c1d95 100%)}
+@keyframes vis{0%{opacity:0}4%{opacity:1}96%{opacity:1}100%{opacity:0}}
+@keyframes monte{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes zoom{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+@keyframes gauche{from{opacity:0;transform:translateX(-160px)}to{opacity:1;transform:none}}
+@keyframes droite{from{opacity:0;transform:translateX(160px)}to{opacity:1;transform:none}}
+@keyframes brille{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{filter:drop-shadow(0 0 24px rgba(255,255,255,.7))}}
+.t{animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* Scène 1 : titre */
+#s1{animation:vis 4s both}
+#s1 .logo{position:absolute;left:50%;top:150px;width:120px;margin-left:-60px;animation:pop .9s .2s both}
+#s1 h1{position:absolute;top:300px;width:100%;text-align:center;color:#fff;font-size:76px;font-weight:800;letter-spacing:-1px;animation:monte .9s .7s both}
+#s1 h2{position:absolute;top:400px;width:100%;text-align:center;color:#ede9fe;font-size:40px;font-weight:600;animation:monte .9s 1.4s both}
+#s1 .pastille{position:absolute;top:480px;left:50%;transform:translateX(-50%);}
+#s1 .pastille span{display:inline-block;background:#fff;color:#6d28d9;font-weight:800;font-size:26px;padding:12px 30px;border-radius:999px;animation:pop .8s 2.1s both}
+/* Scène 2 : plan */
+#s2{animation:vis 5s 4s both}
+#s2 .plan{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zoom 5s 4s linear both}
+#s2 .voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,16,54,0) 45%,rgba(30,16,54,.85) 100%)}
+.bulle{position:absolute;background:#fff;color:#1f2937;font-size:34px;font-weight:600;line-height:1.25;padding:22px 30px;border-radius:24px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+#s2 .bulle{left:80px;bottom:70px;max-width:760px;animation:monte .8s 5s both}
+#s2 .bulle b{color:#7c3aed}
+/* Scène 3 : le parcours */
+#s3{animation:vis 6s 9s both}
+#s3 .osteo{position:absolute;left:40px;bottom:-10px;height:640px;animation:gauche .9s 9.2s both}
+#s3 .carte{position:absolute;left:470px;top:70px;width:760px;background:#fff;border-radius:28px;padding:36px 40px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:droite .9s 9.4s both}
+#s3 .surt{color:#7c3aed;font-weight:800;font-size:20px;letter-spacing:2px;text-transform:uppercase}
+#s3 h3{font-size:46px;font-weight:800;color:#111827;margin-top:6px}
+#s3 .chiffres{display:flex;gap:16px;margin-top:24px}
+#s3 .ch{flex:1;background:var(--lav);border-radius:16px;padding:16px 10px;text-align:center}
+#s3 .ch b{display:block;font-size:44px;color:#6d28d9;font-weight:800}
+#s3 .ch span{font-size:18px;color:#4b5563;font-weight:600}
+#s3 .ch:nth-child(1){animation:pop .6s 10.2s both}
+#s3 .ch:nth-child(2){animation:pop .6s 10.5s both}
+#s3 .ch:nth-child(3){animation:pop .6s 10.8s both}
+#s3 .ch:nth-child(4){animation:pop .6s 11.1s both}
+#s3 .parties{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#s3 .parties span{background:#7c3aed;color:#fff;font-weight:600;font-size:18px;padding:8px 16px;border-radius:999px}
+/* Scène 4 : sources et trophées */
+#s4{animation:vis 5s 15s both}
+#s4 .sci{position:absolute;right:30px;bottom:-10px;height:600px;animation:droite .9s 15.2s both}
+#s4 .bulle{left:80px;top:90px;max-width:640px;animation:monte .8s 15.6s both}
+#s4 .trophees{position:absolute;left:80px;top:330px;display:flex;gap:22px}
+#s4 .tr{width:150px;text-align:center;color:#fff;font-weight:600;font-size:17px}
+#s4 .tr i{display:flex;align-items:center;justify-content:center;width:96px;height:96px;margin:0 auto 10px;border-radius:50%;background-color:#f59e0b;background-image:linear-gradient(135deg,#fcd34d,#f59e0b);font-style:normal;font-size:46px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#s4 .tr:nth-child(1){animation:pop .6s 16.4s both}
+#s4 .tr:nth-child(2){animation:pop .6s 16.8s both}
+#s4 .tr:nth-child(3){animation:pop .6s 17.2s both}
+#s4 .tr:nth-child(1) i{animation:brille 1.6s 17.6s 2 both}
+/* Scène 5 : fin */
+#s5{animation:vis 5s 20s both;animation-fill-mode:both}
+#s5 .dupont{position:absolute;left:30px;bottom:-10px;height:500px;animation:gauche .9s 20.2s both}
+#s5 .osteo{position:absolute;right:20px;bottom:-10px;height:520px;animation:droite .9s 20.3s both}
+#s5 h1{position:absolute;top:170px;width:100%;text-align:center;color:#fff;font-size:60px;font-weight:800;animation:monte .8s 20.6s both}
+#s5 p{position:absolute;top:270px;width:100%;text-align:center;color:#ede9fe;font-size:30px;font-weight:600;animation:monte .8s 21.1s both}
+#s5 .cta{position:absolute;top:350px;left:50%;transform:translateX(-50%)}
+#s5 .cta span{display:inline-block;background:#fff;color:#6d28d9;font-weight:800;font-size:30px;padding:16px 36px;border-radius:999px;animation:pop .8s 21.7s both}
+#s5 .bientot{position:absolute;top:460px;width:100%;text-align:center;color:#ddd6fe;font-size:22px;font-weight:600;animation:monte .8s 22.4s both}
+</style></head><body>
+<div class="fond"></div>
+
+<div class="scene" id="s1">
+  <img class="logo t" src="LOGO">
+  <h1 class="t">L’Académie OsteoUpgrade</h1>
+  <h2 class="t">ouvre ses portes</h2>
+  <div class="pastille"><span class="t">Premier parcours : la région lombaire</span></div>
+</div>
+
+<div class="scene" id="s2">
+  <img class="plan t" src="PLAN">
+  <div class="voile"></div>
+  <div class="bulle t">Un vrai cours, <b>en cas cliniques animés</b> : vous suivez les patients du cabinet, de l’anamnèse au traitement.</div>
+</div>
+
+<div class="scene" id="s3">
+  <div class="fond"></div>
+  <img class="osteo t" src="OSTEO">
+  <div class="carte t">
+    <div class="surt">Parcours lombaire</div>
+    <h3>Du premier motif au cas complexe</h3>
+    <div class="chiffres">
+      <div class="ch t"><b>45</b><span>chapitres</span></div>
+      <div class="ch t"><b>144</b><span>exercices</span></div>
+      <div class="ch t"><b>13</b><span>fiches</span></div>
+      <div class="ch t"><b>12 h</b><span>de formation</span></div>
+    </div>
+    <div class="parties"><span>Trier</span><span>Examiner</span><span>Classer</span><span>Traiter</span><span>Orienter</span></div>
+  </div>
+</div>
+
+<div class="scene" id="s4">
+  <div class="fond"></div>
+  <img class="sci t" src="SCI">
+  <div class="bulle t">Chaque chiffre est vérifié à la source. Et chaque partie terminée vous rapporte un trophée !</div>
+  <div class="trophees">
+    <div class="tr t"><i>🏆</i>Points et séries</div>
+    <div class="tr t"><i>🎖️</i>Badges de partie</div>
+    <div class="tr t"><i>🔥</i>Jours d’affilée</div>
+  </div>
+</div>
+
+<div class="scene" id="s5">
+  <div class="fond"></div>
+  <img class="dupont t" src="DUPONT">
+  <img class="osteo t" src="OSTEO2">
+  <h1 class="t">C’est ouvert !</h1>
+  <p class="t">Inclus dans l’abonnement OsteoUpgrade</p>
+  <div class="cta"><span class="t">Menu « Académie »</span></div>
+  <div class="bientot t">Prochaine région en préparation : le cou</div>
+</div>
+</body></html>

@@ -9,7 +9,7 @@ import ChapterActivities from '@/components/regions/ChapterActivities'
 import LecteurAnime from '@/components/regions/anime/LecteurAnime'
 import type { TestOrtho } from '@/components/regions/anime/OutilsSection'
 import TestMedia from '@/components/tests/TestMedia'
-import { BADGES_PARTIES, noterLecture, partiesTerminees, type Badge } from '@/lib/progression'
+import { badgePartie, noterLecture, partiesTerminees, type Badge } from '@/lib/progression'
 import Passation from '@/components/questionnaires/Passation'
 import type { Questionnaire, QuestionnaireItem } from '@/lib/questionnaires'
 import { supabase } from '@/lib/supabase'
@@ -356,7 +356,7 @@ export default function RegionChapterPage() {
         const partie = chapter.part || 'Chapitres'
         const avant = partiesTerminees(siblings, termines)
         if (!avant.has(partie) && partiesTerminees(siblings, apres).has(partie)) {
-          setBadge(BADGES_PARTIES[partie] || null)
+          setBadge(badgePartie(slug, partie))
         }
         setTermines(apres)
       }
