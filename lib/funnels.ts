@@ -70,6 +70,7 @@ export type BlockVariant = z.infer<typeof variantSchema>
 const ctaTargetSchema = z.enum([
   'checkout', // souscription à l'offre du funnel
   'optin',    // fait défiler jusqu'au formulaire d'inscription
+  'cas',      // fait défiler jusqu'au premier cas à jouer
   'url',      // lien libre
 ])
 export type CtaTarget = z.infer<typeof ctaTargetSchema>
@@ -134,6 +135,11 @@ const heroSchema = z.object({
   variant: variantSchema.default('clair'),
   /** Filigrane de marque « OsteoUpgrade × MyOsteoFlow » derrière l'accroche. */
   logoWatermark: z.boolean().default(false),
+  /**
+   * Marges réduites : le bloc suivant apparaît dès le premier écran d'un
+   * téléphone. Utile quand c'est lui, et non l'accroche, qui retient.
+   */
+  compact: z.boolean().default(false),
 })
 
 const videoSchema = z.object({
@@ -306,6 +312,24 @@ const teaserSchema = z.object({
   ctaLabel: optionalShort,
 })
 
+/**
+ * Cas à jouer : une scène à choix de l'Académie, posée sur la page.
+ *
+ * Le bloc ne porte que l'identifiant de l'activité, pas son contenu : le cas
+ * reste écrit à un seul endroit, et une correction du parcours vaut aussi ici.
+ * La page le résout côté serveur, et seulement pour un parcours publié. Y
+ * mettre une activité revient à l'offrir : c'est l'objet du bloc.
+ */
+const casSchema = z.object({
+  ...baseBlock,
+  type: z.literal('cas'),
+  title: optionalShort,
+  text: z.string().trim().max(600).optional().or(z.literal('')),
+  activiteId: z.string().trim().uuid({ message: 'Identifiant d’activité attendu' }),
+  /** Bouton affiché sous le cas, qui mène au formulaire. Vide : aucun. */
+  ctaLabel: optionalShort,
+})
+
 const textSchema = z.object({
   ...baseBlock,
   type: z.literal('text'),
@@ -327,6 +351,7 @@ export const funnelBlockSchema = z.discriminatedUnion('type', [
   ctaSchema,
   optinSchema,
   teaserSchema,
+  casSchema,
   textSchema,
 ])
 
@@ -346,6 +371,7 @@ export const FUNNEL_BLOCK_TYPES: FunnelBlockType[] = [
   'cta',
   'optin',
   'teaser',
+  'cas',
   'text',
 ]
 
@@ -362,6 +388,7 @@ export const BLOCK_LABELS: Record<FunnelBlockType, string> = {
   cta: 'Appel à l’action',
   optin: 'Formulaire (capture email)',
   teaser: 'Aperçu verrouillé',
+  cas: 'Cas à jouer (Académie)',
   text: 'Texte libre',
 }
 

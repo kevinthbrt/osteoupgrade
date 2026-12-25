@@ -9,6 +9,26 @@ import { supabaseAdmin } from '@/lib/supabase-server'
 import { studentVerificationFor, canUseStudentDiscount, ensureStudentCoupon } from '@/lib/student-offer'
 import { isBlackFridayActive } from '@/lib/black-friday'
 import { ensureBlackFridayCoupon } from '@/lib/black-friday-server'
+import { offreCampagne } from '@/lib/funnel-campagne'
+
+/**
+ * Identifiant Stripe du code d'une campagne, s'il est encore utilisable.
+ *
+ * Le slug du funnel vient du navigateur, mais le code est public : le réclamer
+ * n'accorde rien que la saisie du code n'accorderait déjà. Un code épuisé ou
+ * introuvable ne bloque pas la vente, le champ de saisie réapparaît alors.
+ */
+async function codeCampagneActif(slug: string): Promise<string | null> {
+  const offre = offreCampagne(slug)
+  if (!offre) return null
+  try {
+    const { data } = await stripe.promotionCodes.list({ code: offre.code, active: true, limit: 1 })
+    return data[0]?.id ?? null
+  } catch (err: any) {
+    console.error('🎄 Code de campagne illisible:', err?.message)
+    return null
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -322,6 +342,8 @@ export async function POST(request: Request) {
           )
         }
 
+        if (!plan.isFounding) promotionCodeId = await codeCampagneActif(String(funnelSlug))
+
         let echeance: Date | null = null
 
         if (funnel.deadline_mode === 'fixed' && funnel.deadline_at) {
@@ -372,7 +394,9 @@ export async function POST(request: Request) {
     // Les tarifs Fondateur en sont exclus. Le coupon est restreint aux trois prix
     // mensuels, donc le présenter sur une offre Fondateur ne raterait pas la
     // remise : Stripe refuserait la session entière.
-    if (!plan.isFounding && !tarifAnnuelStandard) {
+    // Une offre de campagne passe avant : elle est au moins aussi favorable, et
+    // c'est elle que la page vient d'afficher.
+    if (!promotionCodeId && !plan.isFounding && !tarifAnnuelStandard) {
       const { data: leadPromo } = await supabaseAdmin
         .from('funnel_leads')
         .select('promo_code_id, promo_expires_at')

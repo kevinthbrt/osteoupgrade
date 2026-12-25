@@ -12,6 +12,7 @@ import {
 } from '@/lib/funnels'
 import FunnelRenderer from '@/components/funnel/FunnelRenderer'
 import PublicFooter from '@/components/PublicFooter'
+import type { ScenePayload } from '@/components/regions/anime/SceneDialogue'
 
 // Le contenu est édité depuis l'admin et doit être visible dès l'enregistrement :
 // une page de vente mise en cache continuerait d'afficher l'ancien prix.
@@ -68,6 +69,29 @@ async function estAdmin(): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+/**
+ * Contenu des cas à jouer, par identifiant d'activité.
+ *
+ * Le contenu de l'Académie est réservé aux abonnés par RLS ; la clé
+ * service-role la contourne. Deux garde-fous donc : seuls les blocs que ce
+ * visiteur a le droit de voir sont résolus, et seulement s'il s'agit d'une
+ * scène d'un parcours publié.
+ */
+async function chargerCas(ids: string[]): Promise<Record<string, ScenePayload>> {
+  if (ids.length === 0) return {}
+  const { data, error } = await supabaseAdmin
+    .from('region_chapter_activities')
+    .select('id, payload, region_chapters!inner(region_modules!inner(status))')
+    .in('id', ids)
+    .eq('kind', 'scene')
+    .eq('region_chapters.region_modules.status', 'published')
+  if (error) {
+    console.error('Cas de funnel illisibles:', error.message)
+    return {}
+  }
+  return Object.fromEntries((data ?? []).map((a) => [a.id, a.payload as ScenePayload]))
 }
 
 export async function generateMetadata({
@@ -130,6 +154,7 @@ export default async function FunnelPage({
   const toutVoir = inscrit || (apercu && !simulerVisiteur)
   const blocks = toutVoir ? tousLesBlocs : tousLesBlocs.filter((b) => !b.gated)
   const blocsVerrouilles = tousLesBlocs.length - blocks.length
+  const cas = await chargerCas(blocks.flatMap((b) => (b.type === 'cas' ? [b.activiteId] : [])))
   const nbReserves = tousLesBlocs.filter((b) => b.gated).length
 
   const brouillon = funnel.status !== 'published'
@@ -180,6 +205,7 @@ export default async function FunnelPage({
         }}
         blocks={blocks}
         lockedCount={blocsVerrouilles}
+        cas={cas}
       />
       <PublicFooter />
     </main>

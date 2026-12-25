@@ -26,6 +26,34 @@ export default function CookieBanner() {
   // L'appli patient ne dépose aucun cookie : pas de bandeau.
   if (!visible || pathname?.startsWith('/programme')) return null
 
+  // Pages de campagne : ouvertes surtout sur téléphone depuis une publicité, où
+  // le bandeau complet cache le tiers bas du premier écran. Même information,
+  // mêmes choix, en une ligne.
+  if (pathname?.startsWith('/f/')) {
+    return (
+      <div className="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-center gap-3 bg-slate-900 px-4 py-2 text-white shadow-2xl">
+        <p className="text-xs leading-snug text-slate-300">
+          Cookies nécessaires au fonctionnement uniquement.{' '}
+          <Link href="/politique-confidentialite" className="underline hover:text-white">
+            En savoir plus
+          </Link>
+        </p>
+        <button
+          onClick={refuse}
+          className="shrink-0 rounded-md border border-slate-600 px-2.5 py-1.5 text-xs text-slate-300"
+        >
+          Refuser
+        </button>
+        <button
+          onClick={accept}
+          className="shrink-0 rounded-md bg-amber-500 px-2.5 py-1.5 text-xs font-medium text-white"
+        >
+          Accepter
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 bg-slate-900 text-white shadow-2xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">

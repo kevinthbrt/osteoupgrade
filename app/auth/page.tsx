@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase'
 import { OFFERS, formatAmount, pricingFor } from '@/lib/offers'
 import { BLACK_FRIDAY_PERCENT, BLACK_FRIDAY_END_LABEL, blackFridayFirstYearAmount } from '@/lib/black-friday'
 import { useBlackFridayActive } from '@/lib/use-black-friday'
+import { finCampagne, montantCampagne, offreCampagne, type OffreCampagne } from '@/lib/funnel-campagne'
 import {
   activePromoExpiry,
   discountedAmount,
@@ -143,6 +144,8 @@ export default function AuthPage() {
   const [depuisEtudiant, setDepuisEtudiant] = useState(false)
   /** Échéance de la remise du visiteur, lue dans le cookie posé à l'inscription au funnel. */
   const [promoExpire, setPromoExpire] = useState<Date | null>(null)
+  /** Offre de campagne de la page d'origine : affichage seulement, Stripe tranche au paiement. */
+  const [campagne, setCampagne] = useState<OffreCampagne | null>(null)
 
   // Arrivée avec une offre : on est presque toujours face à quelqu'un qui n'a
   // pas encore de compte, d'où le formulaire d'inscription par défaut. Et s'il
@@ -171,6 +174,7 @@ export default function AuthPage() {
     // Affichage seulement : le prix remisé montré ici n'engage rien, c'est le
     // serveur qui retrouve le code au paiement, à partir de l'adresse.
     if (funnel) {
+      setCampagne(offreCampagne(funnel))
       const nom = promoCookieName(funnel)
       const brut = document.cookie
         .split('; ')
@@ -545,6 +549,13 @@ export default function AuthPage() {
                                 </span>
                                 {formatAmount(blackFridayFirstYearAmount(o))}
                               </>
+                            ) : campagne ? (
+                              <>
+                                <span className="mr-1 text-xs font-normal text-slate-400 line-through">
+                                  {formatAmount(tarif.amount)}
+                                </span>
+                                {formatAmount(montantCampagne(tarif.amount, campagne))}
+                              </>
                             ) : remise ? (
                               <>
                                 <span className="mr-1 text-xs font-normal text-slate-400 line-through">
@@ -561,7 +572,16 @@ export default function AuthPage() {
                       )
                     })}
                   </div>
-                  {promoExpire && !offreAnnuelle && (
+                  {campagne && !prixBlackFriday && (
+                    <p className="mt-2 rounded-lg bg-violet-50 px-3 py-2 text-xs text-violet-900">
+                      <strong>
+                        {campagne.nom} : -{campagne.percent} % pendant {campagne.months} mois.
+                      </strong>{' '}
+                      Le code {campagne.code} est appliqué automatiquement au paiement, jusqu’au{' '}
+                      {finCampagne(campagne)}, pour un premier abonnement.
+                    </p>
+                  )}
+                  {promoExpire && !campagne && !offreAnnuelle && (
                     <p className="mt-2 rounded-lg bg-violet-50 px-3 py-2 text-xs text-violet-900">
                       <strong>Votre remise de {PROMO_PERCENT} % pendant {PROMO_MONTHS} mois</strong> est
                       appliquée automatiquement au paiement, jusqu’au{' '}
@@ -577,6 +597,7 @@ export default function AuthPage() {
                       : 'Sans engagement, 7 jours d’essai gratuit pour un premier abonnement.'}
                     {depuisFunnel &&
                       !promoExpire &&
+                      !campagne &&
                       ' Si vous avez reçu un code de remise, il s’applique tout seul au paiement, à condition d’utiliser l’adresse laissée sur la page.'}
                   </p>
                 </fieldset>

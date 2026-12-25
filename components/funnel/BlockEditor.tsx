@@ -360,6 +360,7 @@ function VariantField({ block, set }: { block: any; set: (patch: any) => void })
 const CTA_TARGETS = [
   { value: 'checkout', label: 'Souscription (offre du funnel)' },
   { value: 'optin', label: 'Aller au formulaire email' },
+  { value: 'cas', label: 'Aller au premier cas à jouer' },
   { value: 'url', label: 'Lien libre' },
 ]
 
@@ -459,6 +460,15 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onR
                 className="h-4 w-4 rounded border-slate-300"
               />
               Filigrane « OsteoUpgrade × MyOsteoFlow » en fond
+            </label>
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={block.compact ?? false}
+                onChange={(e) => set({ compact: e.target.checked })}
+                className="h-4 w-4 rounded border-slate-300"
+              />
+              Accroche compacte (le bloc suivant se voit dès l’arrivée sur téléphone)
             </label>
             <ImageField
               label="Image d’illustration (facultative)"
@@ -784,6 +794,28 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onR
             />
             <Field
               label="Libellé du bouton"
+              value={block.ctaLabel}
+              onChange={(v) => set({ ctaLabel: v })}
+            />
+          </>
+        )}
+
+        {block.type === 'cas' && (
+          <>
+            <Field label="Titre" value={block.title} onChange={(v) => set({ title: v })} />
+            <TextArea label="Texte" value={block.text} onChange={(v) => set({ text: v })} rows={2} />
+            <Field
+              label="Identifiant de l’activité"
+              value={block.activiteId}
+              onChange={(v) => set({ activiteId: v })}
+              placeholder="b07f8f10-d92a-4b12-8002-b5b8048eb71f"
+            />
+            <p className="text-xs text-slate-400">
+              Une scène à choix d’un parcours publié de l’Académie. Elle devient jouable par tous
+              les visiteurs qui voient ce bloc.
+            </p>
+            <Field
+              label="Bouton vers le formulaire (facultatif)"
               value={block.ctaLabel}
               onChange={(v) => set({ ctaLabel: v })}
             />

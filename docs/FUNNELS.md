@@ -27,7 +27,12 @@ couche « pages » : c'est ce que fait ce module.
 ## Blocs disponibles
 
 `hero`, `video`, `benefits`, `testimonials`, `curriculum`, `image`, `pricing`,
-`guarantee`, `faq`, `cta`, `optin`, `teaser`, `text`.
+`guarantee`, `faq`, `cta`, `optin`, `teaser`, `cas`, `text`.
+
+Le bloc **`cas`** (« Cas à jouer ») pose une scène à choix de l'Académie sur la
+page. Il ne porte que l'identifiant de l'activité : le contenu est lu côté
+serveur, pour un parcours publié seulement, et n'est envoyé qu'aux visiteurs qui
+ont le droit de voir le bloc. Y mettre une activité revient à l'offrir.
 
 Le bloc **`teaser`** (« Aperçu verrouillé ») montre qu'il y a du contenu
 derrière le formulaire sans dire lequel : une grille de cartes cadenassées et
@@ -446,3 +451,22 @@ vraiment se fermer, sinon le décompte n'est qu'un décor. Une remise limitée,
 non : passé le délai, le prospect doit pouvoir s'abonner au plein tarif plutôt
 que de se heurter à une porte fermée, et c'est Stripe qui refusera le code
 expiré.
+
+## Offre de campagne : un code partagé
+
+Une publicité annonce un code public (« NOEL-XDXJU »). La page de destination
+doit tenir exactement la même promesse : `lib/funnel-campagne.ts` associe un
+slug de funnel à ce code. Tant que l'offre court, la page et l'inscription
+affichent les prix remisés, mensuels et annuels, et `/api/stripe/checkout` pose
+le code d'office. Il est relu chez Stripe à chaque paiement : épuisé ou expiré,
+la vente se fait au plein tarif, avec le champ de saisie.
+
+- Pourcentage, durée et date décrivent le coupon Stripe : modifier l'un impose
+  de modifier l'autre.
+- Cette offre prime sur la remise personnelle. Ne pas activer `promo_enabled`
+  sur la même page.
+- Ne pas écrire la remise dans les textes des blocs : affichée par le code, elle
+  disparaît seule à la date de fin et la page reste juste ensuite.
+
+Première utilisation : `/f/noel-academie`
+(`supabase/migrations/20261225_funnel_noel_academie.sql`).

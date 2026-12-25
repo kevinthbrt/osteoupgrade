@@ -146,6 +146,8 @@ function blankBlock(type: FunnelBlockType): any {
         thumbnails: [],
         ctaLabel: 'Débloquer',
       }
+    case 'cas':
+      return { id, type, title: 'À vous de décider', activiteId: '', ctaLabel: '' }
     case 'text':
       return { id, type, body: '' }
     default:

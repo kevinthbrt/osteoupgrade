@@ -12,7 +12,7 @@ import {
   Sparkles,
   Lock,
 } from 'lucide-react'
-import type { FunnelBlock } from '@/lib/funnels'
+import type { CtaTarget, FunnelBlock } from '@/lib/funnels'
 import {
   safeEmbedUrl,
   safeLinkUrl,
@@ -22,6 +22,7 @@ import {
   PROMO_VALID_DAYS,
 } from '@/lib/funnels'
 import { OFFERS, formatAmount } from '@/lib/offers'
+import { finCampagne, montantCampagne, offreCampagne, type OffreCampagne } from '@/lib/funnel-campagne'
 import {
   UTM_COOKIE,
   UTM_COOKIE_MAX_AGE,
@@ -33,6 +34,7 @@ import {
 } from '@/lib/utm'
 import Countdown from './Countdown'
 import OptinForm from './OptinForm'
+import SceneDialogue, { type ScenePayload } from '@/components/regions/anime/SceneDialogue'
 
 type FunnelSummary = {
   slug: string
@@ -52,9 +54,12 @@ type PromoView = {
   expiresAt: string | null
   /** Offre du funnel, pour les blocs tarifs qui n'en désignent pas. */
   defaultPlan: string | null
+  /** Offre de campagne de la page, tant qu'elle court. Prime sur la remise personnelle. */
+  campagne: OffreCampagne | null
 }
 
 const OPTIN_ANCHOR = 'funnel-optin'
+const CAS_CLASSE = 'funnel-cas'
 
 /** Clé de stockage de l'échéance individuelle d'un lead (mode relatif). */
 const deadlineKey = (slug: string) => `ou_funnel_deadline_${slug}`
@@ -70,11 +75,14 @@ export default function FunnelRenderer({
   funnel,
   blocks,
   lockedCount = 0,
+  cas = {},
 }: {
   funnel: FunnelSummary
   blocks: FunnelBlock[]
   /** Nombre de blocs retenus par le portillon, pour l'annoncer au visiteur. */
   lockedCount?: number
+  /** Contenu des cas à jouer visibles, par identifiant d'activité. */
+  cas?: Record<string, ScenePayload>
 }) {
   const router = useRouter()
   const [utm, setUtm] = useState<Utm>({})
@@ -204,10 +212,16 @@ export default function FunnelRenderer({
 
   // ── Appels à l'action ───────────────────────────────────────────────────
   const handleCta = useCallback(
-    (target: 'checkout' | 'optin' | 'url', url?: string, planType?: string) => {
+    (target: CtaTarget, url?: string, planType?: string) => {
       if (target === 'optin') {
         document.getElementById(OPTIN_ANCHOR)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
         track('cta_click', { target: 'optin' })
+        return
+      }
+
+      if (target === 'cas') {
+        document.querySelector(`.${CAS_CLASSE}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        track('cta_click', { target: 'cas' })
         return
       }
 
@@ -262,7 +276,9 @@ export default function FunnelRenderer({
             enabled: funnel.promo_enabled,
             expiresAt: funnel.promo_expires_at,
             defaultPlan: funnel.plan_type,
+            campagne: offreCampagne(funnel.slug),
           }}
+          cas={cas}
         />
       ))}
     </div>
@@ -277,12 +293,13 @@ type BlockViewProps = {
   deadline: string | null
   utm: Utm
   visitorId: string
-  onCta: (target: 'checkout' | 'optin' | 'url', url?: string, planType?: string) => void
+  onCta: (target: CtaTarget, url?: string, planType?: string) => void
   onOptin: (deadlineAt: string | null) => void
   onOptinError: (raison: string) => void
   fallbackToOptin: boolean
   lockedCount: number
   promo: PromoView
+  cas: Record<string, ScenePayload>
 }
 
 function Section({
@@ -317,7 +334,7 @@ function CtaButton({
   variant = 'plein',
 }: {
   label: string
-  target: 'checkout' | 'optin' | 'url'
+  target: CtaTarget
   url?: string
   planType?: string
   onCta: BlockViewProps['onCta']
@@ -370,13 +387,16 @@ function BlockView({
   fallbackToOptin,
   lockedCount,
   promo,
+  cas,
 }: BlockViewProps) {
   switch (block.type) {
     case 'hero': {
       const sombre = block.variant === 'sombre'
       return (
         <section
-          className={`relative overflow-hidden px-5 py-20 sm:py-28 ${
+          className={`relative overflow-hidden px-5 ${
+            block.compact ? 'pb-8 pt-10 sm:pb-12 sm:pt-16' : 'py-20 sm:py-28'
+          } ${
             sombre
               ? 'bg-slate-950 text-white'
               : 'bg-gradient-to-b from-sky-50 via-white to-white text-slate-900'
@@ -441,7 +461,11 @@ function BlockView({
                 {block.eyebrow}
               </div>
             )}
-            <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+            <h1
+              className={`font-bold leading-tight tracking-tight sm:text-5xl ${
+                block.compact ? 'text-3xl' : 'text-4xl'
+              }`}
+            >
               {block.title}
             </h1>
             {block.subtitle && (
@@ -459,7 +483,7 @@ function BlockView({
               </div>
             )}
             {block.ctaLabel && (
-              <div className="mt-9">
+              <div className={block.compact ? 'mt-6' : 'mt-9'}>
                 <CtaButton
                   label={block.ctaLabel}
                   target={block.ctaTarget}
@@ -468,6 +492,16 @@ function BlockView({
                   fallbackToOptin={fallbackToOptin}
                 />
               </div>
+            )}
+            {/* Le visiteur vient d'une publicité qui annonce cette offre : il
+                doit la retrouver dès le premier écran. */}
+            {promo.campagne && (
+              <p
+                className={`mt-5 text-sm font-semibold ${sombre ? 'text-violet-200' : 'text-violet-700'}`}
+              >
+                {promo.campagne.nom} : -{promo.campagne.percent} % pendant {promo.campagne.months}{' '}
+                mois, jusqu’au {finCampagne(promo.campagne)}
+              </p>
             )}
             {block.imageUrl && (
               <div
@@ -609,13 +643,24 @@ function BlockView({
       // de validité, et offre mensuelle publique. Sur un tarif Fondateur, le
       // coupon ne s'applique pas ; annoncer un prix remisé serait mentir.
       const planDuBloc = block.planType || promo.defaultPlan
+      // Une offre de campagne porte aussi sur l'annuel ; la remise personnelle,
+      // sur le mensuel seulement.
+      const campagne =
+        promo.campagne &&
+        block.amount != null &&
+        OFFERS.some((o) => o.planType === planDuBloc || o.annualPlanType === planDuBloc)
+          ? promo.campagne
+          : null
       const remiseVisible =
+        !campagne &&
         Boolean(promo.expiresAt) &&
         block.amount != null &&
         OFFERS.some((o) => o.planType === planDuBloc)
-      const prixBarre = remiseVisible ? block.amount : block.originalAmount
+      const prixBarre = remiseVisible || campagne ? block.amount : block.originalAmount
       const prixAffiche =
-        remiseVisible && block.amount != null ? discountedAmount(block.amount) : block.amount
+        campagne && block.amount != null
+          ? montantCampagne(block.amount, campagne)
+          : remiseVisible && block.amount != null ? discountedAmount(block.amount) : block.amount
       return (
         <Section>
           {block.title && <SectionTitle>{block.title}</SectionTitle>}
@@ -640,6 +685,11 @@ function BlockView({
                   {formatAmount(prixAffiche)}
                 </span>
               )}
+              {campagne && block.amount != null && (
+                <p className="mt-3 text-sm font-semibold text-violet-700">
+                  -{campagne.percent} % pendant {campagne.months} mois, puis {formatAmount(block.amount)}
+                </p>
+              )}
               {remiseVisible && (
                 <p className="mt-3 inline-block rounded-full bg-violet-100 px-3 py-1 text-sm font-semibold text-violet-700">
                   -{PROMO_PERCENT} % pendant {PROMO_MONTHS} mois avec votre code
@@ -659,7 +709,12 @@ function BlockView({
               </ul>
             )}
 
-            {deadline ? (
+            {campagne ? (
+              <p className="mt-7 rounded-xl bg-violet-50 px-4 py-3 text-center text-sm text-violet-900">
+                Code <strong>{campagne.code}</strong> appliqué tout seul au paiement, jusqu’au{' '}
+                {finCampagne(campagne)}.
+              </p>
+            ) : deadline ? (
               <div className="mt-7">
                 <Countdown deadline={deadline} />
               </div>
@@ -940,6 +995,42 @@ function BlockView({
         </div>
         </section>
       )
+
+    case 'cas': {
+      const scene = cas[block.activiteId]
+      // Activité retirée ou parcours dépublié : on ne rend rien plutôt qu'un
+      // titre qui annonce un cas absent.
+      if (!scene) return null
+      return (
+        <section className={`${CAS_CLASSE} scroll-mt-4 bg-slate-50 px-4 py-8 sm:px-5 sm:py-14`}>
+          <div className="mx-auto max-w-2xl">
+            {block.title && (
+              <h2 className="text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                {block.title}
+              </h2>
+            )}
+            {block.text && (
+              <div className="mt-2 space-y-2 text-center text-slate-600">
+                <Paragraphs text={block.text} />
+              </div>
+            )}
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
+              <SceneDialogue payload={scene} />
+            </div>
+            {block.ctaLabel && (
+              <div className="mt-6 text-center">
+                <CtaButton
+                  label={block.ctaLabel}
+                  target="optin"
+                  onCta={onCta}
+                  fallbackToOptin={fallbackToOptin}
+                />
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
 
     case 'text':
       return (
