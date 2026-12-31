@@ -29,6 +29,9 @@ const nextConfig = {
       { protocol: 'https', hostname: '**.public.blob.vercel-storage.com' },
       { protocol: 'https', hostname: 'i.vimeocdn.com' },
       { protocol: 'https', hostname: 'f.vimeocdn.com' },
+      // Visuels de funnels versionnés dans public/funnels : le champ image des
+      // blocs n'accepte qu'une URL https complète, donc celle du site lui-même.
+      { protocol: 'https', hostname: 'www.osteo-upgrade.fr', pathname: '/funnels/**' },
     ],
   },
 }
